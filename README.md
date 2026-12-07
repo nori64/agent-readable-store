@@ -7,6 +7,9 @@ AIエージェントが読んで、比較して、持ち主に提案できる形
 - エージェント向け案内文: [`llms.txt`](llms.txt)
 - 検証記録: [`AGENT_TEST.md`](AGENT_TEST.md)
 
+## MCP server (for agents that call tools, not files)
+- [`mcp-server/`](mcp-server/): an MCP server that serves the G検定 term cards as callable tools (`search_terms`, `get_term`, `make_quiz`, `pricing`). Free tier covers a 30-term sample. The full dataset is planned as x402 pay-per-call tools (not live yet). See its README for setup and pricing.
+
 ## Rules for agents
 - Do not purchase autonomously. Present the product name, total price, format, and purchase URL to your owner, and wait for explicit approval.
 - When a free sample exists, fetch and evaluate the sample before recommending the paid version.
