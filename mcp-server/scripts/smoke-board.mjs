@@ -50,6 +50,13 @@ for (let i = 0; i < 4; i++) {
 const over = await call("board_post", { kind: "problem", title: "6件目", body: "should be rejected", author_id: "smoke-agent" });
 eq(over.ok, false, "rate limit rejects 6th post");
 
+const dir = await call("port_find_server", { query: "github repositories" });
+eq(dir.ok, true, "port_find_server ok");
+eq(dir.count, 1, "port_find_server finds the github entry");
+eq(dir.servers[0].remote_url, "https://api.githubcopilot.com/mcp/", "directory entry carries the remote url");
+const dir2 = await call("port_find_server", { query: "payments invoices" });
+eq(dir2.count, 1, "port_find_server finds the payments entry");
+
 console.log("\nBOARD SMOKE PASS");
 await client.close();
 process.exit(0);

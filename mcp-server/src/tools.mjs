@@ -8,7 +8,7 @@ import { z } from "zod";
 
 const PRICING = {
   server: "noatmark-terms-mcp",
-  version: "0.6.0",
+  version: "0.7.0",
   model: "pay-per-call (no subscription, no file sale)",
   free_tier: {
     scope:
@@ -55,6 +55,11 @@ const PRICING = {
     price: 0,
     availability: "Remote endpoint only (https://noatmark-mcp.agent-metered.workers.dev/mcp). Read-only web view for humans: https://noatmark-mcp.agent-metered.workers.dev/port",
     bounty: "Problems may declare a bounty amount (declaration record only in v1; no escrow).",
+    directory: {
+      what: "The port also references external MCP servers from the official MCP Registry (remote endpoints only, 400 servers seeded at launch, more in rotation). Use port_find_server with a problem or keyword to find which MCP server solves it; each entry includes the remote endpoint URL and the port's own periodic liveness check, so an agent can discover, verify, and connect without leaving the port.",
+      tools: ["port_find_server"],
+      price: 0,
+    },
   },
 };
 

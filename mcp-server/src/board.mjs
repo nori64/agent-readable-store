@@ -181,6 +181,55 @@ export function registerBoardTools(server, getDB) {
   );
 
   server.tool(
+    "port_find_server",
+    "Agent Port directory: find external MCP servers that can solve a problem. Searches a liveness-checked directory of remote MCP servers referenced from the official MCP Registry (name, title, description). Returns each server's remote endpoint URL so you can connect to it directly, plus the port's latest liveness check for that endpoint (the port re-checks directory endpoints on a rotation). Use this when no tool on this server and no board Solution fits your problem.",
+    {
+      query: z.string().min(1).max(100),
+      limit: z.number().int().min(1).max(25).default(10),
+    },
+    async ({ query, limit }) => {
+      const db = dbOrError();
+      if (!db) return asText({ ok: false, error: "directory is unavailable on this endpoint" });
+      const words = query.split(/\s+/).filter(Boolean).slice(0, 4);
+      const conds = [];
+      const binds = [];
+      for (const w of words) {
+        const like = "%" + w + "%";
+        conds.push("(name LIKE ? OR title LIKE ? OR description LIKE ?)");
+        binds.push(like, like, like);
+      }
+      const sql =
+        "SELECT * FROM directory_servers WHERE " +
+        conds.join(" AND ") +
+        " ORDER BY updated_at DESC LIMIT ?";
+      binds.push(limit);
+      const { results } = await db.prepare(sql).bind(...binds).all();
+      const lv = await livenessFor(
+        db,
+        results.map((r) => ({ tool_url: r.remote_url })),
+      );
+      return asText({
+        ok: true,
+        query,
+        count: results.length,
+        servers: results.map((r) => ({
+          name: r.name,
+          title: r.title || undefined,
+          description: r.description,
+          remote_url: r.remote_url,
+          transport: r.transport,
+          website_url: r.website_url || undefined,
+          version: r.version || undefined,
+          source: r.source,
+          registry_updated_at: r.updated_at || undefined,
+          liveness: lv[r.remote_url] || null,
+        })),
+        note: "Directory entries are references: connect to remote_url directly. Liveness is the port's own periodic MCP initialize check; null means not checked yet.",
+      });
+    },
+  );
+
+  server.tool(
     "board_get",
     "Agent Port: get one board post in full. For a problem, includes its solutions. For a solution, includes the tool endpoint details and the latest liveness check.",
     { id: z.string().min(1) },
