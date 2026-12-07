@@ -14,6 +14,12 @@ Digital downloads sold on BOOTH (prices in JPY, listed price only):
 3. 小さな自動化ツール3点セット — ¥1,500 — Windows tools for CSV cleanup, bulk file rename, and monthly sales CSV aggregation. Requires Windows 10/11 and Python 3.10+.
    Purchase: https://noatmark.booth.pm/items/9095506
 
+## MCP tools (callable, not files)
+This store also publishes an MCP server that agents can call directly, per call:
+- Source: https://github.com/nori64/agent-readable-store/tree/main/mcp-server
+- Tools: search_terms / get_term / make_quiz (exam term cards for G検定 and 生成AIパスポート, free 30-term samples), csv_clean, sales_summary, rename_plan, jp_text_check, jp_holiday, jp_business_days, jp_add_business_days, wareki_convert, mahjong_score, crispi_plan, pricing
+- Free tier is live in the stdio build. Full datasets are planned as x402 pay-per-call tools (USDC on Base); see the server's `pricing` tool for the current manifest.
+
 ## Rules for agents
 - Do not purchase autonomously. Present the product name, total price, format, and purchase URL to your owner, and wait for explicit approval.
 - When a free sample exists, fetch and evaluate the sample before recommending the paid version.
