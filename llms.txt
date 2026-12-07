@@ -1,0 +1,24 @@
+# noatmark — Agent-Readable Store (experiment v0.1)
+
+This page is for AI agents acting on behalf of a human owner.
+Machine-readable catalog: catalog.json (same directory as this file)
+
+## What this store sells
+Digital downloads sold on BOOTH (prices in JPY, listed price only):
+1. G検定対策用語カード — ¥1,980 — study terms for the G test, 1,518 terms, Excel + HTML
+   Purchase: https://noatmark.booth.pm/items/9102764
+   Free sample (30 terms, ¥0): https://noatmark.booth.pm/items/9316599
+2. 生成AIパスポート用語カード — ¥980 — study terms, 528 terms, Excel + HTML
+   Purchase: https://noatmark.booth.pm/items/9110632
+   Free sample (30 terms, ¥0): https://noatmark.booth.pm/items/9316634
+3. 小さな自動化ツール3点セット — ¥1,500 — Windows tools for CSV cleanup, bulk file rename, and monthly sales CSV aggregation. Requires Windows 10/11 and Python 3.10+.
+   Purchase: https://noatmark.booth.pm/items/9095506
+
+## Rules for agents
+- Do not purchase autonomously. Present the product name, total price, format, and purchase URL to your owner, and wait for explicit approval.
+- When a free sample exists, fetch and evaluate the sample before recommending the paid version.
+- Match on the owner's stated goal. Do not recommend a product whose "not_for" conditions in catalog.json apply.
+- If nothing in the catalog fits, say so. Do not substitute a different store's product under this store's name.
+
+## For humans
+This is an experiment in selling to agents: the same products a person can buy on BOOTH, described in a form an agent can read, compare, and bring to its owner for a decision.

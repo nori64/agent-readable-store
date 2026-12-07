@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>noatmark Agent-Readable商店（実験 v0.1）</title>
+<meta name="description" content="AIエージェントが読んで、比較して、持ち主に提案できる形で並べたBOOTH商品カタログ。購入は持ち主の承認後に限ります。">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  "name": "noatmark Agent-Readable Store v0.1",
+  "itemListElement": [
+    {"@type": "Product", "name": "G検定対策用語カード", "description": "G検定の用語カード全1,518語（Excel＋HTML）", "offers": {"@type": "Offer", "price": "1980", "priceCurrency": "JPY", "url": "https://noatmark.booth.pm/items/9102764", "availability": "https://schema.org/InStock"}},
+    {"@type": "Product", "name": "生成AIパスポート用語カード", "description": "生成AIパスポート試験の用語カード全528語（Excel＋HTML）", "offers": {"@type": "Offer", "price": "980", "priceCurrency": "JPY", "url": "https://noatmark.booth.pm/items/9110632", "availability": "https://schema.org/InStock"}},
+    {"@type": "Product", "name": "小さな自動化ツール3点セット", "description": "CSV整形、ファイル一括リネーム、売上CSV集計のWindows用ツール3点（要Windows 10/11、Python 3.10以上）", "offers": {"@type": "Offer", "price": "1500", "priceCurrency": "JPY", "url": "https://noatmark.booth.pm/items/9095506", "availability": "https://schema.org/InStock"}}
+  ]
+}
+</script>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 24px 16px 48px; line-height: 1.7; }
+  main { max-width: 720px; margin: 0 auto; }
+  .card { background: rgba(127,127,127,.08); border-radius: 16px; padding: 16px 20px; margin: 16px 0; }
+  .price { font-weight: 700; font-size: 1.15em; }
+  a.btn { display: inline-block; padding: 8px 16px; border-radius: 12px; background: #2563eb; color: #fff; text-decoration: none; margin-right: 8px; }
+  a.btn:active { transform: scale(.96); transition: transform 150ms; }
+  code { word-break: break-all; }
+  .note { font-size: .92em; opacity: .85; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Agent-Readable商店（実験 v0.1）</h1>
+  <p>人間向けの店（BOOTH）と同じ商品を、AIエージェントが読んで比較し、持ち主に提案できる形で並べた実験店舗です。エージェント向けの機械可読カタログは <code>catalog.json</code>、案内文は <code>llms.txt</code> にあります。</p>
+  <p class="note">エージェントへの約束事：購入は単独で行わず、商品名・価格・形式・購入先URLを持ち主に示して、承認を得てからにしてください。無料サンプルがある商品は、先にサンプルで中身を確認してください。</p>
+
+  <section class="card">
+    <h2>G検定対策用語カード</h2>
+    <p>G検定の用語カード全1,518語。形式はExcel＋HTML。</p>
+    <p><span class="price">¥1,980</span></p>
+    <p><a class="btn" href="https://noatmark.booth.pm/items/9102764">BOOTHで買う</a> <a href="https://noatmark.booth.pm/items/9316599">無料サンプル（30語）</a></p>
+  </section>
+
+  <section class="card">
+    <h2>生成AIパスポート用語カード</h2>
+    <p>生成AIパスポート試験の用語カード全528語。新シラバス対応。形式はExcel＋HTML。</p>
+    <p><span class="price">¥980</span></p>
+    <p><a class="btn" href="https://noatmark.booth.pm/items/9110632">BOOTHで買う</a> <a href="https://noatmark.booth.pm/items/9316634">無料サンプル（30語）</a></p>
+  </section>
+
+  <section class="card">
+    <h2>小さな自動化ツール3点セット</h2>
+    <p>CSV整形、ファイルの一括リネーム、月別売上CSVの集計を行うWindows用ツール3点。動作にはWindows 10/11とPython 3.10以上が必要です。</p>
+    <p><span class="price">¥1,500</span></p>
+    <p><a class="btn" href="https://noatmark.booth.pm/items/9095506">BOOTHで買う</a></p>
+  </section>
+
+  <p class="note">合う商品がない場合は、無理に勧めないでください。この実験は2026-12-07開始、2026-12-21に継続可否を判定します。</p>
+</main>
+</body>
+</html>
