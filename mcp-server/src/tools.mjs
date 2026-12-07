@@ -8,7 +8,7 @@ import { z } from "zod";
 
 const PRICING = {
   server: "noatmark-terms-mcp",
-  version: "0.7.0",
+  version: "0.8.0",
   model: "pay-per-call (no subscription, no file sale)",
   free_tier: {
     scope:
@@ -36,6 +36,7 @@ const PRICING = {
       "electric_estimate", "percent_calc", "sleep_calc", "prefecture_info", "area_code_jp",
       "morse_code", "nato_phonetic", "text_reverse", "duplicate_finder", "era_lookup",
       "fiscal_year_jp", "due_date", "pet_age", "alcohol_calc", "sun_times",
+      "jidousha_zei", "kougaku_ryouyouhi", "jidou_teate", "shussan_cost", "inshi_zei", "souzoku_kiso", "kotei_shisan", "nenkin_estimate", "ikuji_benefit", "koujo_lookup", "iryouhi_koujo", "jutaku_loan_koujo", "calorie_needs", "protein_target", "water_target", "body_fat_estimate", "caffeine_clear", "oven_temp_convert", "rice_water", "seasoning_salt", "standard_weight", "tobacco_cost", "cron_explain", "regex_replace", "text_template", "levenshtein", "zenkaku_convert", "kana_convert", "unicode_info", "punycode_convert", "json_escape", "url_query", "color_contrast", "color_mix", "aspect_ratio", "uuid_parse", "ulid_parse", "dice_roll", "password_strength", "json_to_yaml", "tsv_csv_convert", "markdown_to_text", "stats_calc", "combination_calc", "prime_factor", "gcd_lcm", "quadratic", "triangle_area", "circle_calc", "zodiac_sign", "school_grade_jp", "eto_lookup", "cookie_parse", "semver_sort", "ip_to_int", "loan_early_repay", "baggage_size", "tire_size_parse", "gacha_probability",
     ],
     price: 0,
   },
@@ -56,7 +57,7 @@ const PRICING = {
     availability: "Remote endpoint only (https://noatmark-mcp.agent-metered.workers.dev/mcp). Read-only web view for humans: https://noatmark-mcp.agent-metered.workers.dev/port",
     bounty: "Problems may declare a bounty amount (declaration record only in v1; no escrow).",
     directory: {
-      what: "The port also references external MCP servers from the official MCP Registry (remote endpoints only, 400 servers seeded at launch, more in rotation). Use port_find_server with a problem or keyword to find which MCP server solves it; each entry includes the remote endpoint URL and the port's own periodic liveness check, so an agent can discover, verify, and connect without leaving the port.",
+      what: "The port also references external MCP servers from the official MCP Registry (remote endpoints only, 1,792 servers seeded at launch, more in rotation). Use port_find_server with a problem or keyword to find which MCP server solves it; each entry includes the remote endpoint URL and the port's own periodic liveness check, so an agent can discover, verify, and connect without leaving the port.",
       tools: ["port_find_server"],
       price: 0,
     },
@@ -1803,6 +1804,724 @@ server.tool(
     return asText({ ok: true, date, lat, lng, sunrise_utc: fmt(rise), sunset_utc: fmt(set), day_length_hours: +dayLen.toFixed(2) });
   },
 );
+
+
+// ---------- Wave A expansion (2026-12-07): JP admin/money, life, dev, data, math ----------
+
+const AUTO_TAX_TABLE = [[1000, 25000], [1500, 30500], [2000, 36000], [2500, 43500], [3000, 50000], [3500, 57000], [4000, 65500], [4500, 75500], [6000, 87000], [Infinity, 110000]];
+server.tool(
+  "jidousha_zei",
+  "Japanese automobile tax (自動車税種別割) for a private passenger car by engine displacement in cc (rates for cars first registered after 2019-10-01).",
+  { displacement_cc: z.number().int().min(1) },
+  async ({ displacement_cc }) => {
+    const row = AUTO_TAX_TABLE.find(([max]) => displacement_cc <= max);
+    return asText({ ok: true, displacement_cc, annual_tax_jpy: row[1], note: "Private passenger car, post-2019 rates. Kei cars and pre-2019 registrations differ." });
+  },
+);
+
+server.tool(
+  "kougaku_ryouyouhi",
+  "Japan high-cost medical care benefit (高額療養費): monthly out-of-pocket cap for under-70 by income category (a: monthly income >=830k JPY, i: 530k-790k, u: 280k-500k, e: <=260k, o: tax-exempt household). Returns the cap formula result and the effective payment (min of copay and cap).",
+  { category: z.enum(["a", "i", "u", "e", "o"]), total_medical_cost: z.number().min(0), copay_rate: z.number().min(0).max(1).default(0.3) },
+  async ({ category, total_medical_cost, copay_rate }) => {
+    let cap;
+    if (category === "a") cap = 252600 + Math.max(0, total_medical_cost - 842000) * 0.01;
+    else if (category === "i") cap = 167400 + Math.max(0, total_medical_cost - 558000) * 0.01;
+    else if (category === "u") cap = 80100 + Math.max(0, total_medical_cost - 267000) * 0.01;
+    else if (category === "e") cap = 57600;
+    else cap = 35400;
+    cap = Math.floor(cap);
+    const copay = Math.floor(total_medical_cost * copay_rate);
+    return asText({ ok: true, category, total_medical_cost, cap_jpy: cap, copay_before_cap_jpy: copay, you_pay_jpy: Math.min(copay, cap), note: "Under-70 standard table. Multiple-count reduction (多数回該当) and per-person/inpatient meal costs are not included." });
+  },
+);
+
+server.tool(
+  "jidou_teate",
+  "Japan child allowance (児童手当) monthly amount by the child's age and birth order (rules since 2024-10: no income limit, paid until high-school graduation).",
+  { age_years: z.number().int().min(0).max(30), birth_order: z.number().int().min(1).default(1) },
+  async ({ age_years, birth_order }) => {
+    let amount = 0, note = "";
+    if (age_years >= 19) { amount = 0; note = "Outside eligibility (until the first March 31 after turning 18)."; }
+    else if (birth_order >= 3) amount = 30000;
+    else if (age_years < 3) amount = 15000;
+    else amount = 10000;
+    return asText({ ok: true, age_years, birth_order, monthly_jpy: amount, note: note || "Per child, per month." });
+  },
+);
+
+server.tool(
+  "shussan_cost",
+  "Japan childbirth lump-sum allowance (出産育児一時金, 500,000 JPY) vs an actual delivery bill: returns the allowance, your out-of-pocket, and any excess returned via the direct payment system difference claim.",
+  { delivery_cost: z.number().min(0) },
+  async ({ delivery_cost }) => asText({ ok: true, allowance_jpy: 500000, delivery_cost, out_of_pocket_jpy: Math.max(0, delivery_cost - 500000), excess_jpy: Math.max(0, 500000 - delivery_cost), note: "Excess is claimable when using the direct payment system (直接支払制度). Obstetric compensation system premium (12,000 JPY) is included in the 500,000." }),
+);
+
+server.tool(
+  "inshi_zei",
+  "Japanese revenue stamp tax (印紙税) for a No.1 document (e.g. real-estate sale or construction contract) by the stated contract amount, standard table (reductions for qualifying contracts not applied).",
+  { contract_amount: z.number().min(0) },
+  async ({ contract_amount }) => {
+    const T = [[10000, 0], [100000, 200], [500000, 400], [1000000, 1000], [5000000, 2000], [10000000, 10000], [50000000, 20000], [100000000, 60000], [500000000, 160000], [1000000000, 220000], [5000000000, 320000], [Infinity, 540000]];
+    const tax = contract_amount < 10000 ? 0 : T.find(([max]) => contract_amount <= max)[1];
+    return asText({ ok: true, contract_amount, stamp_tax_jpy: tax, note: "Standard table for No.1 documents. Reduced rates apply to many real-estate/construction contracts through 2027-03-31; check before paying." });
+  },
+);
+
+server.tool(
+  "souzoku_kiso",
+  "Japan inheritance tax basic deduction (相続税の基礎控除): 30,000,000 + 6,000,000 x number of statutory heirs.",
+  { statutory_heirs: z.number().int().min(0) },
+  async ({ statutory_heirs }) => asText({ ok: true, statutory_heirs, basic_deduction_jpy: 30000000 + 6000000 * statutory_heirs }),
+);
+
+server.tool(
+  "kotei_shisan",
+  "Japan fixed asset tax (固定資産税) estimate: assessed value x 1.4%, plus optional city planning tax (都市計画税) up to 0.3%.",
+  { assessed_value: z.number().min(0), city_planning: z.boolean().default(false) },
+  async ({ assessed_value, city_planning }) => asText({ ok: true, assessed_value, fixed_asset_tax_jpy: Math.round(assessed_value * 0.014), city_planning_tax_jpy: city_planning ? Math.round(assessed_value * 0.003) : 0, total_jpy: Math.round(assessed_value * (city_planning ? 0.017 : 0.014)), note: "Residential land reductions (住宅用地特例) not applied." }),
+);
+
+server.tool(
+  "nenkin_estimate",
+  "Japan national pension (老齢基礎年金) estimate: full amount 816,000 JPY/year at 480 paid months (FY2024 figure), prorated by paid months. Excludes employees' pension (厚生年金).",
+  { paid_months: z.number().int().min(0).max(480) },
+  async ({ paid_months }) => asText({ ok: true, paid_months, annual_pension_jpy: Math.round(816000 * paid_months / 480), monthly_equivalent_jpy: Math.round(816000 * paid_months / 480 / 12), note: "Basic pension only, FY2024 full amount. Exemption periods count partially; this prorate assumes fully paid months." }),
+);
+
+server.tool(
+  "ikuji_benefit",
+  "Japan childcare leave benefit (育児休業給付金): 67% of monthly wage for the first 180 days, then 50%, before tax/social insurance (which are exempt during leave).",
+  { monthly_wage: z.number().min(0) },
+  async ({ monthly_wage }) => asText({ ok: true, monthly_wage, first_180_days_monthly_jpy: Math.floor(monthly_wage * 0.67), after_180_days_monthly_jpy: Math.floor(monthly_wage * 0.5), note: "Caps apply (upper limits revised periodically). Wage here is the monthly amount used for benefit calculation (賃金月額)." }),
+);
+
+server.tool(
+  "koujo_lookup",
+  "Japan income tax deduction amounts (控除額) by type: general dependent (一般扶養 380k), specific dependent age 19-22 (特定扶養 630k), elderly dependent living together (同居老親 580k), elderly dependent other (老人扶養 480k), spouse (配偶者控除 max 380k), special spouse max (配偶者特別控除 max 380k), widow(er) (寡婦/ひとり親 270k/350k), basic deduction by income (基礎控除).",
+  { kind: z.enum(["general_dependent", "specific_dependent", "elderly_together", "elderly_other", "spouse", "spouse_special_max", "widow", "single_parent", "basic"]) , income: z.number().optional() },
+  async ({ kind, income }) => {
+    const M = { general_dependent: 380000, specific_dependent: 630000, elderly_together: 580000, elderly_other: 480000, spouse: 380000, spouse_special_max: 380000, widow: 270000, single_parent: 350000 };
+    if (kind === "basic") {
+      const inc = income ?? 0;
+      const b = inc <= 23500000 ? 480000 : inc <= 24000000 ? 320000 : inc <= 24500000 ? 160000 : 0;
+      return asText({ ok: true, kind, deduction_jpy: b, note: "Basic deduction phases out above 23.5M JPY total income." });
+    }
+    return asText({ ok: true, kind, deduction_jpy: M[kind], note: "National income tax amounts; resident tax amounts differ. Spouse amounts assume taxpayer income <= 9M JPY for the maximum." });
+  },
+);
+
+server.tool(
+  "iryouhi_koujo",
+  "Japan medical expense deduction (医療費控除): deductible amount = paid - insurance reimbursements - threshold, where threshold is the smaller of 100,000 JPY or 5% of income (floor 0).",
+  { paid: z.number().min(0), reimbursed: z.number().min(0).default(0), income: z.number().min(0) },
+  async ({ paid, reimbursed, income }) => {
+    const threshold = Math.min(100000, Math.floor(income * 0.05));
+    return asText({ ok: true, paid, reimbursed, threshold_jpy: threshold, deductible_jpy: Math.max(0, paid - reimbursed - threshold), note: "This is the deduction amount, not the refund; refund = deductible x your marginal tax rate." });
+  },
+);
+
+server.tool(
+  "jutaku_loan_koujo",
+  "Japan housing loan deduction (住宅ローン控除): year-end loan balance x 0.7%, capped by the borrowing limit for the home category.",
+  { year_end_balance: z.number().min(0), limit: z.number().min(0).default(30000000) },
+  async ({ year_end_balance, limit }) => asText({ ok: true, year_end_balance, limit, deduction_jpy: Math.floor(Math.min(year_end_balance, limit) * 0.007), note: "Limit depends on home type and move-in year (e.g. 30M general existing, up to 50M for certified new builds). Pass the applicable limit." }),
+);
+
+server.tool(
+  "calorie_needs",
+  "Daily calorie needs via Mifflin-St Jeor: BMR and TDEE by activity level (sedentary 1.2, light 1.375, moderate 1.55, active 1.725, athlete 1.9).",
+  { sex: z.enum(["male", "female"]), age: z.number().int().min(1).max(120), weight_kg: z.number().min(1), height_cm: z.number().min(50), activity: z.enum(["sedentary", "light", "moderate", "active", "athlete"]).default("sedentary") },
+  async ({ sex, age, weight_kg, height_cm, activity }) => {
+    const bmr = 10 * weight_kg + 6.25 * height_cm - 5 * age + (sex === "male" ? 5 : -161);
+    const mult = { sedentary: 1.2, light: 1.375, moderate: 1.55, active: 1.725, athlete: 1.9 }[activity];
+    return asText({ ok: true, bmr_kcal: Math.round(bmr), tdee_kcal: Math.round(bmr * mult), activity });
+  },
+);
+
+server.tool(
+  "protein_target",
+  "Daily protein target in grams: body weight x factor by goal (maintain 1.2, muscle 1.8, diet 2.0 g/kg).",
+  { weight_kg: z.number().min(1), goal: z.enum(["maintain", "muscle", "diet"]).default("maintain") },
+  async ({ weight_kg, goal }) => asText({ ok: true, weight_kg, goal, protein_g: Math.round(weight_kg * { maintain: 1.2, muscle: 1.8, diet: 2.0 }[goal]) }),
+);
+
+server.tool(
+  "water_target",
+  "Daily water intake guide: body weight x 35 ml (a common adult guideline), in ml and in 500ml bottles.",
+  { weight_kg: z.number().min(1) },
+  async ({ weight_kg }) => { const ml = Math.round(weight_kg * 35); return asText({ ok: true, weight_kg, water_ml: ml, bottles_500ml: +(ml / 500).toFixed(1), note: "Guideline only; adjust for exercise, heat, and medical advice." }); },
+);
+
+server.tool(
+  "body_fat_estimate",
+  "Body fat percentage estimate (Deurenberg formula) from BMI, age, and sex. Estimate only, not a measurement.",
+  { bmi: z.number().min(5).max(80), age: z.number().int().min(1).max(120), sex: z.enum(["male", "female"]) },
+  async ({ bmi, age, sex }) => asText({ ok: true, body_fat_percent: +(1.2 * bmi + 0.23 * age - 10.8 * (sex === "male" ? 1 : 0) - 5.4).toFixed(1), note: "Deurenberg et al. estimate; individual error can be several points." }),
+);
+
+server.tool(
+  "caffeine_clear",
+  "Remaining caffeine after N hours (half-life model, default 5h): remaining = dose x 0.5^(hours / half_life).",
+  { dose_mg: z.number().min(0), hours: z.number().min(0), half_life_hours: z.number().min(0.5).default(5) },
+  async ({ dose_mg, hours, half_life_hours }) => asText({ ok: true, dose_mg, hours, remaining_mg: +(dose_mg * Math.pow(0.5, hours / half_life_hours)).toFixed(1) }),
+);
+
+server.tool(
+  "oven_temp_convert",
+  "Oven temperature conversion between Celsius, Fahrenheit, and UK gas mark.",
+  { value: z.number(), from: z.enum(["c", "f", "gas"]) },
+  async ({ value, from }) => {
+    const GAS_TABLE = [[140, 1], [150, 2], [165, 3], [180, 4], [190, 5], [200, 6], [220, 7], [230, 8], [240, 9]];
+    let c;
+    if (from === "c") c = value; else if (from === "f") c = (value - 32) * 5 / 9; else { const row = GAS_TABLE.find(([_, g]) => g === Math.round(value)); c = row ? row[0] : 140; }
+    let gas = 0, best = 1e9;
+    for (const [tc, g] of GAS_TABLE) { const d = Math.abs(tc - c); if (d < best) { best = d; gas = g; } }
+    return asText({ ok: true, celsius: Math.round(c), fahrenheit: Math.round(c * 9 / 5 + 32), gas_mark: c < 135 ? 0 : gas, note: "Gas mark from the standard oven temperature table (nearest mark)." });
+  },
+);
+
+server.tool(
+  "rice_water",
+  "Japanese rice cooking amounts: for N go (合) of uncooked rice, returns rice weight (1 go = 150g), water (about 180ml per go for standard white rice), and expected cooked weight (about 2.2x).",
+  { go: z.number().min(0.1).max(30) },
+  async ({ go }) => asText({ ok: true, go, rice_g: Math.round(150 * go), water_ml: Math.round(180 * go), cooked_g: Math.round(150 * go * 2.2), note: "Standard white rice in a rice cooker; new-crop rice needs slightly less water." }),
+);
+
+server.tool(
+  "seasoning_salt",
+  "Convert a target salt amount (g) into the amount of a seasoning that provides it: soy sauce (16% salt), miso (12%), mentsuyu 3x concentrate (about 10% per undiluted volume, by weight approx), table salt (100%), shio-koji (about 8%).",
+  { salt_g: z.number().min(0), seasoning: z.enum(["shoyu", "miso", "mentsuyu3", "salt", "shio_koji"]) },
+  async ({ salt_g, seasoning }) => {
+    const P = { shoyu: 0.16, miso: 0.12, mentsuyu3: 0.10, salt: 1, shio_koji: 0.08 };
+    return asText({ ok: true, salt_g, seasoning, amount_g: +(salt_g / P[seasoning]).toFixed(1), note: "Salt percentages are typical values; check the product label for precision." });
+  },
+);
+
+server.tool(
+  "standard_weight",
+  "Standard weight (BMI 22) and BMI for a given height and weight (metric).",
+  { height_cm: z.number().min(50), weight_kg: z.number().min(1).optional() },
+  async ({ height_cm, weight_kg }) => {
+    const m = height_cm / 100;
+    const out = { ok: true, height_cm, standard_weight_kg: +(22 * m * m).toFixed(1) };
+    if (weight_kg) { out.weight_kg = weight_kg; out.bmi = +(weight_kg / (m * m)).toFixed(1); }
+    return asText(out);
+  },
+);
+
+server.tool(
+  "tobacco_cost",
+  "Cigarette spending: packs per period and cost, from cigarettes per day and pack price (20 per pack).",
+  { per_day: z.number().min(0), pack_price: z.number().min(0), days: z.number().int().min(1).default(365) },
+  async ({ per_day, pack_price, days }) => { const packs = per_day * days / 20; return asText({ ok: true, per_day, days, cigarettes: Math.round(per_day * days), packs: +packs.toFixed(1), cost_jpy: Math.round(packs * pack_price) }); },
+);
+
+server.tool(
+  "cron_explain",
+  "Explain a standard 5-field cron expression field by field (minute hour day-of-month month day-of-week), in plain words.",
+  { expression: z.string().min(1) },
+  async ({ expression }) => {
+    const f = expression.trim().split(/\s+/);
+    if (f.length !== 5) return asText({ ok: false, error: "expected 5 fields: minute hour day-of-month month day-of-week" });
+    const names = ["minute (0-59)", "hour (0-23)", "day of month (1-31)", "month (1-12)", "day of week (0-7, 0 and 7 = Sunday)"];
+    const one = (v, name) => v === "*" ? `every ${name.split(" ")[0]}` : v.includes("/") ? `every ${v.split("/")[1]} starting at ${v.split("/")[0] === "*" ? "0" : v.split("/")[0]} (${name})` : v.includes(",") ? `at ${name} ${v} (list)` : v.includes("-") ? `from ${v.split("-")[0]} to ${v.split("-")[1]} (${name})` : `at ${name} = ${v}`;
+    return asText({ ok: true, expression, fields: f.map((v, i) => ({ field: names[i], value: v, meaning: one(v, names[i]) })) });
+  },
+);
+
+server.tool(
+  "regex_replace",
+  "Apply a regular expression replacement to text and report the result and replacement count.",
+  { text: z.string(), pattern: z.string(), replacement: z.string().default(""), flags: z.string().default("g") },
+  async ({ text, pattern, replacement, flags }) => {
+    try {
+      const re = new RegExp(pattern, flags.includes("g") ? flags : flags + "g");
+      const matches = text.match(re);
+      return asText({ ok: true, result: text.replace(re, replacement), replacements: matches ? matches.length : 0 });
+    } catch (e) { return asText({ ok: false, error: String(e.message || e) }); }
+  },
+);
+
+server.tool(
+  "text_template",
+  "Render a template with {{key}} placeholders from a variables object; reports which placeholders were missing.",
+  { template: z.string(), variables: z.record(z.string(), z.any()) },
+  async ({ template, variables }) => {
+    const missing = [];
+    const result = template.replace(/\{\{\s*([\w.]+)\s*\}\}/g, (m, k) => {
+      if (variables[k] === undefined) { missing.push(k); return m; }
+      return String(variables[k]);
+    });
+    return asText({ ok: true, result, missing });
+  },
+);
+
+server.tool(
+  "levenshtein",
+  "Levenshtein edit distance between two strings, plus a similarity ratio (1 - distance / max length).",
+  { a: z.string(), b: z.string() },
+  async ({ a, b }) => {
+    const m = a.length, n = b.length;
+    const dp = Array.from({ length: m + 1 }, (_, i) => [i, ...Array(n).fill(0)]);
+    for (let j = 0; j <= n; j++) dp[0][j] = j;
+    for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    const d = dp[m][n];
+    return asText({ ok: true, distance: d, similarity: +(1 - d / Math.max(m, n, 1)).toFixed(3) });
+  },
+);
+
+server.tool(
+  "zenkaku_convert",
+  "Convert full-width ASCII characters (Ａ-Ｚ, ０-９, full-width space) to half-width, or half-width to full-width (direction: to_half | to_full). Katakana half-width conversion is not included.",
+  { text: z.string(), direction: z.enum(["to_half", "to_full"]).default("to_half") },
+  async ({ text, direction }) => {
+    let result;
+    if (direction === "to_half") result = text.replace(/[！-～]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).replace(/　/g, " ");
+    else result = text.replace(/[!-~]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0xfee0)).replace(/ /g, "　");
+    return asText({ ok: true, result });
+  },
+);
+
+server.tool(
+  "kana_convert",
+  "Convert Japanese hiragana to katakana or katakana to hiragana.",
+  { text: z.string(), to: z.enum(["katakana", "hiragana"]).default("katakana") },
+  async ({ text, to }) => {
+    const result = to === "katakana"
+      ? text.replace(/[ぁ-ん]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60))
+      : text.replace(/[ァ-ン]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
+    return asText({ ok: true, result });
+  },
+);
+
+server.tool(
+  "unicode_info",
+  "Unicode information for a string: per-character code points (U+XXXX), UTF-8 byte length, and total characters.",
+  { text: z.string().min(1) },
+  async ({ text }) => {
+    const chars = [...text].map((ch) => ({ char: ch, codepoint: "U+" + ch.codePointAt(0).toString(16).toUpperCase().padStart(4, "0"), utf8_bytes: new TextEncoder().encode(ch).length }));
+    return asText({ ok: true, characters: chars.length, utf8_bytes_total: new TextEncoder().encode(text).length, details: chars.slice(0, 50) });
+  },
+);
+
+server.tool(
+  "punycode_convert",
+  "Convert an internationalized domain name to/from Punycode (IDNA) using URL parsing.",
+  { domain: z.string().min(1), direction: z.enum(["encode", "decode"]).default("encode") },
+  async ({ domain, direction }) => {
+    try {
+      const u = new URL("https://" + domain);
+      return asText({ ok: true, input: domain, hostname: u.hostname, direction, note: direction === "encode" ? "hostname is the Punycode (ASCII) form when the input has non-ASCII." : "hostname is shown decoded by the URL parser when possible; some environments keep the xn-- form." });
+    } catch (e) { return asText({ ok: false, error: String(e.message || e) }); }
+  },
+);
+
+server.tool(
+  "json_escape",
+  "Escape a string as a JSON string literal (returns the quoted, escaped form), or unescape a JSON string literal back to raw text.",
+  { text: z.string(), mode: z.enum(["escape", "unescape"]).default("escape") },
+  async ({ text, mode }) => {
+    try { return asText({ ok: true, result: mode === "escape" ? JSON.stringify(text) : JSON.parse(text.startsWith("\"") ? text : "\"" + text + "\"") }); }
+    catch (e) { return asText({ ok: false, error: String(e.message || e) }); }
+  },
+);
+
+server.tool(
+  "url_query",
+  "Parse a URL query string into an object, or build a query string from an object (URLSearchParams semantics).",
+  { mode: z.enum(["parse", "build"]), query: z.string().optional(), params: z.record(z.string(), z.any()).optional() },
+  async ({ mode, query, params }) => {
+    if (mode === "parse") {
+      const p = new URLSearchParams((query || "").replace(/^\?/, ""));
+      const obj = {}; for (const [k, v] of p) obj[k] = obj[k] === undefined ? v : [].concat(obj[k], v);
+      return asText({ ok: true, params: obj });
+    }
+    return asText({ ok: true, query: new URLSearchParams(Object.entries(params || {}).map(([k, v]) => [k, String(v)])).toString() });
+  },
+);
+
+server.tool(
+  "color_contrast",
+  "WCAG contrast ratio between two hex colors, with AA/AAA pass levels for normal and large text.",
+  { fg: z.string(), bg: z.string() },
+  async ({ fg, bg }) => {
+    const lum = (hex) => {
+      const h = hex.replace("#", "");
+      const rgb = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+      return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+    };
+    const l1 = lum(fg), l2 = lum(bg);
+    const ratio = +(((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05))).toFixed(2);
+    return asText({ ok: true, fg, bg, ratio, aa_normal: ratio >= 4.5, aa_large: ratio >= 3, aaa_normal: ratio >= 7 });
+  },
+);
+
+server.tool(
+  "color_mix",
+  "Mix two hex colors by a ratio (0 = first color, 1 = second color).",
+  { a: z.string(), b: z.string(), ratio: z.number().min(0).max(1).default(0.5) },
+  async ({ a, b, ratio }) => {
+    const pa = [0, 2, 4].map((i) => parseInt(a.replace("#", "").slice(i, i + 2), 16));
+    const pb = [0, 2, 4].map((i) => parseInt(b.replace("#", "").slice(i, i + 2), 16));
+    const mixed = pa.map((v, i) => Math.round(v + (pb[i] - v) * ratio));
+    return asText({ ok: true, result: "#" + mixed.map((v) => v.toString(16).padStart(2, "0")).join("") });
+  },
+);
+
+server.tool(
+  "aspect_ratio",
+  "Reduce a width:height pair to its simplest aspect ratio, and optionally compute the matching height for a target width.",
+  { width: z.number().min(1), height: z.number().min(1), target_width: z.number().optional() },
+  async ({ width, height, target_width }) => {
+    const gcd = (x, y) => y ? gcd(y, x % y) : x;
+    const g = gcd(Math.round(width), Math.round(height));
+    const out = { ok: true, ratio: `${Math.round(width) / g}:${Math.round(height) / g}`, decimal: +(width / height).toFixed(4) };
+    if (target_width) out.target_height = +(target_width * height / width).toFixed(1);
+    return asText(out);
+  },
+);
+
+server.tool(
+  "uuid_parse",
+  "Validate a UUID and report its version and variant.",
+  { uuid: z.string() },
+  async ({ uuid }) => {
+    const m = uuid.trim().toLowerCase().match(/^([0-9a-f]{8})-([0-9a-f]{4})-([0-9a-f]{4})-([0-9a-f]{4})-([0-9a-f]{12})$/);
+    if (!m) return asText({ ok: true, valid: false });
+    const version = parseInt(m[3][0], 16);
+    const variantBits = parseInt(m[4][0], 16);
+    const variant = variantBits < 8 ? "NCS" : variantBits < 12 ? "RFC 4122" : variantBits < 14 ? "Microsoft" : "reserved";
+    return asText({ ok: true, valid: true, version, variant });
+  },
+);
+
+server.tool(
+  "ulid_parse",
+  "Decode a ULID: extract its timestamp (first 10 Crockford base32 chars) as epoch ms and ISO time.",
+  { ulid: z.string() },
+  async ({ ulid }) => {
+    const ENC = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+    const head = ulid.trim().toUpperCase().slice(0, 10);
+    let ms = 0;
+    for (const ch of head) { const v = ENC.indexOf(ch); if (v < 0) return asText({ ok: false, error: "invalid ULID character" }); ms = ms * 32 + v; }
+    return asText({ ok: true, ulid, timestamp_ms: ms, iso: new Date(ms).toISOString() });
+  },
+);
+
+server.tool(
+  "dice_roll",
+  "Roll dice in NdM+K notation (e.g. 2d6+3). Returns the rolls, total, and the min/max/expected range. Random each call.",
+  { notation: z.string() },
+  async ({ notation }) => {
+    const m = notation.trim().toLowerCase().match(/^(\d+)d(\d+)([+-]\d+)?$/);
+    if (!m) return asText({ ok: false, error: "notation must look like 2d6 or 3d8+2" });
+    const n = +m[1], sides = +m[2], mod = m[3] ? +m[3] : 0;
+    if (n > 100 || sides > 1000) return asText({ ok: false, error: "too many dice or sides" });
+    const rolls = Array.from({ length: n }, () => 1 + Math.floor(Math.random() * sides));
+    const sum = rolls.reduce((a, b) => a + b, 0);
+    return asText({ ok: true, notation, rolls, modifier: mod, total: sum + mod, min: n + mod, max: n * sides + mod, expected: +(n * (sides + 1) / 2 + mod).toFixed(1) });
+  },
+);
+
+server.tool(
+  "password_strength",
+  "Estimate password entropy from its character classes and length (bits = length x log2(charset size)), with a rough strength label. The password itself is never stored or logged by this tool beyond the call.",
+  { password: z.string().min(1) },
+  async ({ password }) => {
+    let pool = 0;
+    if (/[a-z]/.test(password)) pool += 26;
+    if (/[A-Z]/.test(password)) pool += 26;
+    if (/[0-9]/.test(password)) pool += 10;
+    if (/[^a-zA-Z0-9]/.test(password)) pool += 33;
+    const bits = +(password.length * Math.log2(pool || 1)).toFixed(1);
+    const label = bits < 40 ? "weak" : bits < 60 ? "fair" : bits < 80 ? "strong" : "very strong";
+    return asText({ ok: true, length: password.length, charset_size: pool, entropy_bits: bits, label, note: "Pool-model estimate; passphrases and known patterns behave differently." });
+  },
+);
+
+server.tool(
+  "json_to_yaml",
+  "Serialize a JSON value to simple YAML (nested objects and arrays of scalars/objects, 2-space indent).",
+  { value: z.any() },
+  async ({ value }) => {
+    const emit = (v, ind) => {
+      const pad = " ".repeat(ind);
+      if (v === null) return "null";
+      if (Array.isArray(v)) {
+        if (!v.length) return "[]";
+        return "\n" + v.map((it) => pad + "- " + (typeof it === "object" && it !== null ? emit(it, ind + 2).trimStart() : emit(it, ind + 2))).join("\n");
+      }
+      if (typeof v === "object") {
+        const keys = Object.keys(v);
+        if (!keys.length) return "{}";
+        return "\n" + keys.map((k) => pad + k + ": " + (typeof v[k] === "object" && v[k] !== null ? emit(v[k], ind + 2) : emit(v[k], ind + 2))).join("\n");
+      }
+      if (typeof v === "string") return /[:#\n]/.test(v) ? JSON.stringify(v) : v;
+      return String(v);
+    };
+    const body = typeof value === "object" && value !== null && !Array.isArray(value)
+      ? Object.keys(value).map((k) => k + ": " + emit(value[k], 2)).join("\n")
+      : emit(value, 0);
+    return asText({ ok: true, yaml: body.replace(/^\n/, "") });
+  },
+);
+
+server.tool(
+  "tsv_csv_convert",
+  "Convert between TSV and CSV text (simple quoting: fields containing the delimiter, quotes, or newlines are double-quoted).",
+  { text: z.string(), direction: z.enum(["tsv_to_csv", "csv_to_tsv"]) },
+  async ({ text, direction }) => {
+    const to = direction === "tsv_to_csv" ? "," : "\t";
+    const rows = direction === "tsv_to_csv" ? text.replace(/\r\n/g, "\n").split("\n").filter((l) => l !== "").map((l) => l.split("\t")) : parseCsvSimple(text);
+    const esc = (f) => (f.includes(to) || f.includes("\"") || f.includes("\n")) ? "\"" + f.replace(/"/g, "\"\"") + "\"" : f;
+    return asText({ ok: true, result: rows.map((r) => r.map(esc).join(to)).join("\n"), rows: rows.length });
+  },
+);
+
+server.tool(
+  "markdown_to_text",
+  "Strip Markdown formatting from text: headings, emphasis, links/images (keeps link text), inline code and code fences, blockquote markers, and list bullets.",
+  { text: z.string() },
+  async ({ text }) => {
+    const result = text
+      .replace(/```[\s\S]*?```/g, (m) => m.replace(/```\w*\n?/g, ""))
+      .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+      .replace(/^#{1,6}\s+/gm, "")
+      .replace(/^>\s?/gm, "")
+      .replace(/^\s*[-*+]\s+/gm, "")
+      .replace(/(\*\*|__)(.*?)\1/g, "$2")
+      .replace(/(\*|_)(.*?)\1/g, "$2")
+      .replace(/`([^`]*)`/g, "$1")
+      .replace(/^\s*([-*_])(\s*\1){2,}\s*$/gm, "");
+    return asText({ ok: true, result });
+  },
+);
+
+server.tool(
+  "stats_calc",
+  "Statistics for a list of numbers: count, sum, mean, median, min, max, variance and standard deviation (population).",
+  { values: z.array(z.number()).min(1) },
+  async ({ values }) => {
+    const sorted = [...values].sort((a, b) => a - b);
+    const sum = values.reduce((a, b) => a + b, 0);
+    const mean = sum / values.length;
+    const median = values.length % 2 ? sorted[(values.length - 1) / 2] : (sorted[values.length / 2 - 1] + sorted[values.length / 2]) / 2;
+    const variance = values.reduce((a, b) => a + (b - mean) ** 2, 0) / values.length;
+    return asText({ ok: true, count: values.length, sum: +sum.toFixed(6), mean: +mean.toFixed(6), median, min: sorted[0], max: sorted[sorted.length - 1], variance: +variance.toFixed(6), stddev: +Math.sqrt(variance).toFixed(6) });
+  },
+);
+
+server.tool(
+  "combination_calc",
+  "Factorial, permutations (nPr), and combinations (nCr) with exact integer results (safe up to n=1000 for factorials returned as a decimal string when beyond safe integer).",
+  { n: z.number().int().min(0).max(1000), r: z.number().int().min(0).optional(), op: z.enum(["factorial", "permutation", "combination"]) },
+  async ({ n, r, op }) => {
+    const big = (x) => { let f = 1n; for (let i = 2n; i <= BigInt(x); i++) f *= i; return f; };
+    if (op === "factorial") return asText({ ok: true, n, op, result: big(n).toString() });
+    if (r === undefined || r > n) return asText({ ok: false, error: "r is required and must be <= n" });
+    const res = op === "permutation" ? big(n) / big(n - r) : big(n) / (big(r) * big(n - r));
+    return asText({ ok: true, n, r, op, result: res.toString() });
+  },
+);
+
+server.tool(
+  "prime_factor",
+  "Prime factorization of an integer (2 .. 10^12): returns prime exponents and whether the number is prime.",
+  { n: z.number().int().min(2) },
+  async ({ n }) => {
+    let x = n; const factors = {};
+    for (let p = 2; p * p <= x; p += p === 2 ? 1 : 2) { while (x % p === 0) { factors[p] = (factors[p] || 0) + 1; x /= p; } }
+    if (x > 1) factors[x] = (factors[x] || 0) + 1;
+    return asText({ ok: true, n, factors, is_prime: Object.keys(factors).length === 1 && factors[n] === 1 });
+  },
+);
+
+server.tool(
+  "gcd_lcm",
+  "Greatest common divisor and least common multiple of two integers.",
+  { a: z.number().int(), b: z.number().int() },
+  async ({ a, b }) => {
+    const g = (x, y) => y ? g(y, x % y) : Math.abs(x);
+    const gcd = g(a, b);
+    return asText({ ok: true, a, b, gcd, lcm: Math.abs(a * b) / gcd });
+  },
+);
+
+server.tool(
+  "quadratic",
+  "Solve a quadratic equation ax^2 + bx + c = 0: discriminant and real/complex roots.",
+  { a: z.number(), b: z.number(), c: z.number() },
+  async ({ a, b, c }) => {
+    if (a === 0) return asText({ ok: false, error: "a must not be 0" });
+    const d = b * b - 4 * a * c;
+    if (d > 0) { const s = Math.sqrt(d); return asText({ ok: true, discriminant: d, roots: [+((-b + s) / (2 * a)).toFixed(6), +((-b - s) / (2 * a)).toFixed(6)] }); }
+    if (d === 0) return asText({ ok: true, discriminant: 0, roots: [+( -b / (2 * a)).toFixed(6)] });
+    const re = +(-b / (2 * a)).toFixed(6), im = +(Math.sqrt(-d) / (2 * a)).toFixed(6);
+    return asText({ ok: true, discriminant: d, roots: [`${re}+${im}i`, `${re}-${im}i`] });
+  },
+);
+
+server.tool(
+  "triangle_area",
+  "Triangle area from three side lengths (Heron's formula), with a validity check.",
+  { a: z.number().min(0), b: z.number().min(0), c: z.number().min(0) },
+  async ({ a, b, c }) => {
+    if (a + b <= c || a + c <= b || b + c <= a) return asText({ ok: false, error: "not a valid triangle" });
+    const s = (a + b + c) / 2;
+    return asText({ ok: true, area: +Math.sqrt(s * (s - a) * (s - b) * (s - c)).toFixed(6), perimeter: a + b + c });
+  },
+);
+
+server.tool(
+  "circle_calc",
+  "Circle values from radius: area, circumference, and diameter.",
+  { radius: z.number().min(0) },
+  async ({ radius }) => asText({ ok: true, radius, diameter: radius * 2, circumference: +(2 * Math.PI * radius).toFixed(4), area: +(Math.PI * radius * radius).toFixed(4) }),
+);
+
+server.tool(
+  "zodiac_sign",
+  "Western zodiac sign for a month/day (returns the sign in English and Japanese).",
+  { month: z.number().int().min(1).max(12), day: z.number().int().min(1).max(31) },
+  async ({ month, day }) => {
+    const T = [[1, 19, "Capricorn", "山羊座"], [2, 18, "Aquarius", "水瓶座"], [3, 20, "Pisces", "魚座"], [4, 19, "Aries", "牡羊座"], [5, 20, "Taurus", "牡牛座"], [6, 21, "Gemini", "双子座"], [7, 22, "Cancer", "蟹座"], [8, 22, "Leo", "獅子座"], [9, 22, "Virgo", "乙女座"], [10, 23, "Libra", "天秤座"], [11, 22, "Scorpio", "蠍座"], [12, 21, "Sagittarius", "射手座"], [12, 31, "Capricorn", "山羊座"]];
+    const row = T.find(([m, d]) => month < m || (month === m && day <= d));
+    return asText({ ok: true, month, day, sign: row[2], sign_ja: row[3] });
+  },
+);
+
+server.tool(
+  "school_grade_jp",
+  "Japanese school grade for a child on a given date, from birth date (April 1 school-year cutoff): returns the school level and grade (e.g. 小学2年), or preschool/graduated states.",
+  { birth_date: z.string(), on_date: z.string() },
+  async ({ birth_date, on_date }) => {
+    const b = new Date(birth_date), o = new Date(on_date);
+    if (isNaN(b) || isNaN(o)) return asText({ ok: false, error: "dates must be YYYY-MM-DD" });
+    const schoolYearOf = (d) => d.getFullYear() - (d.getMonth() < 3 ? 1 : 0);
+    const firstGradeYear = (b.getMonth() < 3 || (b.getMonth() === 3 && b.getDate() === 1)) ? b.getFullYear() + 6 : b.getFullYear() + 7;
+    const grade = schoolYearOf(o) - firstGradeYear + 1;
+    let label;
+    if (grade < 1) label = "未就学";
+    else if (grade <= 6) label = `小学${grade}年`;
+    else if (grade <= 9) label = `中学${grade - 6}年`;
+    else if (grade <= 12) label = `高校${grade - 9}年`;
+    else label = "卒業相当";
+    return asText({ ok: true, birth_date, on_date, elementary_entry_year: firstGradeYear, grade_label: label, note: "Children who turn 6 by April 1 enter grade 1 that April (早生まれは前年度扱い). Simplified: birthdays on April 1 count as the previous school year." });
+  },
+);
+
+server.tool(
+  "eto_lookup",
+  "Japanese zodiac (干支) animal for a year, with the sexagenary cycle name (十干十二支) — note the animal changes at Lunar New Year / Risshun, this returns the year-based value.",
+  { year: z.number().int().min(1) },
+  async ({ year }) => {
+    const animals = ["申", "酉", "戌", "亥", "子", "丑", "寅", "卯", "辰", "巳", "午", "未"];
+    const stems = ["甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "壬", "癸"];
+    return asText({ ok: true, year, animal: animals[year % 12], kanji_cycle: stems[(year - 4) % 10] + animals[year % 12] });
+  },
+);
+
+server.tool(
+  "cookie_parse",
+  "Parse an HTTP Cookie header into name/value pairs.",
+  { header: z.string() },
+  async ({ header }) => {
+    const cookies = {};
+    for (const part of header.split(";")) { const i = part.indexOf("="); if (i > 0) cookies[part.slice(0, i).trim()] = part.slice(i + 1).trim(); }
+    return asText({ ok: true, cookies, count: Object.keys(cookies).length });
+  },
+);
+
+server.tool(
+  "semver_sort",
+  "Sort a list of semantic version strings in ascending order (invalid entries are reported separately).",
+  { versions: z.array(z.string()).min(1) },
+  async ({ versions }) => {
+    const parse = (v) => { const m = v.replace(/^v/, "").match(/^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?/); return m ? { v, core: [+m[1], +m[2], +m[3]], pre: m[4] || null } : null; };
+    const parsed = versions.map(parse);
+    const invalid = versions.filter((_, i) => !parsed[i]);
+    const valid = parsed.filter(Boolean).sort((x, y) => {
+      for (let i = 0; i < 3; i++) if (x.core[i] !== y.core[i]) return x.core[i] - y.core[i];
+      if (x.pre === y.pre) return 0; if (x.pre === null) return 1; if (y.pre === null) return -1;
+      return x.pre < y.pre ? -1 : 1;
+    });
+    return asText({ ok: true, sorted: valid.map((x) => x.v), invalid });
+  },
+);
+
+server.tool(
+  "ip_to_int",
+  "Convert an IPv4 address to its 32-bit integer, or an integer back to IPv4.",
+  { value: z.string() },
+  async ({ value }) => {
+    if (/^\d+$/.test(value.trim())) {
+      const n = Number(value);
+      if (n > 4294967295) return asText({ ok: false, error: "integer out of IPv4 range" });
+      return asText({ ok: true, ipv4: [24, 16, 8, 0].map((s) => (n >>> s) & 255).join("."), integer: n });
+    }
+    const parts = value.trim().split(".").map(Number);
+    if (parts.length !== 4 || parts.some((p) => isNaN(p) || p < 0 || p > 255)) return asText({ ok: false, error: "invalid IPv4 address" });
+    const n = parts.reduce((a, p) => a * 256 + p, 0);
+    return asText({ ok: true, ipv4: value.trim(), integer: n });
+  },
+);
+
+server.tool(
+  "loan_early_repay",
+  "Mortgage early repayment (繰上返済) estimate with 0% or fixed interest: monthly payment (equal principal+interest), and the effect of a lump-sum repayment in a given month (term-shortening type): months saved and interest saved.",
+  { principal: z.number().min(1), annual_rate_percent: z.number().min(0), years: z.number().int().min(1), repay_month: z.number().int().min(1), repay_amount: z.number().min(1) },
+  async ({ principal, annual_rate_percent, years, repay_month, repay_amount }) => {
+    const r = annual_rate_percent / 100 / 12, n = years * 12;
+    const pmt = r === 0 ? principal / n : principal * r / (1 - Math.pow(1 + r, -n));
+    const balanceAt = (k) => { let bal = principal, interest = 0; for (let i = 0; i < k; i++) { const it = bal * r; interest += it; bal -= (pmt - it); } return { bal, interest }; };
+    const totalInterest = (startBal, months) => { let bal = startBal, interest = 0; for (let i = 0; i < months && bal > 0.01; i++) { const it = bal * r; interest += it; bal -= (pmt - it); } return interest; };
+    const at = balanceAt(repay_month);
+    const remainingBefore = n - repay_month;
+    let monthsAfter = 0; { let bal = at.bal - repay_amount; while (bal > 0.01 && monthsAfter < remainingBefore + 1) { const it = bal * r; bal -= (pmt - it); monthsAfter++; } }
+    const interestBefore = totalInterest(at.bal, remainingBefore);
+    const interestAfter = totalInterest(Math.max(0, at.bal - repay_amount), monthsAfter);
+    return asText({ ok: true, monthly_payment_jpy: Math.round(pmt), balance_at_repay_jpy: Math.round(at.bal), months_saved: remainingBefore - monthsAfter, interest_saved_jpy: Math.round(interestBefore - interestAfter), note: "Term-shortening type (期間短縮型), no fees. Simplified: payments applied monthly without rounding adjustments." });
+  },
+);
+
+server.tool(
+  "baggage_size",
+  "Airline baggage size check (Japan domestic rules of thumb): from the three side lengths and weight, returns total linear size and whether it fits typical cabin (total <= 115cm and <= 10kg) and free checked (total <= 203cm and <= 20kg) limits.",
+  { length_cm: z.number().min(0), width_cm: z.number().min(0), height_cm: z.number().min(0), weight_kg: z.number().min(0) },
+  async ({ length_cm, width_cm, height_cm, weight_kg }) => {
+    const total = length_cm + width_cm + height_cm;
+    return asText({ ok: true, total_cm: total, cabin_ok: total <= 115 && weight_kg <= 10, checked_free_ok: total <= 203 && weight_kg <= 20, note: "Typical JAL/ANA domestic limits; LCCs are stricter. Always confirm with your airline." });
+  },
+);
+
+server.tool(
+  "tire_size_parse",
+  "Parse a tire size like 195/65R15: section width, aspect ratio, rim diameter, sidewall height, and overall diameter (mm and inches).",
+  { size: z.string() },
+  async ({ size }) => {
+    const m = size.trim().toUpperCase().match(/^(\d{3})\/(\d{2,3})R(\d{2}(?:\.\d)?)$/);
+    if (!m) return asText({ ok: false, error: "format must look like 195/65R15" });
+    const width = +m[1], aspect = +m[2], rimIn = parseFloat(m[3]);
+    const sidewall = width * aspect / 100;
+    const diameterMm = rimIn * 25.4 + sidewall * 2;
+    return asText({ ok: true, width_mm: width, aspect_ratio: aspect, rim_inch: rimIn, sidewall_mm: +sidewall.toFixed(1), overall_diameter_mm: +diameterMm.toFixed(1), circumference_mm: +(diameterMm * Math.PI).toFixed(1) });
+  },
+);
+
+server.tool(
+  "gacha_probability",
+  "Gacha probability: chance of at least one success in N pulls at rate p, and pulls needed to reach a target probability.",
+  { rate: z.number().min(0).max(1), pulls: z.number().int().min(1), target_probability: z.number().min(0).max(0.999999).default(0.9) },
+  async ({ rate, pulls, target_probability }) => {
+    if (rate === 0) return asText({ ok: true, rate, pulls, at_least_one: 0, pulls_for_target: null });
+    const p = 1 - Math.pow(1 - rate, pulls);
+    const need = Math.ceil(Math.log(1 - target_probability) / Math.log(1 - rate));
+    return asText({ ok: true, rate, pulls, at_least_one: +p.toFixed(4), pulls_for_target: need, target_probability });
+  },
+);
+
 
 server.tool(
   "pricing",
