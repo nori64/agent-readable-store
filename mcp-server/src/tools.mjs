@@ -8,7 +8,7 @@ import { z } from "zod";
 
 const PRICING = {
   server: "noatmark-terms-mcp",
-  version: "0.5.0",
+  version: "0.6.0",
   model: "pay-per-call (no subscription, no file sale)",
   free_tier: {
     scope:
@@ -28,6 +28,14 @@ const PRICING = {
       "markdown_table", "url_parse", "user_agent_parse", "compound_calc", "salary_convert",
       "jp_takehome", "jp_tax_rate_check", "overtime_calc", "age_calc", "body_metrics",
       "phone_format_jp", "cooking_convert", "omikuji",
+      "jp_procedure_guide", "file_classify_plan", "base_convert", "hex_encode", "html_escape",
+      "json_flatten", "list_ops", "string_case", "slugify", "ip_classify",
+      "duration_convert", "date_info", "csv_select", "csv_stats", "mac_address",
+      "license_lookup", "port_lookup", "ulid_gen", "hmac_hash", "jp_holiday_list",
+      "savings_plan", "rent_ratio", "unit_price", "pace_calc", "fuel_calc",
+      "electric_estimate", "percent_calc", "sleep_calc", "prefecture_info", "area_code_jp",
+      "morse_code", "nato_phonetic", "text_reverse", "duplicate_finder", "era_lookup",
+      "fiscal_year_jp", "due_date", "pet_age", "alcohol_calc", "sun_times",
     ],
     price: 0,
   },
@@ -1237,6 +1245,550 @@ server.tool(
     const total = table.reduce((a, [, w]) => a + w, 0); let x = rnd() * total, picked = table[0];
     for (const row of table) { x -= row[1]; if (x <= 0) { picked = row; break; } }
     return asText({ ok: true, fortune: picked[0], comment: picked[2] });
+  },
+);
+
+// ---------- Batch v0.6: demand-backed + dev/data expansion ----------
+
+const PROCEDURES = [
+  { name: "転入届", aliases: ["引越し", "引っ越し", "転入", "moving in"], office: "新しい住所地の市区町村役場", deadline: "引っ越した日から14日以内", documents: ["転出証明書（前住所地で発行。マイナポータルで転出届をした場合は不要）", "本人確認書類", "マイナンバーカード（住所変更のため）"], fee: "無料", notes: "あわせてマイナンバーカードの住所変更、国民健康保険、児童手当などの手続きも同じ窓口で確認するとよい。" },
+  { name: "転出届", aliases: ["転出", "引っ越し前"], office: "今の住所地の市区町村役場", deadline: "引っ越し予定日の前後14日以内（事前提出可）", documents: ["本人確認書類"], fee: "無料", notes: "マイナポータルでも申請できる。発行される転出証明書は転入先へ提出する。" },
+  { name: "転居届", aliases: ["転居", "市内の引越し", "区内の引越し"], office: "住所地の市区町村役場", deadline: "引っ越した日から14日以内", documents: ["本人確認書類", "マイナンバーカード（住所変更のため）"], fee: "無料", notes: "同一市区町村内の引っ越しは転出・転入ではなく転居届。" },
+  { name: "婚姻届", aliases: ["結婚", "入籍", "婚姻"], office: "夫または妻の本籍地、または住所地の市区町村役場", deadline: "なし（受理された日が婚姻日になる）", documents: ["婚姻届書（成人の証人2名の署名が必要）", "本人確認書類", "本籍地以外で提出する場合は戸籍謄本"], fee: "無料", notes: "夜間・休日も受付窓口（宿直）へ提出できるが、審査は翌開庁日。" },
+  { name: "出生届", aliases: ["出生", "赤ちゃん", "出産"], office: "出生地、本籍地、または住所地の市区町村役場", deadline: "生まれた日を含めて14日以内", documents: ["出生届書", "出生証明書（医師・助産師が作成し届書に添付）", "母子健康手帳"], fee: "無料", notes: "名前（名）に使える文字には制限がある。" },
+  { name: "死亡届", aliases: ["死亡"], office: "死亡地、本籍地、または届出人の住所地の市区町村役場", deadline: "死亡の事実を知った日から7日以内", documents: ["死亡届書", "死亡診断書または死体検案書（届書に添付）"], fee: "無料", notes: "火葬・埋葬には別途、火葬許可証が必要（死亡届の受理時に交付申請）。" },
+  { name: "パスポート申請", aliases: ["旅券", "パスポート", "passport"], office: "住所地の都道府県旅券センター等", deadline: "有効期間満了まで1年未満で切替申請可", documents: ["一般旅券発給申請書", "写真（縦45mm×横35mm）", "本人確認書類", "前回取得した旅券（更新時）", "戸籍謄本（記載事項に変更がある場合等）"], fee: "目安：10年用16,000円／5年用11,000円（収入印紙＋都道府県手数料。オンライン申請は割引あり）", notes: "18歳以上は10年用と5年用を選べる。受け取りは本人のみ。" },
+  { name: "運転免許証の更新", aliases: ["免許更新", "免許", "運転免許"], office: "運転免許センターまたは警察署", deadline: "有効期間満了年の誕生日の前後1か月間", documents: ["運転免許証", "更新連絡書（はがき）", "（該当者）高齢者講習等の修了証明"], fee: "目安：優良3,000円／一般3,300円／違反3,850円程度（講習手数料込み。マイナ免許証で変動）", notes: "優良・一般・違反等で講習区分と手数料が変わる。" },
+  { name: "マイナンバーカードの住所変更", aliases: ["マイナンバー", "マイナカード"], office: "新しい住所地の市区町村役場", deadline: "転入届と同時（引っ越してから14日以内）", documents: ["マイナンバーカード", "暗証番号（住民基本台帳用・券面事項入力補助用）"], fee: "無料", notes: "署名用電子証明書は住所変更で失効するため、必要な場合は再発行手続きを行う。" },
+  { name: "印鑑登録", aliases: ["印鑑", "実印"], office: "住所地の市区町村役場", deadline: "なし", documents: ["登録する印鑑", "本人確認書類（顔写真付きが望ましい）"], fee: "数百円程度（自治体による）", notes: "本人の申請が原則。顔写真付き本人確認書類がない場合、即日登録できないことがある。" },
+  { name: "国民健康保険の加入", aliases: ["国保", "健康保険", "保険証"], office: "住所地の市区町村役場", deadline: "退職・転入などの事由が生じてから14日以内", documents: ["本人確認書類", "健康保険資格喪失証明書（退職の場合）", "マイナンバーが確認できる書類"], fee: "無料（保険料は別途）", notes: "会社の健康保険を任意継続する選択肢と比較するとよい。" },
+  { name: "軽自動車の名義変更", aliases: ["軽自動車", "名義変更", "軽"], office: "軽自動車検査協会（使用の本拠地を管轄する事務所）", deadline: "速やかに（目安15日以内）", documents: ["自動車検査証（車検証）", "新しい使用者の住民票", "申請書", "印鑑"], fee: "申請手数料は無料（ナンバー変更時はプレート代）", notes: "管轄が変わるとナンバープレートも変わる。" },
+  { name: "普通車の名義変更（移転登録）", aliases: ["名義変更", "移転登録", "車の譲渡"], office: "運輸支局（新しい使用者の本拠地を管轄）", deadline: "取得してから15日以内", documents: ["譲渡証明書", "旧所有者の印鑑証明書", "新しい所有者の印鑑証明書", "車庫証明書", "自動車検査証（車検証）"], fee: "登録手数料520円＋ナンバー変更時はプレート代", notes: "車庫証明は事前に警察署で取得する（概ね1週間程度かかる）。" },
+];
+server.tool(
+  "jp_procedure_guide",
+  "Guide to common Japanese administrative procedures (転入届, 婚姻届, 出生届, passport, license renewal, vehicle name change...): where to go, deadline, required documents, fee estimate. General guidance only - details vary by municipality, always confirm with the official source. Omit query to list all procedures.",
+  { query: z.string().optional() },
+  async ({ query }) => {
+    if (!query) return asText({ ok: true, procedures: PROCEDURES.map((p) => p.name), note: "Pass a query like 転入 or 結婚 to get details." });
+    const q = query.toLowerCase();
+    const hit = PROCEDURES.find((p) => p.name.includes(query) || p.aliases.some((a) => a.toLowerCase().includes(q) || q.includes(a.toLowerCase())));
+    if (!hit) return asText({ ok: false, error: "no matching procedure", available: PROCEDURES.map((p) => p.name) });
+    return asText({ ok: true, ...hit, disclaimer: "一般的な案内です。自治体・状況により異なるため、必ず公式情報で確認してください。" });
+  },
+);
+
+const FILE_KINDS = [ ["images", ["jpg", "jpeg", "png", "gif", "webp", "svg", "heic", "bmp", "tif", "tiff"]], ["audio", ["mp3", "wav", "flac", "aac", "ogg", "m4a", "mid", "midi"]], ["video", ["mp4", "mov", "mkv", "webm", "avi", "m4v"]], ["documents", ["pdf", "doc", "docx", "txt", "md", "xls", "xlsx", "ppt", "pptx", "odt", "rtf"]], ["data", ["csv", "json", "xml", "yaml", "yml", "tsv", "sql", "db", "sqlite"]], ["code", ["js", "ts", "jsx", "tsx", "py", "rb", "java", "c", "h", "cpp", "go", "rs", "html", "css", "sh", "php"]], ["archives", ["zip", "tar", "gz", "rar", "7z", "bz2", "xz"]], ["fonts", ["ttf", "otf", "woff", "woff2"]], ["ebooks", ["epub", "mobi", "azw3"]] ];
+server.tool(
+  "file_classify_plan",
+  "Propose a folder classification plan for a list of file names (by extension category, plus optional keyword rules). Dry-run only: nothing is moved.",
+  { files: z.array(z.string()).min(1).max(500), rules: z.record(z.string(), z.string()).optional() },
+  async ({ files, rules }) => {
+    const plan = files.map((f) => {
+      const lower = f.toLowerCase();
+      if (rules) for (const [kw, folder] of Object.entries(rules)) if (lower.includes(kw.toLowerCase())) return { file: f, folder, reason: "keyword: " + kw };
+      const ext = lower.split(".").pop();
+      const kind = FILE_KINDS.find(([, exts]) => exts.includes(ext));
+      return { file: f, folder: kind ? kind[0] : "others", reason: kind ? "extension ." + ext : "no matching category" };
+    });
+    const counts = {}; for (const p of plan) counts[p.folder] = (counts[p.folder] || 0) + 1;
+    return asText({ ok: true, dry_run: true, counts, plan });
+  },
+);
+
+server.tool(
+  "base_convert",
+  "Convert integers between bases 2-36 (exact, arbitrary precision).",
+  { value: z.string(), from_base: z.number().int().min(2).max(36), to_base: z.number().int().min(2).max(36) },
+  async ({ value, from_base, to_base }) => {
+    try {
+      const digits = "0123456789abcdefghijklmnopqrstuvwxyz"; const v = value.trim().toLowerCase().replace(/^0x/, from_base === 16 ? "" : "0x");
+      let n = 0n; for (const ch of v.replace(/^-/, "")) { const d = digits.indexOf(ch); if (d < 0 || d >= from_base) return asText({ ok: false, error: "invalid digit for base " + from_base + ": " + ch }); n = n * BigInt(from_base) + BigInt(d); }
+      if (value.trim().startsWith("-")) n = -n;
+      const neg = n < 0n; let x = neg ? -n : n, out = x === 0n ? "0" : "";
+      while (x > 0n) { out = digits[Number(x % BigInt(to_base))] + out; x /= BigInt(to_base); }
+      return asText({ ok: true, result: (neg ? "-" : "") + out, from_base, to_base });
+    } catch (e) { return asText({ ok: false, error: String(e).slice(0, 80) }); }
+  },
+);
+
+server.tool(
+  "hex_encode",
+  "Text <-> hex string conversion (UTF-8), plus a classic hex dump view.",
+  { text: z.string(), mode: z.enum(["to_hex", "from_hex", "dump"]) },
+  async ({ text, mode }) => {
+    if (mode === "from_hex") { const clean = text.replace(/[\s:]/g, ""); if (!/^[0-9a-fA-F]*$/.test(clean) || clean.length % 2) return asText({ ok: false, error: "invalid hex string" }); const bytes = new Uint8Array(clean.match(/../g).map((h) => parseInt(h, 16))); return asText({ ok: true, result: new TextDecoder().decode(bytes) }); }
+    const bytes = new TextEncoder().encode(text);
+    if (mode === "to_hex") return asText({ ok: true, result: [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("") });
+    const lines = []; for (let i = 0; i < bytes.length; i += 16) { const chunk = [...bytes.slice(i, i + 16)]; lines.push(i.toString(16).padStart(8, "0") + "  " + chunk.map((b) => b.toString(16).padStart(2, "0")).join(" ").padEnd(47) + "  |" + chunk.map((b) => (b >= 32 && b < 127 ? String.fromCharCode(b) : ".")).join("") + "|"); }
+    return asText({ ok: true, dump: lines.join("\n") });
+  },
+);
+
+server.tool(
+  "html_escape",
+  "Escape or unescape HTML entities (&, <, >, quotes, and numeric character references on unescape).",
+  { text: z.string(), mode: z.enum(["escape", "unescape"]) },
+  async ({ text, mode }) => {
+    if (mode === "escape") return asText({ ok: true, result: text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;") });
+    const named = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'", "&apos;": "'", "&nbsp;": " " };
+    return asText({ ok: true, result: text.replace(/&#x([0-9a-fA-F]+);/g, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d)).replace(/&[a-z]+;|&#39;/g, (m) => named[m] ?? m) });
+  },
+);
+
+server.tool(
+  "json_flatten",
+  "Flatten nested JSON into dot-path keys (arrays use numeric indices).",
+  { json_text: z.string(), separator: z.string().default(".") },
+  async ({ json_text, separator }) => {
+    let data; try { data = JSON.parse(json_text); } catch { return asText({ ok: false, error: "invalid JSON" }); }
+    const out = {}; const walk = (v, prefix) => { if (v && typeof v === "object") { const entries = Array.isArray(v) ? v.map((x, i) => [String(i), x]) : Object.entries(v); if (!entries.length) { out[prefix] = v; return; } for (const [k, x] of entries) walk(x, prefix ? prefix + separator + k : k); } else out[prefix] = v; };
+    walk(data, "");
+    return asText({ ok: true, keys: Object.keys(out).length, flattened: out });
+  },
+);
+
+server.tool(
+  "list_ops",
+  "Operations on a JSON array: unique, sort (numeric-aware), reverse, sum, avg, min, max, count. Optional key to operate on object values.",
+  { json_text: z.string(), op: z.enum(["unique", "sort", "reverse", "sum", "avg", "min", "max", "count"]), key: z.string().optional() },
+  async ({ json_text, op, key }) => {
+    let arr; try { arr = JSON.parse(json_text); } catch { return asText({ ok: false, error: "invalid JSON" }); }
+    if (!Array.isArray(arr)) return asText({ ok: false, error: "expected a JSON array" });
+    const vals = key ? arr.map((x) => (x && typeof x === "object" ? x[key] : undefined)) : arr;
+    if (op === "count") return asText({ ok: true, count: arr.length });
+    if (op === "unique") { const seen = new Set(); const out = arr.filter((x) => { const s = JSON.stringify(key ? (x && typeof x === "object" ? x[key] : x) : x); if (seen.has(s)) return false; seen.add(s); return true; }); return asText({ ok: true, result: out, count: out.length }); }
+    if (op === "sort" || op === "reverse") { const idx = arr.map((x, i) => [vals[i], i]).sort((a, b) => (typeof a[0] === "number" && typeof b[0] === "number" ? a[0] - b[0] : String(a[0]).localeCompare(String(b[0])))); const sorted = idx.map(([, i]) => arr[i]); return asText({ ok: true, result: op === "sort" ? sorted : sorted.reverse() }); }
+    const nums = vals.filter((v) => typeof v === "number"); if (!nums.length) return asText({ ok: false, error: "no numeric values" });
+    const sum = nums.reduce((a, b) => a + b, 0);
+    return asText({ ok: true, sum, avg: sum / nums.length, min: Math.min(...nums), max: Math.max(...nums), numeric_count: nums.length, requested: op, value: op === "sum" ? sum : op === "avg" ? sum / nums.length : op === "min" ? Math.min(...nums) : Math.max(...nums) });
+  },
+);
+
+server.tool(
+  "string_case",
+  "Convert an identifier or phrase between camelCase, PascalCase, snake_case, kebab-case, CONSTANT_CASE, and Title Case.",
+  { text: z.string(), to: z.enum(["camel", "pascal", "snake", "kebab", "constant", "title"]) },
+  async ({ text, to }) => {
+    const words = text.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/[_-]+/g, " ").trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1);
+    const out = to === "camel" ? words.map((w, i) => (i === 0 ? w : cap(w))).join("") : to === "pascal" ? words.map(cap).join("") : to === "snake" ? words.join("_") : to === "kebab" ? words.join("-") : to === "constant" ? words.join("_").toUpperCase() : words.map(cap).join(" ");
+    return asText({ ok: true, result: out, words });
+  },
+);
+
+server.tool(
+  "slugify",
+  "Make a URL slug from text (Japanese kana is romanized; other non-ASCII is dropped).",
+  { text: z.string() },
+  async ({ text }) => {
+    const hira = text.replace(/[ァ-ン]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
+    let roma = "", i = 0;
+    while (i < hira.length) { const two = hira.slice(i, i + 2); if (KANA_ROMAJI[two] && "ゃゅょ".includes(two[1])) { roma += KANA_ROMAJI[two]; i += 2; continue; } roma += KANA_ROMAJI[hira[i]] !== undefined ? KANA_ROMAJI[hira[i]] : hira[i]; i++; }
+    const slug = roma.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").replace(/-{2,}/g, "-");
+    return asText({ ok: true, slug });
+  },
+);
+
+server.tool(
+  "ip_classify",
+  "Classify an IP address: version, validity, and class (private, loopback, link-local, multicast, public, reserved / unique-local).",
+  { ip: z.string() },
+  async ({ ip }) => {
+    const s = ip.trim();
+    if (/^\d{1,3}(\.\d{1,3}){3}$/.test(s)) { const o = s.split(".").map(Number); if (o.some((x) => x > 255)) return asText({ ok: false, error: "invalid octet" });
+      let cls = "public"; if (o[0] === 10 || (o[0] === 172 && o[1] >= 16 && o[1] <= 31) || (o[0] === 192 && o[1] === 168)) cls = "private"; else if (o[0] === 127) cls = "loopback"; else if (o[0] === 169 && o[1] === 254) cls = "link-local"; else if (o[0] >= 224 && o[0] <= 239) cls = "multicast"; else if (o[0] === 0 || o[0] >= 240) cls = "reserved";
+      return asText({ ok: true, version: 4, class: cls }); }
+    if (/^[0-9a-fA-F:]+$/.test(s) && s.includes(":")) { const low = s.toLowerCase(); let cls = "public"; if (low === "::1") cls = "loopback"; else if (low.startsWith("fe8") || low.startsWith("fe9") || low.startsWith("fea") || low.startsWith("feb")) cls = "link-local"; else if (low.startsWith("fc") || low.startsWith("fd")) cls = "unique local"; else if (low.startsWith("ff")) cls = "multicast";
+      return asText({ ok: true, version: 6, class: cls }); }
+    return asText({ ok: false, error: "not a valid IP address" });
+  },
+);
+
+server.tool(
+  "duration_convert",
+  "Convert a duration given in seconds, minutes, hours, or days into all units plus a human-readable breakdown.",
+  { value: z.number().nonnegative(), unit: z.enum(["seconds", "minutes", "hours", "days"]) },
+  async ({ value, unit }) => {
+    const sec = value * { seconds: 1, minutes: 60, hours: 3600, days: 86400 }[unit];
+    const d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600), m = Math.floor((sec % 3600) / 60), s = Math.floor(sec % 60);
+    return asText({ ok: true, seconds: sec, minutes: +(sec / 60).toFixed(3), hours: +(sec / 3600).toFixed(4), days: +(sec / 86400).toFixed(5), breakdown: { days: d, hours: h, minutes: m, seconds: s }, human: [d && d + "d", h && h + "h", m && m + "m", s + "s"].filter(Boolean).join(" ") });
+  },
+);
+
+server.tool(
+  "date_info",
+  "Facts about a date (YYYY-MM-DD): Japanese weekday, day of year, ISO week number, quarter, days in its month, leap-year flag.",
+  { date: dateRe },
+  async ({ date }) => {
+    const dt = new Date(date + "T00:00:00Z"); if (isNaN(dt)) return asText({ ok: false, error: "invalid date" });
+    const y = dt.getUTCFullYear(); const jan1 = Date.UTC(y, 0, 1); const doy = Math.floor((dt - jan1) / 86400000) + 1;
+    const thu = new Date(dt); thu.setUTCDate(thu.getUTCDate() + 3 - ((thu.getUTCDay() + 6) % 7)); const isoWeek = 1 + Math.round((thu - Date.UTC(thu.getUTCFullYear(), 0, 4)) / 604800000 + (new Date(Date.UTC(thu.getUTCFullYear(), 0, 4)).getUTCDay() + 6) % 7 * 0);
+    const weekThu = new Date(Date.UTC(thu.getUTCFullYear(), 0, 4)); const week = Math.ceil((((thu - weekThu) / 86400000) + ((weekThu.getUTCDay() + 6) % 7) + 1) / 7);
+    const wd = ["日", "月", "火", "水", "木", "金", "土"][dt.getUTCDay()];
+    return asText({ ok: true, date, weekday_ja: wd, day_of_year: doy, iso_week: week, quarter: Math.floor(dt.getUTCMonth() / 3) + 1, days_in_month: new Date(Date.UTC(y, dt.getUTCMonth() + 1, 0)).getUTCDate(), is_leap_year: (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0 });
+  },
+);
+
+server.tool(
+  "csv_select",
+  "Extract selected columns from CSV text and return new CSV text (optionally limited rows).",
+  { csv_text: z.string(), columns: z.array(z.string()).min(1), limit: z.number().int().min(1).max(10000).default(1000) },
+  async ({ csv_text, columns, limit }) => {
+    const rows = parseCsvSimple(csv_text); if (!rows.length) return asText({ ok: false, error: "empty CSV" });
+    const head = rows[0].map((h) => h.trim()); const idx = columns.map((c) => head.indexOf(c));
+    if (idx.some((i) => i < 0)) return asText({ ok: false, error: "column not found", available: head });
+    const esc = (v) => (/[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v);
+    const out = [columns.join(",")]; for (const r of rows.slice(1, 1 + limit)) out.push(idx.map((i) => esc(r[i] ?? "")).join(","));
+    return asText({ ok: true, rows: out.length - 1, csv: out.join("\n") });
+  },
+);
+
+server.tool(
+  "csv_stats",
+  "Per-column statistics for CSV text: for numeric columns count/sum/avg/min/max; for others the distinct-value count.",
+  { csv_text: z.string() },
+  async ({ csv_text }) => {
+    const rows = parseCsvSimple(csv_text); if (rows.length < 2) return asText({ ok: false, error: "need header + rows" });
+    const head = rows[0].map((h) => h.trim()); const stats = {};
+    head.forEach((h, ci) => { const vals = rows.slice(1).map((r) => r[ci] ?? ""); const nums = vals.filter((v) => v !== "" && !isNaN(+v)).map(Number);
+      if (nums.length && nums.length >= vals.filter((v) => v !== "").length * 0.8) { const sum = nums.reduce((a, b) => a + b, 0); stats[h] = { type: "numeric", count: nums.length, sum, avg: +(sum / nums.length).toFixed(4), min: Math.min(...nums), max: Math.max(...nums) }; }
+      else stats[h] = { type: "text", count: vals.length, distinct: new Set(vals).size }; });
+    return asText({ ok: true, rows: rows.length - 1, columns: stats });
+  },
+);
+
+server.tool(
+  "mac_address",
+  "Validate and normalize a MAC address (colon/hyphen/dot notations) and report unicast/multicast and locally-administered flags.",
+  { mac: z.string() },
+  async ({ mac }) => {
+    const clean = mac.replace(/[:.-]/g, "").toUpperCase();
+    if (!/^[0-9A-F]{12}$/.test(clean)) return asText({ ok: false, error: "not a valid MAC address" });
+    const first = parseInt(clean.slice(0, 2), 16);
+    return asText({ ok: true, normalized: clean.match(/../g).join(":"), type: (first & 1) ? "multicast" : "unicast", locally_administered: !!(first & 2), oui: clean.slice(0, 6) });
+  },
+);
+
+const LICENSES = {
+  "MIT": { copyleft: "none", patent_grant: false, summary: "Very permissive. Use, copy, modify, distribute, sublicense, sell. Keep the copyright notice." },
+  "Apache-2.0": { copyleft: "none", patent_grant: true, summary: "Permissive with an express patent grant and retaliation clause. Keep notices and the license; state changes." },
+  "GPL-3.0": { copyleft: "strong", patent_grant: true, summary: "Derivative works distributed must be GPL-3.0 with source available. Linking generally triggers copyleft." },
+  "LGPL-3.0": { copyleft: "weak", patent_grant: true, summary: "Library linking is allowed in proprietary apps if users can replace the library; modifications to the library itself are copyleft." },
+  "AGPL-3.0": { copyleft: "strong (network)", patent_grant: true, summary: "Like GPL, plus: offering the software over a network (SaaS) counts as distribution and triggers source disclosure." },
+  "BSD-2-Clause": { copyleft: "none", patent_grant: false, summary: "Permissive like MIT, two clauses. Keep the notice; no endorsement clause." },
+  "BSD-3-Clause": { copyleft: "none", patent_grant: false, summary: "BSD-2 plus a no-endorsement clause (cannot use authors' names for promotion)." },
+  "MPL-2.0": { copyleft: "weak (file level)", patent_grant: true, summary: "File-level copyleft: modified MPL files stay MPL; can be combined into larger proprietary works." },
+  "CC0-1.0": { copyleft: "none", patent_grant: false, summary: "Public-domain dedication. No conditions (but no trademark/patent grant)." },
+  "Unlicense": { copyleft: "none", patent_grant: false, summary: "Public-domain dedication, short form. No conditions." },
+};
+server.tool(
+  "license_lookup",
+  "Look up a common open-source license: copyleft strength, patent grant, and a plain summary. Omit name to list all.",
+  { name: z.string().optional() },
+  async ({ name }) => {
+    if (!name) return asText({ ok: true, licenses: Object.keys(LICENSES) });
+    const key = Object.keys(LICENSES).find((k) => k.toLowerCase() === name.trim().toLowerCase());
+    if (!key) return asText({ ok: false, error: "unknown license", known: Object.keys(LICENSES) });
+    return asText({ ok: true, name: key, ...LICENSES[key], note: "Summary for orientation only, not legal advice." });
+  },
+);
+
+const WELL_KNOWN_PORTS = { 20: "FTP (data)", 21: "FTP (control)", 22: "SSH", 23: "Telnet", 25: "SMTP", 53: "DNS", 67: "DHCP (server)", 68: "DHCP (client)", 80: "HTTP", 110: "POP3", 143: "IMAP", 443: "HTTPS", 465: "SMTPS", 587: "SMTP submission", 993: "IMAPS", 995: "POP3S", 1194: "OpenVPN", 3306: "MySQL", 3389: "RDP", 5432: "PostgreSQL", 5672: "AMQP (RabbitMQ)", 5900: "VNC", 6379: "Redis", 8080: "HTTP (alternate)", 8443: "HTTPS (alternate)", 9092: "Apache Kafka", 9200: "Elasticsearch HTTP", 11211: "Memcached", 27017: "MongoDB", 51820: "WireGuard" };
+server.tool(
+  "port_lookup",
+  "Look up a well-known TCP/UDP port's service, or find the port for a service name. Omit both to list all known ports.",
+  { port: z.number().int().min(0).max(65535).optional(), service: z.string().optional() },
+  async ({ port, service }) => {
+    if (port != null) return asText({ ok: true, port, service: WELL_KNOWN_PORTS[port] || "not a well-known port in this table" });
+    if (service) { const q = service.toLowerCase(); const hits = Object.entries(WELL_KNOWN_PORTS).filter(([, v]) => v.toLowerCase().includes(q)).map(([p, v]) => ({ port: +p, service: v })); return asText({ ok: true, results: hits }); }
+    return asText({ ok: true, ports: WELL_KNOWN_PORTS });
+  },
+);
+
+server.tool(
+  "ulid_gen",
+  "Generate ULIDs (lexicographically sortable unique IDs, Crockford Base32, 26 chars).",
+  { count: z.number().int().min(1).max(100).default(1) },
+  async ({ count }) => {
+    const ENC = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+    const encodeTime = (t) => { let s = ""; for (let i = 0; i < 10; i++) { s = ENC[t % 32] + s; t = Math.floor(t / 32); } return s; };
+    const out = []; for (let k = 0; k < count; k++) { const buf = new Uint8Array(10); crypto.getRandomValues(buf); let rand = ""; for (let i = 0; i < 16; i++) { const byteIdx = Math.floor(i * 10 / 16); rand += ENC[(buf[byteIdx] >> (i % 2 ? 0 : 3)) & 31]; } out.push(encodeTime(Date.now()) + rand); }
+    return asText({ ok: true, ulids: out });
+  },
+);
+
+server.tool(
+  "hmac_hash",
+  "Compute HMAC (SHA-256 or SHA-512) of a text with a key, returned as hex.",
+  { key: z.string(), text: z.string(), algorithm: z.enum(["SHA-256", "SHA-512"]).default("SHA-256") },
+  async ({ key, text, algorithm }) => {
+    const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(key), { name: "HMAC", hash: algorithm }, false, ["sign"]);
+    const sig = await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(text));
+    return asText({ ok: true, algorithm, hex: [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, "0")).join("") });
+  },
+);
+
+server.tool(
+  "jp_holiday_list",
+  "List all Japanese national holidays for a year (including substitute and citizen's holidays), computed algorithmically for 2020-2030.",
+  { year: z.number().int().min(2020).max(2030) },
+  async ({ year }) => {
+    const map = holidayMap(year);
+    const list = [...map.entries()].sort().map(([date, name]) => ({ date, name }));
+    return asText({ ok: true, year, count: list.length, holidays: list });
+  },
+);
+
+// ---------- Batch v0.6 (2): life / general utilities ----------
+
+server.tool(
+  "savings_plan",
+  "Monthly savings needed to reach a target amount: given target, years, expected annual return (%), and optional initial amount.",
+  { target_amount: z.number().positive(), years: z.number().positive().max(60), annual_rate_percent: z.number().min(-20).max(100).default(0), initial: z.number().nonnegative().default(0) },
+  async ({ target_amount, years, annual_rate_percent, initial }) => {
+    const r = annual_rate_percent / 100 / 12, n = Math.round(years * 12);
+    const grown = initial * Math.pow(1 + r, n); const remaining = target_amount - grown;
+    const monthly = remaining <= 0 ? 0 : r === 0 ? remaining / n : remaining * r / (Math.pow(1 + r, n) - 1);
+    return asText({ ok: true, target_amount, years, monthly_needed: Math.ceil(monthly), total_saved_by_you: Math.round(initial + monthly * n), expected_growth: Math.round(target_amount - initial - monthly * n) });
+  },
+);
+
+server.tool(
+  "rent_ratio",
+  "Rent burden check: monthly rent as a percentage of gross monthly income and of take-home pay, with the common guideline (about 1/3 of take-home).",
+  { monthly_rent: z.number().positive(), annual_income: z.number().positive().optional(), monthly_takehome: z.number().positive().optional() },
+  async ({ monthly_rent, annual_income, monthly_takehome }) => {
+    const out = { ok: true, monthly_rent };
+    if (annual_income) out.percent_of_gross_monthly = +((monthly_rent / (annual_income / 12)) * 100).toFixed(1);
+    if (monthly_takehome) { out.percent_of_takehome = +((monthly_rent / monthly_takehome) * 100).toFixed(1); out.within_one_third_guideline = monthly_rent <= monthly_takehome / 3; }
+    if (!annual_income && !monthly_takehome) return asText({ ok: false, error: "give annual_income or monthly_takehome" });
+    return asText(out);
+  },
+);
+
+server.tool(
+  "unit_price",
+  "Compare products by unit price (price per 1 unit and per 100 units of amount) and rank them cheapest first. Items: name, price, amount (e.g. grams or ml).",
+  { items: z.array(z.object({ name: z.string(), price: z.number().positive(), amount: z.number().positive() })).min(2).max(20) },
+  async ({ items }) => {
+    const ranked = items.map((it) => ({ name: it.name, price: it.price, amount: it.amount, per_unit: +(it.price / it.amount).toFixed(4), per_100: +((it.price / it.amount) * 100).toFixed(2) })).sort((a, b) => a.per_unit - b.per_unit);
+    const worst = ranked[ranked.length - 1];
+    return asText({ ok: true, cheapest: ranked[0].name, ranked, saving_vs_most_expensive_percent: +(((worst.per_unit - ranked[0].per_unit) / worst.per_unit) * 100).toFixed(1) });
+  },
+);
+
+server.tool(
+  "pace_calc",
+  "Running pace calculator: from distance (km) and time (minutes) get pace (min/km) and speed (km/h); or from pace and distance predict finish time.",
+  { distance_km: z.number().positive(), time_min: z.number().positive().optional(), pace_min_per_km: z.number().positive().optional() },
+  async ({ distance_km, time_min, pace_min_per_km }) => {
+    if (time_min) { const pace = time_min / distance_km; const pm = Math.floor(pace), ps = Math.round((pace - pm) * 60); return asText({ ok: true, distance_km, time_min, pace: `${pm}:${String(ps).padStart(2, "0")} /km`, speed_kmh: +(distance_km / (time_min / 60)).toFixed(2) }); }
+    if (pace_min_per_km) { const total = pace_min_per_km * distance_km; return asText({ ok: true, distance_km, pace_min_per_km, predicted_time_min: +total.toFixed(1), predicted_time: `${Math.floor(total / 60)}:${String(Math.floor(total % 60)).padStart(2, "0")}:${String(Math.round((total % 1) * 60)).padStart(2, "0")}` }); }
+    return asText({ ok: false, error: "give time_min or pace_min_per_km" });
+  },
+);
+
+server.tool(
+  "fuel_calc",
+  "Fuel calculations: efficiency (km/L) from distance and liters, fuel needed for a trip, and trip fuel cost at a price per liter.",
+  { distance_km: z.number().positive(), fuel_liters: z.number().positive().optional(), efficiency_km_per_l: z.number().positive().optional(), price_per_liter: z.number().positive().optional() },
+  async ({ distance_km, fuel_liters, efficiency_km_per_l, price_per_liter }) => {
+    const out = { ok: true, distance_km };
+    let eff = efficiency_km_per_l, liters = fuel_liters;
+    if (liters && !eff) eff = distance_km / liters;
+    if (eff && !liters) liters = distance_km / eff;
+    if (eff) out.efficiency_km_per_l = +eff.toFixed(2);
+    if (liters) out.fuel_liters = +liters.toFixed(2);
+    if (liters && price_per_liter) out.fuel_cost = Math.round(liters * price_per_liter);
+    if (!eff && !liters) return asText({ ok: false, error: "give fuel_liters or efficiency_km_per_l" });
+    return asText(out);
+  },
+);
+
+server.tool(
+  "electric_estimate",
+  "Simple electricity bill estimate: basic fee + kWh usage x unit price (optionally two-tier). Rates vary by contract; supply your own unit price.",
+  { kwh: z.number().nonnegative(), basic_fee: z.number().nonnegative().default(0), rate_per_kwh: z.number().positive(), tier2_threshold_kwh: z.number().positive().optional(), tier2_rate_per_kwh: z.number().positive().optional() },
+  async ({ kwh, basic_fee, rate_per_kwh, tier2_threshold_kwh, tier2_rate_per_kwh }) => {
+    let energy = kwh * rate_per_kwh;
+    if (tier2_threshold_kwh && tier2_rate_per_kwh && kwh > tier2_threshold_kwh) energy = tier2_threshold_kwh * rate_per_kwh + (kwh - tier2_threshold_kwh) * tier2_rate_per_kwh;
+    return asText({ ok: true, kwh, basic_fee, energy_charge: Math.round(energy), total: Math.round(basic_fee + energy), note: "Fuel-cost adjustments and renewable surcharges are not included." });
+  },
+);
+
+server.tool(
+  "percent_calc",
+  "Percentage utilities: percent of a number, percent change between two numbers, ratio as percent, add/subtract a percent.",
+  { mode: z.enum(["percent_of", "change", "ratio", "add", "subtract"]), x: z.number(), y: z.number() },
+  async ({ mode, x, y }) => {
+    if (mode === "percent_of") return asText({ ok: true, result: (x / 100) * y, description: `${x}% of ${y}` });
+    if (mode === "change") { if (x === 0) return asText({ ok: false, error: "x must be non-zero for change" }); return asText({ ok: true, change_percent: +(((y - x) / Math.abs(x)) * 100).toFixed(3), from: x, to: y }); }
+    if (mode === "ratio") { if (y === 0) return asText({ ok: false, error: "y must be non-zero" }); return asText({ ok: true, percent: +((x / y) * 100).toFixed(3), description: `${x} is this percent of ${y}` }); }
+    if (mode === "add") return asText({ ok: true, result: y * (1 + x / 100) });
+    return asText({ ok: true, result: y * (1 - x / 100) });
+  },
+);
+
+server.tool(
+  "sleep_calc",
+  "Sleep-cycle calculator (90-minute cycles): given a wake-up time, list good bedtimes; given a bedtime, list good wake times. Includes a 15-minute fall-asleep buffer.",
+  { mode: z.enum(["wake", "sleep"]), time: z.string().regex(/^\d{1,2}:\d{2}$/) },
+  async ({ mode, time }) => {
+    const [h, m] = time.split(":").map(Number); const base = h * 60 + m; const fmt = (mins) => { const t = ((mins % 1440) + 1440) % 1440; return String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0"); };
+    const options = [6, 5, 4].map((cycles) => { const delta = cycles * 90 + 15; return { cycles, hours: cycles * 1.5, time: fmt(mode === "wake" ? base - delta : base + delta) }; });
+    return asText({ ok: true, mode, input: time, options, note: mode === "wake" ? "bedtimes for this wake time" : "wake times for this bedtime" });
+  },
+);
+
+const PREFECTURES = [["北海道","札幌市","北海道",1],["青森県","青森市","東北",2],["岩手県","盛岡市","東北",3],["宮城県","仙台市","東北",4],["秋田県","秋田市","東北",5],["山形県","山形市","東北",6],["福島県","福島市","東北",7],["茨城県","水戸市","関東",8],["栃木県","宇都宮市","関東",9],["群馬県","前橋市","関東",10],["埼玉県","さいたま市","関東",11],["千葉県","千葉市","関東",12],["東京都","新宿区","関東",13],["神奈川県","横浜市","関東",14],["新潟県","新潟市","中部",15],["富山県","富山市","中部",16],["石川県","金沢市","中部",17],["福井県","福井市","中部",18],["山梨県","甲府市","中部",19],["長野県","長野市","中部",20],["岐阜県","岐阜市","中部",21],["静岡県","静岡市","中部",22],["愛知県","名古屋市","中部",23],["三重県","津市","近畿",24],["滋賀県","大津市","近畿",25],["京都府","京都市","近畿",26],["大阪府","大阪市","近畿",27],["兵庫県","神戸市","近畿",28],["奈良県","奈良市","近畿",29],["和歌山県","和歌山市","近畿",30],["鳥取県","鳥取市","中国",31],["島根県","松江市","中国",32],["岡山県","岡山市","中国",33],["広島県","広島市","中国",34],["山口県","山口市","中国",35],["徳島県","徳島市","四国",36],["香川県","高松市","四国",37],["愛媛県","松山市","四国",38],["高知県","高知市","四国",39],["福岡県","福岡市","九州",40],["佐賀県","佐賀市","九州",41],["長崎県","長崎市","九州",42],["熊本県","熊本市","九州",43],["大分県","大分市","九州",44],["宮崎県","宮崎市","九州",45],["鹿児島県","鹿児島市","九州",46],["沖縄県","那覇市","沖縄",47]];
+server.tool(
+  "prefecture_info",
+  "Japanese prefecture facts: capital (seat), region, and JIS prefecture code. Query by name or code; omit to list all 47.",
+  { query: z.string().optional() },
+  async ({ query }) => {
+    if (!query) return asText({ ok: true, prefectures: PREFECTURES.map(([name, capital, region, code]) => ({ name, capital, region, code })) });
+    const hit = PREFECTURES.find(([name, , , code]) => name.includes(query) || String(code) === query.trim());
+    if (!hit) return asText({ ok: false, error: "not found" });
+    return asText({ ok: true, name: hit[0], capital: hit[1], region: hit[2], code: hit[3] });
+  },
+);
+
+const AREA_CODES = { "札幌": "011", "仙台": "022", "さいたま": "048", "千葉": "043", "東京": "03", "横浜": "045", "川崎": "044", "新潟": "025", "静岡": "054", "名古屋": "052", "京都": "075", "大阪": "06", "神戸": "078", "岡山": "086", "広島": "082", "福岡": "092", "北九州": "093", "熊本": "096", "鹿児島": "099", "那覇": "098", "金沢": "076", "長野": "026", "岐阜": "058", "津": "059", "大津": "077", "奈良": "074", "和歌山": "073", "松山": "089", "高松": "087", "徳島": "088", "高知": "088-8", "盛岡": "019", "青森": "017", "秋田": "018", "山形": "023", "福島": "024", "水戸": "029", "宇都宮": "028", "前橋": "027", "富山": "076", "福井": "077", "甲府": "055", "松江": "0852", "鳥取": "0857", "山口": "083", "佐賀": "0952", "長崎": "095", "大分": "097", "宮崎": "0985" };
+server.tool(
+  "area_code_jp",
+  "Japanese landline area codes (市外局番) for major cities: look up by city name or reverse-lookup by code.",
+  { query: z.string() },
+  async ({ query }) => {
+    const q = query.trim();
+    if (AREA_CODES[q]) return asText({ ok: true, city: q, area_code: AREA_CODES[q] });
+    const cities = Object.entries(AREA_CODES).filter(([, c]) => c === q).map(([city]) => city);
+    if (cities.length) return asText({ ok: true, area_code: q, cities });
+    return asText({ ok: false, error: "not in the major-city table", known_cities: Object.keys(AREA_CODES) });
+  },
+);
+
+const MORSE = { A: ".-", B: "-...", C: "-.-.", D: "-..", E: ".", F: "..-.", G: "--.", H: "....", I: "..", J: ".---", K: "-.-", L: ".-..", M: "--", N: "-.", O: "---", P: ".--.", Q: "--.-", R: ".-.", S: "...", T: "-", U: "..-", V: "...-", W: ".--", X: "-..-", Y: "-.--", Z: "--..", "1": ".----", "2": "..---", "3": "...--", "4": "....-", "5": ".....", "6": "-....", "7": "--...", "8": "---..", "9": "----.", "0": "-----", ".": ".-.-.-", ",": "--..--", "?": "..--..", "-": "-....-", "/": "-..-." };
+server.tool(
+  "morse_code",
+  "Encode text (A-Z, 0-9, basic punctuation) to Morse code, or decode Morse (letters separated by spaces, words by ' / ').",
+  { text: z.string(), mode: z.enum(["encode", "decode"]) },
+  async ({ text, mode }) => {
+    if (mode === "encode") { const out = text.toUpperCase().split("").map((c) => (c === " " ? "/" : MORSE[c] || "")).filter(Boolean).join(" "); return asText({ ok: true, morse: out }); }
+    const rev = Object.fromEntries(Object.entries(MORSE).map(([k, v]) => [v, k]));
+    const out = text.trim().split(" ").map((tok) => (tok === "/" ? " " : rev[tok] || "")).join("");
+    return asText({ ok: true, text: out });
+  },
+);
+
+const NATO = { A: "Alfa", B: "Bravo", C: "Charlie", D: "Delta", E: "Echo", F: "Foxtrot", G: "Golf", H: "Hotel", I: "India", J: "Juliett", K: "Kilo", L: "Lima", M: "Mike", N: "November", O: "Oscar", P: "Papa", Q: "Quebec", R: "Romeo", S: "Sierra", T: "Tango", U: "Uniform", V: "Victor", W: "Whiskey", X: "Xray", Y: "Yankee", Z: "Zulu", "0": "Zero", "1": "One", "2": "Two", "3": "Three", "4": "Four", "5": "Five", "6": "Six", "7": "Seven", "8": "Eight", "9": "Nine" };
+server.tool(
+  "nato_phonetic",
+  "Spell text with the NATO phonetic alphabet (A -> Alfa, B -> Bravo, ...).",
+  { text: z.string() },
+  async ({ text }) => asText({ ok: true, words: text.toUpperCase().split("").map((c) => NATO[c] || c) }),
+);
+
+server.tool(
+  "text_reverse",
+  "Reverse text by characters, by words, or by lines.",
+  { text: z.string(), by: z.enum(["chars", "words", "lines"]).default("chars") },
+  async ({ text, by }) => {
+    if (by === "chars") return asText({ ok: true, result: [...text].reverse().join("") });
+    if (by === "words") return asText({ ok: true, result: text.split(/\s+/).reverse().join(" ") });
+    return asText({ ok: true, result: text.split("\n").reverse().join("\n") });
+  },
+);
+
+server.tool(
+  "duplicate_finder",
+  "Find duplicated lines or words in text, with occurrence counts (sorted by count).",
+  { text: z.string(), by: z.enum(["lines", "words"]).default("lines") },
+  async ({ text, by }) => {
+    const items = by === "lines" ? text.split("\n") : text.split(/\s+/).filter(Boolean);
+    const counts = new Map(); for (const it of items) counts.set(it, (counts.get(it) || 0) + 1);
+    const dups = [...counts.entries()].filter(([, c]) => c > 1).map(([item, count]) => ({ item, count })).sort((a, b) => b.count - a.count);
+    return asText({ ok: true, total_items: items.length, unique_items: counts.size, duplicates: dups });
+  },
+);
+
+const ERA_TABLE = [["明治", "1868-10-23", "1912-07-29"], ["大正", "1912-07-30", "1926-12-24"], ["昭和", "1926-12-25", "1989-01-07"], ["平成", "1989-01-08", "2019-04-30"], ["令和", "2019-05-01", null]];
+server.tool(
+  "era_lookup",
+  "Japanese era (元号) reference: start/end dates of Meiji-Taisho-Showa-Heisei-Reiwa, or which era a Gregorian year falls in and its era year.",
+  { query: z.string().optional() },
+  async ({ query }) => {
+    if (!query) return asText({ ok: true, eras: ERA_TABLE.map(([name, start, end]) => ({ name, start, end: end || "present" })) });
+    const y = parseInt(query, 10);
+    if (!isNaN(y) && /^\d{4}$/.test(query.trim())) { const hit = ERA_TABLE.find(([, s, e]) => { const sy = +s.slice(0, 4), ey = e ? +e.slice(0, 4) : 9999; return y >= sy && y <= ey; }); if (hit) { const eraYear = y - +hit[1].slice(0, 4) + 1; return asText({ ok: true, gregorian_year: y, era: hit[0], era_year: eraYear, label: hit[0] + (eraYear === 1 ? "元年" : eraYear + "年") }); } }
+    const hit = ERA_TABLE.find(([name]) => name === query.trim());
+    if (hit) return asText({ ok: true, name: hit[0], start: hit[1], end: hit[2] || "present" });
+    return asText({ ok: false, error: "give an era name or a 4-digit year" });
+  },
+);
+
+server.tool(
+  "fiscal_year_jp",
+  "Japanese fiscal year (年度, April start) for a date, with the era-based label (e.g. 令和8年度).",
+  { date: dateRe },
+  async ({ date }) => {
+    const dt = new Date(date + "T00:00:00Z"); if (isNaN(dt)) return asText({ ok: false, error: "invalid date" });
+    const fy = dt.getUTCMonth() >= 3 ? dt.getUTCFullYear() : dt.getUTCFullYear() - 1;
+    const eraHit = ERA_TABLE.find(([, s, e]) => { const sd = new Date(s + "T00:00:00Z"), ed = e ? new Date(e + "T00:00:00Z") : new Date("9999-01-01"); const apr1 = new Date(Date.UTC(fy, 3, 1)); return apr1 >= sd && apr1 <= ed; });
+    return asText({ ok: true, date, fiscal_year: fy, label_ja: eraHit ? eraHit[0] + (fy - +eraHit[1].slice(0, 4) + 1) + "年度" : fy + "年度", period: fy + "-04-01 to " + (fy + 1) + "-03-31" });
+  },
+);
+
+server.tool(
+  "due_date",
+  "Pregnancy due-date estimate (Naegele's rule) from the last menstrual period (LMP): due date = LMP + 280 days adjusted for cycle length. Also gives gestational age on a given date. Estimate only.",
+  { lmp: dateRe, cycle_days: z.number().int().min(20).max(45).default(28), on: dateRe.optional() },
+  async ({ lmp, cycle_days, on }) => {
+    const start = new Date(lmp + "T00:00:00Z"); if (isNaN(start)) return asText({ ok: false, error: "invalid date" });
+    const due = new Date(start); due.setUTCDate(due.getUTCDate() + 280 + (cycle_days - 28));
+    const out = { ok: true, lmp, due_date: due.toISOString().slice(0, 10), note: "Estimate only; confirm with a medical professional." };
+    if (on) { const t = new Date(on + "T00:00:00Z"); const days = Math.floor((t - start) / 86400000); if (days >= 0) { out.gestational_age = { weeks: Math.floor(days / 7), days: days % 7, on }; } }
+    return asText(out);
+  },
+);
+
+server.tool(
+  "pet_age",
+  "Convert a dog's or cat's age to a rough human-equivalent age. Dogs: size matters (small/medium/large). Rule of thumb, not veterinary data.",
+  { species: z.enum(["dog", "cat"]), age_years: z.number().min(0).max(30), size: z.enum(["small", "medium", "large"]).default("medium") },
+  async ({ species, age_years, size }) => {
+    const per = species === "cat" ? 4 : size === "small" ? 4 : size === "large" ? 6 : 5;
+    let human; if (age_years <= 1) human = 15 * age_years; else if (age_years <= 2) human = 15 + 9 * (age_years - 1); else human = 24 + per * (age_years - 2);
+    return asText({ ok: true, species, age_years, human_equivalent_years: Math.round(human), note: "Common rule of thumb (15/9/per-year); actual aging varies by breed and health." });
+  },
+);
+
+server.tool(
+  "alcohol_calc",
+  "Alcohol estimate (Widmark): pure alcohol grams from drinks (ml x %), approximate blood alcohol concentration, and rough hours to reach zero. Estimate only - never drive after drinking.",
+  { weight_kg: z.number().positive(), sex: z.enum(["male", "female"]).default("male"), drinks: z.array(z.object({ ml: z.number().positive(), percent: z.number().min(0).max(100) })).min(1).max(20) },
+  async ({ weight_kg, sex, drinks }) => {
+    const grams = drinks.reduce((a, d) => a + d.ml * (d.percent / 100) * 0.8, 0);
+    const r = sex === "male" ? 0.68 : 0.55;
+    const perMille = grams / (weight_kg * r);
+    return asText({ ok: true, pure_alcohol_g: +grams.toFixed(1), bac_percent_approx: +(perMille / 10).toFixed(3), bac_per_mille_approx: +perMille.toFixed(2), hours_to_zero_approx: +(perMille / 0.15).toFixed(1), note: "Widmark estimate; individual variation is large. Decomposition assumed 0.15 per-mille/hour." });
+  },
+);
+
+server.tool(
+  "sun_times",
+  "Approximate sunrise and sunset for a latitude/longitude and date (NOAA algorithm, +/- a few minutes), returned in UTC plus day length. Convert with timezone_convert if needed.",
+  { lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180), date: dateRe },
+  async ({ lat, lng, date }) => {
+    const dt = new Date(date + "T00:00:00Z"); if (isNaN(dt)) return asText({ ok: false, error: "invalid date" });
+    const N = Math.floor((dt - Date.UTC(dt.getUTCFullYear(), 0, 0)) / 86400000);
+    const lngHour = lng / 15, rad = Math.PI / 180;
+    const calc = (isRise) => { const t = N + ((isRise ? 6 : 18) - lngHour) / 24; const M = 0.9856 * t - 3.289; let L = M + 1.916 * Math.sin(M * rad) + 0.020 * Math.sin(2 * M * rad) + 282.634; L = ((L % 360) + 360) % 360; let RA = Math.atan(0.91764 * Math.tan(L * rad)) / rad; RA = ((RA % 360) + 360) % 360; RA += Math.floor(L / 90) * 90 - Math.floor(RA / 90) * 90; RA /= 15; const sinDec = 0.39782 * Math.sin(L * rad), cosDec = Math.cos(Math.asin(sinDec)); const cosH = (Math.cos(90.833 * rad) - sinDec * Math.sin(lat * rad)) / (cosDec * Math.cos(lat * rad)); if (cosH > 1 || cosH < -1) return null; let H = Math.acos(cosH) / rad; if (isRise) H = 360 - H; H /= 15; const T = H + RA - 0.06571 * t - 6.622; const UT = ((T - lngHour) % 24 + 24) % 24; return UT; };
+    const rise = calc(true), set = calc(false);
+    if (rise == null || set == null) return asText({ ok: true, date, note: "polar day or polar night on this date at this location" });
+    const fmt = (u) => String(Math.floor(u)).padStart(2, "0") + ":" + String(Math.round((u % 1) * 60)).padStart(2, "0");
+    let dayLen = set - rise; if (dayLen < 0) dayLen += 24;
+    return asText({ ok: true, date, lat, lng, sunrise_utc: fmt(rise), sunset_utc: fmt(set), day_length_hours: +dayLen.toFixed(2) });
   },
 );
 
