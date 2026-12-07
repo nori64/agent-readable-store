@@ -1,4 +1,4 @@
-﻿// Shared tool registrations for the noatmark agent tools MCP server.
+// Shared tool registrations for the noatmark agent tools MCP server.
 // Used by the stdio build (src/index.mjs, datasets loaded from disk) and
 // the remote Cloudflare Workers build (remote/worker.mjs, datasets bundled
 // as JSON imports). Callers pass DATASETS = { g: {label, terms, full_terms},
@@ -12,7 +12,7 @@ const PRICING = {
   model: "pay-per-call (no subscription, no file sale)",
   free_tier: {
     scope:
-      "Sample datasets (30 terms each for G讀懷ｮ・and 逕滓・AI繝代せ繝昴・繝・ and all utility tools",
+      "Sample datasets (30 terms each for G検定 and 生成AIパスポート) and all utility tools",
     tools: [
       "search_terms", "get_term", "make_quiz",
       "csv_clean", "sales_summary", "rename_plan",
@@ -22,7 +22,7 @@ const PRICING = {
     price: 0,
   },
   paid_tier: {
-    status: "live_testnet",
+    status: "planned_not_live",
     protocol: "x402 (HTTP 402, USDC on Base)",
     tools: [
       { name: "search_terms_full / get_term_full", price_usd_per_call: 0.005 },
@@ -43,7 +43,7 @@ export function registerTools(server, DATASETS) {
 // ---------- Study tools (term cards) ----------
 server.tool(
   "search_terms",
-  "Search exam term cards by keyword (term names and aliases). Datasets: g = G讀懷ｮ・(Japanese deep-learning certification), genai = 逕滓・AI繝代せ繝昴・繝・ Free tier searches the 30-term sample of each dataset.",
+  "Search exam term cards by keyword (term names and aliases). Datasets: g = G検定 (Japanese deep-learning certification), genai = 生成AIパスポート. Free tier searches the 30-term sample of each dataset.",
   {
     query: z.string().min(1),
     dataset: datasetEnum,
@@ -133,26 +133,26 @@ function parseCsv(text) {
 const toCsv = (rows) =>
   rows.map((r) => r.map((v) => (/[",\n]/.test(v) ? '"' + String(v).replace(/"/g, '""') + '"' : v)).join(",")).join("\n") + "\n";
 function normalizeDate(v) {
-  const m = v.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/) || v.match(/^(\d{4})蟷ｴ(\d{1,2})譛・\d{1,2})譌･$/);
+  const m = v.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/) || v.match(/^(\d{4})年(\d{1,2})月(\d{1,2})日$/);
   if (!m) return v;
   return `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`;
 }
 
 server.tool(
   "csv_clean",
-  "Clean CSV text: NFKC normalize (full-width to half-width), trim cells, unify a 譌･莉・column to YYYY-MM-DD, strip commas/ﾂ･/蜀・from a 驥鷹｡・column, drop exact duplicate rows, sort by date when present.",
+  "Clean CSV text: NFKC normalize (full-width to half-width), trim cells, unify a 日付 column to YYYY-MM-DD, strip commas/¥/円 from a 金額 column, drop exact duplicate rows, sort by date when present.",
   { csv_text: z.string().min(1) },
   async ({ csv_text }) => {
     const rows = parseCsv(csv_text);
     if (!rows.length) return asText({ error: "no rows parsed" });
     const header = rows[0].map((c) => c.normalize("NFKC").trim());
-    const dateIdx = header.indexOf("譌･莉・);
-    const amtIdx = header.indexOf("驥鷹｡・);
+    const dateIdx = header.indexOf("日付");
+    const amtIdx = header.indexOf("金額");
     let body = rows.slice(1).map((r) =>
       header.map((_, i) => {
         let v = (r[i] ?? "").normalize("NFKC").trim();
         if (i === dateIdx) v = normalizeDate(v);
-        if (i === amtIdx) v = v.replace(/[,ﾂ･・･]/g, "").replace(/蜀・g, "");
+        if (i === amtIdx) v = v.replace(/[,¥￥]/g, "").replace(/円/g, "");
         return v;
       }),
     );
@@ -170,15 +170,15 @@ server.tool(
 
 server.tool(
   "sales_summary",
-  "Aggregate sales CSV text with columns 譌･莉・蝠・刀,謨ｰ驥・蜊倅ｾ｡. Returns totals by month and by product (JSON and CSV).",
+  "Aggregate sales CSV text with columns 日付,商品,数量,単価. Returns totals by month and by product (JSON and CSV).",
   { csv_text: z.string().min(1) },
   async ({ csv_text }) => {
     const rows = parseCsv(csv_text);
     if (rows.length < 2) return asText({ error: "no data rows" });
     const header = rows[0].map((c) => c.normalize("NFKC").trim());
-    const idx = { date: header.indexOf("譌･莉・), product: header.indexOf("蝠・刀"), qty: header.indexOf("謨ｰ驥・), price: header.indexOf("蜊倅ｾ｡") };
+    const idx = { date: header.indexOf("日付"), product: header.indexOf("商品"), qty: header.indexOf("数量"), price: header.indexOf("単価") };
     if (Object.values(idx).some((i) => i < 0))
-      return asText({ error: "required columns: 譌･莉・蝠・刀,謨ｰ驥・蜊倅ｾ｡", header });
+      return asText({ error: "required columns: 日付,商品,数量,単価", header });
     const byMonth = {}, byProduct = {};
     let total = 0, counted = 0;
     for (const r of rows.slice(1)) {
@@ -194,8 +194,8 @@ server.tool(
     const bm = sortObj(byMonth), bp = sortObj(byProduct);
     return asText({
       rows_counted: counted, total_amount: total, by_month: bm, by_product: bp,
-      by_month_csv: toCsv([["譛・, "驥鷹｡・], ...Object.entries(bm).map(([k, v]) => [k, String(v)])]),
-      by_product_csv: toCsv([["蝠・刀", "驥鷹｡・], ...Object.entries(bp).map(([k, v]) => [k, String(v)])]),
+      by_month_csv: toCsv([["月", "金額"], ...Object.entries(bm).map(([k, v]) => [k, String(v)])]),
+      by_product_csv: toCsv([["商品", "金額"], ...Object.entries(bp).map(([k, v]) => [k, String(v)])]),
     });
   },
 );
@@ -222,39 +222,39 @@ server.tool(
 
 // ---------- Japanese text check (light) ----------
 const REDUNDANT = [
-  ["縺吶ｋ縺薙→縺後〒縺阪ｋ", "縺ｧ縺阪ｋ"],
-  ["繧定｡後≧", "繧偵☆繧具ｼ上☆繧・],
-  ["縺ｪ縺ｩ縺ｪ縺ｩ", "縺ｪ縺ｩ"],
-  ["縺ｾ縺壼・繧√↓", "縺ｾ縺夲ｼ丞・繧√↓"],
-  ["譛繧ゆｸ逡ｪ", "譛繧ゑｼ丈ｸ逡ｪ"],
-  ["縺ゅｉ縺九§繧∝燕繧ゅ▲縺ｦ", "縺ゅｉ縺九§繧・ｼ丞燕繧ゅ▲縺ｦ"],
-  ["縺ｮ縺ｻ縺・, "・亥炎髯､繧呈､懆ｨ趣ｼ・],
+  ["することができる", "できる"],
+  ["を行う", "をする／する"],
+  ["などなど", "など"],
+  ["まず初めに", "まず／初めに"],
+  ["最も一番", "最も／一番"],
+  ["あらかじめ前もって", "あらかじめ／前もって"],
+  ["のほう", "（削除を検討）"],
 ];
 server.tool(
   "jp_text_check",
-  "Light check of Japanese text: long sentences, mixed 縺ｧ縺吶・縺ｾ縺・/ 縺繝ｻ縺ｧ縺ゅｋ styles, redundant phrases, full-width alphanumeric mixing, and monotonous sentence endings. Returns review candidates, not corrections.",
+  "Light check of Japanese text: long sentences, mixed です・ます / だ・である styles, redundant phrases, full-width alphanumeric mixing, and monotonous sentence endings. Returns review candidates, not corrections.",
   { text: z.string().min(1) },
   async ({ text }) => {
     const issues = [];
-    const sentences = text.split(/(?<=縲・/).map((s) => s.trim()).filter(Boolean);
+    const sentences = text.split(/(?<=。)/).map((s) => s.trim()).filter(Boolean);
     sentences.forEach((s, i) => {
-      const plain = s.replace(/縲・/, "");
+      const plain = s.replace(/。$/, "");
       if (plain.length > 100)
-        issues.push({ type: "long_sentence", sentence_no: i + 1, length: plain.length, excerpt: s.slice(0, 40) + "窶ｦ", hint: "荳譁・′髟ｷ縺・〒縺吶ょ・蜑ｲ繧呈､懆ｨ弱＠縺ｦ縺上□縺輔＞縲・ });
+        issues.push({ type: "long_sentence", sentence_no: i + 1, length: plain.length, excerpt: s.slice(0, 40) + "…", hint: "一文が長いです。分割を検討してください。" });
       for (const [phrase, suggestion] of REDUNDANT)
         if (s.includes(phrase))
           issues.push({ type: "redundant_phrase", sentence_no: i + 1, phrase, suggestion });
-      if (/[・・・呻ｼ｡-・ｺ・・・咯/.test(s) && /[0-9A-Za-z]/.test(s))
-        issues.push({ type: "width_mixing", sentence_no: i + 1, hint: "蜈ｨ隗偵→蜊願ｧ偵・闍ｱ謨ｰ蟄励′豺ｷ蝨ｨ縺励※縺・∪縺吶・ });
+      if (/[０-９Ａ-Ｚａ-ｚ]/.test(s) && /[0-9A-Za-z]/.test(s))
+        issues.push({ type: "width_mixing", sentence_no: i + 1, hint: "全角と半角の英数字が混在しています。" });
     });
-    const desu = sentences.filter((s) => /(縺ｧ縺處縺ｾ縺・縲・$/.test(s)).length;
-    const dearu = sentences.filter((s) => /(縺|縺ｧ縺ゅｋ)縲・$/.test(s)).length;
+    const desu = sentences.filter((s) => /(です|ます)。?$/.test(s)).length;
+    const dearu = sentences.filter((s) => /(だ|である)。?$/.test(s)).length;
     if (desu > 0 && dearu > 0)
-      issues.push({ type: "style_mixing", desu_masu_sentences: desu, da_dearu_sentences: dearu, hint: "縺ｧ縺吶・縺ｾ縺呵ｪｿ縺ｨ 縺繝ｻ縺ｧ縺ゅｋ隱ｿ縺梧ｷｷ蝨ｨ縺励※縺・∪縺吶・ });
+      issues.push({ type: "style_mixing", desu_masu_sentences: desu, da_dearu_sentences: dearu, hint: "です・ます調と だ・である調が混在しています。" });
     for (let i = 2; i < sentences.length; i++) {
-      const end = (s) => (s.match(/(縺ｧ縺處縺ｾ縺處縺|縺ｧ縺ゅｋ|縺励◆|縺吶ｋ)縲・$/) || [])[1];
+      const end = (s) => (s.match(/(です|ます|だ|である|した|する)。?$/) || [])[1];
       if (end(sentences[i]) && end(sentences[i]) === end(sentences[i - 1]) && end(sentences[i]) === end(sentences[i - 2]))
-        issues.push({ type: "monotonous_endings", sentence_no: i + 1, ending: end(sentences[i]), hint: "蜷後§譁・忰縺・譁・ｶ壹＞縺ｦ縺・∪縺吶・ });
+        issues.push({ type: "monotonous_endings", sentence_no: i + 1, ending: end(sentences[i]), hint: "同じ文末が3文続いています。" });
     }
     return asText({ chars: text.length, sentences: sentences.length, issue_count: issues.length, issues });
   },
@@ -273,32 +273,32 @@ function equinoxDay(year, kind) {
 function holidayMap(year) {
   const map = new Map();
   const add = (m, d, name) => map.set(`${year}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`, name);
-  add(1, 1, "蜈・律");
-  add(1, nthMonday(year, 1, 2), "謌蝉ｺｺ縺ｮ譌･");
-  add(2, 11, "蟒ｺ蝗ｽ險伜ｿｵ縺ｮ譌･");
-  add(2, 23, "螟ｩ逧・ｪ慕函譌･");
-  add(3, equinoxDay(year, "spring"), "譏･蛻・・譌･");
-  add(4, 29, "譏ｭ蜥後・譌･");
-  add(5, 3, "諞ｲ豕戊ｨ伜ｿｵ譌･");
-  add(5, 4, "縺ｿ縺ｩ繧翫・譌･");
-  add(5, 5, "縺薙←繧ゅ・譌･");
-  add(7, nthMonday(year, 7, 3), "豬ｷ縺ｮ譌･");
-  add(8, 11, "螻ｱ縺ｮ譌･");
-  add(9, nthMonday(year, 9, 3), "謨ｬ閠√・譌･");
-  add(9, equinoxDay(year, "autumn"), "遘句・縺ｮ譌･");
-  add(10, nthMonday(year, 10, 2), "繧ｹ繝昴・繝・・譌･");
-  add(11, 3, "譁・喧縺ｮ譌･");
-  add(11, 23, "蜍､蜉ｴ諢溯ｬ昴・譌･");
-  // 謖ｯ譖ｿ莨第律: holiday on Sunday -> next non-holiday weekday
+  add(1, 1, "元日");
+  add(1, nthMonday(year, 1, 2), "成人の日");
+  add(2, 11, "建国記念の日");
+  add(2, 23, "天皇誕生日");
+  add(3, equinoxDay(year, "spring"), "春分の日");
+  add(4, 29, "昭和の日");
+  add(5, 3, "憲法記念日");
+  add(5, 4, "みどりの日");
+  add(5, 5, "こどもの日");
+  add(7, nthMonday(year, 7, 3), "海の日");
+  add(8, 11, "山の日");
+  add(9, nthMonday(year, 9, 3), "敬老の日");
+  add(9, equinoxDay(year, "autumn"), "秋分の日");
+  add(10, nthMonday(year, 10, 2), "スポーツの日");
+  add(11, 3, "文化の日");
+  add(11, 23, "勤労感謝の日");
+  // 振替休日: holiday on Sunday -> next non-holiday weekday
   for (const [key, name] of [...map.entries()]) {
     const dt = new Date(key + "T00:00:00Z");
     if (dt.getUTCDay() === 0) {
       let d = new Date(dt);
       do { d.setUTCDate(d.getUTCDate() + 1); } while (map.has(d.toISOString().slice(0, 10)));
-      map.set(d.toISOString().slice(0, 10), "謖ｯ譖ｿ莨第律");
+      map.set(d.toISOString().slice(0, 10), "振替休日");
     }
   }
-  // 蝗ｽ豌代・莨第律: weekday sandwiched between two holidays
+  // 国民の休日: weekday sandwiched between two holidays
   for (let m = 1; m <= 12; m++) {
     const dim = new Date(Date.UTC(year, m, 0)).getUTCDate();
     for (let d = 2; d < dim; d++) {
@@ -307,7 +307,7 @@ function holidayMap(year) {
       const next = `${year}-${String(m).padStart(2, "0")}-${String(d + 1).padStart(2, "0")}`;
       const dow = new Date(key + "T00:00:00Z").getUTCDay();
       if (!map.has(key) && map.has(prev) && map.has(next) && dow !== 0 && dow !== 6)
-        map.set(key, "蝗ｽ豌代・莨第律");
+        map.set(key, "国民の休日");
     }
   }
   return map;
@@ -329,7 +329,7 @@ server.tool(
     const name = holidayMap(dt.getUTCFullYear()).get(date) || null;
     const dow = dt.getUTCDay();
     return asText({
-      date, weekday: ["譌･", "譛・, "轣ｫ", "豌ｴ", "譛ｨ", "驥・, "蝨・][dow],
+      date, weekday: ["日", "月", "火", "水", "木", "金", "土"][dow],
       is_weekend: dow === 0 || dow === 6,
       is_holiday: !!name, holiday_name: name,
       is_business_day: isBizDay(date),
@@ -371,18 +371,18 @@ server.tool(
 
 // ---------- Wareki (Japanese era) conversion ----------
 const ERAS = [
-  { name: "莉､蜥・, start: "2019-05-01" },
-  { name: "蟷ｳ謌・, start: "1989-01-08" },
-  { name: "譏ｭ蜥・, start: "1926-12-25" },
-  { name: "螟ｧ豁｣", start: "1912-07-30" },
-  { name: "譏取ｲｻ", start: "1868-09-08" },
+  { name: "令和", start: "2019-05-01" },
+  { name: "平成", start: "1989-01-08" },
+  { name: "昭和", start: "1926-12-25" },
+  { name: "大正", start: "1912-07-30" },
+  { name: "明治", start: "1868-09-08" },
 ];
 server.tool(
   "wareki_convert",
-  "Convert between Gregorian dates and Japanese era (蜥梧圜) dates. Give either date (YYYY-MM-DD) or era + year + month + day.",
+  "Convert between Gregorian dates and Japanese era (和暦) dates. Give either date (YYYY-MM-DD) or era + year + month + day.",
   {
     date: dateRe.optional(),
-    era: z.enum(["莉､蜥・, "蟷ｳ謌・, "譏ｭ蜥・, "螟ｧ豁｣", "譏取ｲｻ"]).optional(),
+    era: z.enum(["令和", "平成", "昭和", "大正", "明治"]).optional(),
     year: z.number().int().min(1).max(99).optional(),
     month: z.number().int().min(1).max(12).optional(),
     day: z.number().int().min(1).max(31).optional(),
@@ -390,12 +390,12 @@ server.tool(
   async ({ date, era, year, month, day }) => {
     if (date) {
       const e = ERAS.find((x) => date >= x.start);
-      if (!e) return asText({ error: "before 譏取ｲｻ (1868-09-08)" });
+      if (!e) return asText({ error: "before 明治 (1868-09-08)" });
       const eraYear = Number(date.slice(0, 4)) - Number(e.start.slice(0, 4)) + 1;
-      const label = eraYear === 1 ? "蜈・ｹｴ" : `${eraYear}蟷ｴ`;
+      const label = eraYear === 1 ? "元年" : `${eraYear}年`;
       return asText({
         date, era: e.name, era_year: eraYear,
-        wareki: `${e.name}${label}${Number(date.slice(5, 7))}譛・{Number(date.slice(8, 10))}譌･`,
+        wareki: `${e.name}${label}${Number(date.slice(5, 7))}月${Number(date.slice(8, 10))}日`,
       });
     }
     if (era && year && month && day) {
@@ -413,40 +413,40 @@ server.tool(
   "mahjong_score",
   "Calculate Japanese riichi mahjong payments from han and fu. Returns the limit name and ron/tsumo payments (honba and riichi sticks added when given).",
   {
-    han: z.number().int().min(1).max(13).describe("鄙ｻ謨ｰ (13 = 謨ｰ縺亥ｽｹ貅)"),
-    fu: z.number().int().min(20).max(130).default(30).describe("隨ｦ (5鄙ｻ莉･荳翫〒縺ｯ辟｡隕・"),
-    dealer: z.boolean().default(false).describe("隕ｪ縺九←縺・°"),
+    han: z.number().int().min(1).max(13).describe("翻数 (13 = 数え役満)"),
+    fu: z.number().int().min(20).max(130).default(30).describe("符 (5翻以上では無視)"),
+    dealer: z.boolean().default(false).describe("親かどうか"),
     tsumo: z.boolean().default(false),
     honba: z.number().int().min(0).default(0),
-    riichi_sticks: z.number().int().min(0).default(0).describe("萓幄ｨ励Μ繝ｼ繝∵｣偵・譛ｬ謨ｰ"),
+    riichi_sticks: z.number().int().min(0).default(0).describe("供託リーチ棒の本数"),
   },
   async ({ han, fu, dealer, tsumo, honba, riichi_sticks }) => {
     const ceil100 = (n) => Math.ceil(n / 100) * 100;
     let base, limit = null;
-    if (han >= 13) { base = 8000; limit = "蠖ｹ貅・域焚縺茨ｼ・; }
-    else if (han >= 11) { base = 6000; limit = "荳牙肴ｺ"; }
-    else if (han >= 8) { base = 4000; limit = "蛟肴ｺ"; }
-    else if (han >= 6) { base = 3000; limit = "霍ｳ貅"; }
-    else if (han >= 5) { base = 2000; limit = "貅雋ｫ"; }
+    if (han >= 13) { base = 8000; limit = "役満（数え）"; }
+    else if (han >= 11) { base = 6000; limit = "三倍満"; }
+    else if (han >= 8) { base = 4000; limit = "倍満"; }
+    else if (han >= 6) { base = 3000; limit = "跳満"; }
+    else if (han >= 5) { base = 2000; limit = "満貫"; }
     else {
       const fuRounded = Math.ceil(fu / 10) * 10;
       base = fuRounded * Math.pow(2, han + 2);
-      if (base > 2000) { base = 2000; limit = "貅雋ｫ"; }
+      if (base > 2000) { base = 2000; limit = "満貫"; }
     }
     const bonus = riichi_sticks * 1000;
     let result;
     if (tsumo) {
       if (dealer) {
         const each = ceil100(base * 2) + honba * 100;
-        result = { type: "繝・Δ・郁ｦｪ・・, each_from_all: each, total: each * 3 + bonus };
+        result = { type: "ツモ（親）", each_from_all: each, total: each * 3 + bonus };
       } else {
         const fromDealer = ceil100(base * 2) + honba * 100;
         const fromOther = ceil100(base) + honba * 100;
-        result = { type: "繝・Δ・亥ｭ撰ｼ・, from_dealer: fromDealer, from_others_each: fromOther, total: fromDealer + fromOther * 2 + bonus };
+        result = { type: "ツモ（子）", from_dealer: fromDealer, from_others_each: fromOther, total: fromDealer + fromOther * 2 + bonus };
       }
     } else {
       const pay = ceil100(base * (dealer ? 6 : 4)) + honba * 300;
-      result = { type: dealer ? "繝ｭ繝ｳ・郁ｦｪ・・ : "繝ｭ繝ｳ・亥ｭ撰ｼ・, from_discarder: pay, total: pay + bonus };
+      result = { type: dealer ? "ロン（親）" : "ロン（子）", from_discarder: pay, total: pay + bonus };
     }
     return asText({ han, fu: han >= 5 ? null : fu, limit, base_points: base, ...result });
   },
@@ -454,20 +454,20 @@ server.tool(
 
 // ---------- Ninja Crispi (FN100J) cooking guide ----------
 const CRISPI = [
-  { keys: ["繝悶Ο繝・さ繝ｪ繝ｼ"], food: "繝悶Ο繝・さ繝ｪ繝ｼ・・譬ｪ縲∵ｲｹ繧偵∪縺ｶ縺呻ｼ・, mode: "繧ｯ繝ｪ繧ｹ繝・, minutes: "10縲・5蛻・, halfway: "騾比ｸｭ縺ｧ豺ｷ縺懊ｋ" },
-  { keys: ["繧｢繧ｹ繝代Λ"], food: "繧｢繧ｹ繝代Λ繧ｬ繧ｹ・・譚滂ｼ・, mode: "繧ｯ繝ｪ繧ｹ繝・, minutes: "15縲・0蛻・, halfway: "讒伜ｭ舌ｒ隕九※陬剰ｿ斐☆" },
-  { keys: ["繝代・繝ｪ繧ｫ", "繝斐・繝槭Φ"], food: "繝代・繝ｪ繧ｫ・・蛟九・/4蛻・ｊ・・, mode: "繧ｯ繝ｪ繧ｹ繝・, minutes: "30縲・5蛻・, halfway: "騾比ｸｭ縺ｧ陬剰ｿ斐☆" },
-  { keys: ["謇狗ｾｽ", "繝√く繝ｳ繧ｦ繧｣繝ｳ繧ｰ"], food: "鮓乗焔鄒ｽ・亥腰螻､縺ｫ荳ｦ縺ｹ繧矩㍼縺ｾ縺ｧ・・, mode: "繧ｯ繝ｪ繧ｹ繝・, minutes: "30縲・5蛻・, halfway: "2蝗樊ｷｷ縺懊ｋ" },
-  { keys: ["蜚先恕縺・, "縺九ｉ縺ゅ￡", "繧ｫ繝ｩ繧｢繧ｲ"], food: "鮓上ｂ繧ょ柏謠壹￡・亥腰螻､・・, mode: "繝吶う繧ｯ繝ｻ繝ｭ繝ｼ繧ｹ繝・, minutes: "蜷郁ｨ育ｴ・0蛻・, halfway: "10蛻・〒陬剰ｿ斐☆縲ゆｸ逡ｪ蜴壹＞驛ｨ蛻・〒轣ｫ縺ｮ騾壹ｊ繧堤｢ｺ隱・ },
-  { keys: ["魄ｭ", "繧ｵ繝ｼ繝｢繝ｳ", "鬲・], food: "魄ｭ縺ｪ縺ｩ縺ｮ鬲壹ヵ繧｣繝ｬ", mode: "繝吶う繧ｯ繝ｻ繝ｭ繝ｼ繧ｹ繝・, minutes: "譌ｩ繧√↓遒ｺ隱搾ｼ育岼螳峨・譎る俣縺ｯ譛ｪ讀懆ｨｼ・・, halfway: "霄ｫ縺後⊇縺舌ｌ縲∽ｸｭ蠢・′荳埼乗・縺ｫ縺ｪ縺｣縺溘ｉ螳梧・" },
-  { keys: ["繝斐じ", "繝代Φ"], food: "谿九ｊ繝斐じ繝ｻ繝代Φ", mode: "繝ｪ繧ｯ繝ｪ繧ｹ繝・, minutes: "3縲・蛻・°繧臥｢ｺ隱・, halfway: "繝√・繧ｺ縺梧ｺｶ縺代∫函蝨ｰ縺後き繝ｪ繝・→縺励◆繧牙ｮ梧・" },
-  { keys: ["謠壹￡迚ｩ", "諠｣闖・, "繝輔Λ繧､"], food: "謠壹￡迚ｩ縺ｮ貂ｩ繧∫峩縺・, mode: "繝ｪ繧ｯ繝ｪ繧ｹ繝・, minutes: "5蛻・°繧臥｢ｺ隱・, halfway: "陦｣縺御ｹｾ縺・※繧ｫ繝ｪ繝・→縺励◆繧牙ｮ梧・" },
-  { keys: ["繝昴ユ繝・, "繝輔Λ繧､繝峨・繝・ヨ", "蜀ｷ蜃・], food: "蜀ｷ蜃阪・繝・ヨ繝ｻ蜀ｷ蜃阪せ繝翫ャ繧ｯ", mode: "繧ｯ繝ｪ繧ｹ繝・, minutes: "繝代ャ繧ｱ繝ｼ繧ｸ縺ｮ繧ｨ繧｢繝輔Λ繧､繝､繝ｼ逶ｮ螳峨・髟ｷ繧∝・縺九ｉ", halfway: "騾比ｸｭ縺ｧ謖ｯ縺｣縺ｦ縲∬牡縺ｧ莉穂ｸ翫′繧翫ｒ蛻､譁ｭ" },
+  { keys: ["ブロッコリー"], food: "ブロッコリー（1株、油をまぶす）", mode: "クリスプ", minutes: "10〜15分", halfway: "途中で混ぜる" },
+  { keys: ["アスパラ"], food: "アスパラガス（1束）", mode: "クリスプ", minutes: "15〜20分", halfway: "様子を見て裏返す" },
+  { keys: ["パプリカ", "ピーマン"], food: "パプリカ（4個、1/4切り）", mode: "クリスプ", minutes: "30〜35分", halfway: "途中で裏返す" },
+  { keys: ["手羽", "チキンウィング"], food: "鶏手羽（単層に並べる量まで）", mode: "クリスプ", minutes: "30〜35分", halfway: "2回混ぜる" },
+  { keys: ["唐揚げ", "からあげ", "カラアゲ"], food: "鶏もも唐揚げ（単層）", mode: "ベイク・ロースト", minutes: "合計約20分", halfway: "10分で裏返す。一番厚い部分で火の通りを確認" },
+  { keys: ["鮭", "サーモン", "魚"], food: "鮭などの魚フィレ", mode: "ベイク・ロースト", minutes: "早めに確認（目安の時間は未検証）", halfway: "身がほぐれ、中心が不透明になったら完成" },
+  { keys: ["ピザ", "パン"], food: "残りピザ・パン", mode: "リクリスプ", minutes: "3〜5分から確認", halfway: "チーズが溶け、生地がカリッとしたら完成" },
+  { keys: ["揚げ物", "惣菜", "フライ"], food: "揚げ物の温め直し", mode: "リクリスプ", minutes: "5分から確認", halfway: "衣が乾いてカリッとしたら完成" },
+  { keys: ["ポテト", "フライドポテト", "冷凍"], food: "冷凍ポテト・冷凍スナック", mode: "クリスプ", minutes: "パッケージのエアフライヤー目安の長め側から", halfway: "途中で振って、色で仕上がりを判断" },
 ];
 server.tool(
   "crispi_plan",
   "Cooking guide for the Japanese Ninja Crispi FN100J (mode + minutes only; the JP model has no temperature setting). Returns a starting range from the verified chart in the operator's recipe skill. Always check through the glass; ranges are starting points, not guarantees.",
-  { food: z.string().min(1).describe("鬟滓攝蜷搾ｼ井ｾ・ 繝悶Ο繝・さ繝ｪ繝ｼ縲∝柏謠壹￡縲√ヴ繧ｶ・・) },
+  { food: z.string().min(1).describe("食材名（例: ブロッコリー、唐揚げ、ピザ）") },
   async ({ food }) => {
     const hit = CRISPI.find((c) => c.keys.some((k) => food.includes(k)));
     if (!hit)
@@ -479,7 +479,7 @@ server.tool(
     const { keys, ...pub } = hit;
     return asText({
       found: true, model: "Ninja Crispi FN100J (L container 3.8L)",
-      ...pub, note: "蜊伜ｱ､縺ｫ荳ｦ縺ｹ繧九・縺悟・蠑上・謗ｨ螂ｨ縲よ凾髢薙・逶ｮ螳峨〒縲∝字縺ｿ縺ｨ驥上〒螟峨ｏ繧翫∪縺吶・,
+      ...pub, note: "単層に並べるのが公式の推奨。時間は目安で、厚みと量で変わります。",
     });
   },
 );
