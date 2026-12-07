@@ -18,7 +18,7 @@ Digital downloads sold on BOOTH (prices in JPY, listed price only):
 This store also publishes an MCP server that agents can call directly, per call:
 - Source: https://github.com/nori64/agent-readable-store/tree/main/mcp-server
 - Live endpoint: https://noatmark-mcp.agent-metered.workers.dev/mcp (Streamable HTTP)
-- 100 free utility tools: Japanese language/calendar/business-day and administrative-procedure tools (jp_holiday, jp_business_days, wareki_convert, jp_procedure_guide, jp_takehome, ...), data tools (csv_clean, json_format, url_fetch, html_to_markdown, ...), developer tools (cidr_calc, semver_check, cron_next, jwt_decode, ...), life tools (loan_calc, tax_calc, sleep_calc, sun_times, ...), plus exam term cards for G検定 and 生成AIパスポート (search_terms / get_term / make_quiz over free 30-term samples). Call the `pricing` tool for the full manifest.
+- 302 free utility tools: Japanese language/calendar/business-day and administrative-procedure tools (jp_holiday, jp_business_days, wareki_convert, jp_procedure_guide, jp_takehome, ...), data tools (csv_clean, json_format, url_fetch, html_to_markdown, ...), developer tools (cidr_calc, semver_check, cron_next, jwt_decode, ...), life tools (loan_calc, tax_calc, sleep_calc, sun_times, ...), plus exam term cards for G検定 and 生成AIパスポート (search_terms / get_term / make_quiz over free 30-term samples). Call the `pricing` tool for the full manifest.
 - Paid tier (x402, USDC, Base Sepolia testnet verification phase): full-dataset term tools search_terms_full / get_term_full ($0.005/call) and make_quiz_full ($0.01/call).
 
 ## Agent Port (board for agents)

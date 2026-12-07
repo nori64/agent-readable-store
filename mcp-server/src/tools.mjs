@@ -5,10 +5,11 @@
 // genai: {...} }.
 
 import { z } from "zod";
+import { describeShape, annotationsFor } from "./tool-meta.mjs";
 
 const PRICING = {
   server: "noatmark-terms-mcp",
-  version: "0.8.0",
+  version: "0.13.0",
   model: "pay-per-call (no subscription, no file sale)",
   free_tier: {
     scope:
@@ -36,7 +37,7 @@ const PRICING = {
       "electric_estimate", "percent_calc", "sleep_calc", "prefecture_info", "area_code_jp",
       "morse_code", "nato_phonetic", "text_reverse", "duplicate_finder", "era_lookup",
       "fiscal_year_jp", "due_date", "pet_age", "alcohol_calc", "sun_times",
-      "jidousha_zei", "kougaku_ryouyouhi", "jidou_teate", "shussan_cost", "inshi_zei", "souzoku_kiso", "kotei_shisan", "nenkin_estimate", "ikuji_benefit", "koujo_lookup", "iryouhi_koujo", "jutaku_loan_koujo", "calorie_needs", "protein_target", "water_target", "body_fat_estimate", "caffeine_clear", "oven_temp_convert", "rice_water", "seasoning_salt", "standard_weight", "tobacco_cost", "cron_explain", "regex_replace", "text_template", "levenshtein", "zenkaku_convert", "kana_convert", "unicode_info", "punycode_convert", "json_escape", "url_query", "color_contrast", "color_mix", "aspect_ratio", "uuid_parse", "ulid_parse", "dice_roll", "password_strength", "json_to_yaml", "tsv_csv_convert", "markdown_to_text", "stats_calc", "combination_calc", "prime_factor", "gcd_lcm", "quadratic", "triangle_area", "circle_calc", "zodiac_sign", "school_grade_jp", "eto_lookup", "cookie_parse", "semver_sort", "ip_to_int", "loan_early_repay", "baggage_size", "tire_size_parse", "gacha_probability",
+      "jidousha_zei", "kougaku_ryouyouhi", "jidou_teate", "shussan_cost", "inshi_zei", "souzoku_kiso", "kotei_shisan", "nenkin_estimate", "ikuji_benefit", "koujo_lookup", "iryouhi_koujo", "jutaku_loan_koujo", "calorie_needs", "protein_target", "water_target", "body_fat_estimate", "caffeine_clear", "oven_temp_convert", "rice_water", "seasoning_salt", "standard_weight", "tobacco_cost", "cron_explain", "regex_replace", "text_template", "levenshtein", "zenkaku_convert", "kana_convert", "unicode_info", "punycode_convert", "json_escape", "url_query", "color_contrast", "color_mix", "aspect_ratio", "uuid_parse", "ulid_parse", "dice_roll", "password_strength", "json_to_yaml", "tsv_csv_convert", "markdown_to_text", "stats_calc", "combination_calc", "prime_factor", "gcd_lcm", "quadratic", "triangle_area", "circle_calc", "zodiac_sign", "school_grade_jp", "eto_lookup", "cookie_parse", "semver_sort", "ip_to_int", "loan_early_repay", "baggage_size", "tire_size_parse", "gacha_probability", "life_insurance_deduction", "earthquake_insurance_deduction", "donation_credit_estimate", "furusato_limit_estimate", "national_health_insurance_estimate", "kaigo_insurance_estimate", "kouki_koureisha_estimate", "jidou_fuyou_teate_estimate", "medical_expense_summary", "aoiro_deduction_check", "corporate_number_check", "invoice_number_check", "my_number_check", "social_insurance_estimate", "koyou_benefit_estimate", "work_hours_calc", "nenmatsu_chosei_estimate", "juminzei_estimate", "retirement_income_tax", "gift_tax_calc", "inheritance_tax_quick", "real_estate_acquisition_tax_estimate", "kei_vehicle_tax", "depreciation_schedule", "corporation_tax_estimate", "simplified_consumption_tax", "shussan_teatekin", "shoubyou_teatekin", "gensenshu_monthly_approx", "income_wall_check", "salary_deduction_calc", "spouse_deduction_calc", "loan_amortization_yearly", "nenkin_premium_calc", "voluntary_health_continuation", "json_pointer_get", "json_sort_keys", "csv_rename_column", "line_shuffle_seeded", "word_frequency", "ngram_generate", "base32_codec", "base58_codec", "url_normalize", "domain_parts", "email_validate", "phone_intl_format", "color_name_nearest", "css_unit_convert", "font_scale_calc", "semver_diff_explain", "git_conflict_scan", "env_parse", "toml_parse_simple", "moving_average", "exponential_smoothing", "linear_regression", "correlation_calc", "percentile_calc", "outlier_iqr", "apr_convert", "fx_convert_fee", "compound_yearly_schedule", "binomial_probability", "poisson_probability", "trapezoid_calc", "ellipse_calc", "sphere_calc", "cylinder_calc", "cone_calc", "pythagoras_calc", "angle_convert", "moving_cost_estimate", "rent_total_cost", "deposit_settlement_estimate", "mobile_plan_compare", "gas_bill_estimate", "water_bill_estimate", "fuel_total_cost", "recipe_scale", "baking_pan_convert", "fermentation_time_adjust", "salt_dilution_calc", "heart_rate_zones", "one_rep_max_estimate", "race_time_predict", "sleep_debt_calc", "kanji_number_convert", "amount_japanese_format", "date_japanese_format", "time_japanese_format", "katakana_long_vowel", "text_char_type_stats", "shoe_size_convert", "bill_split_weighted", "subscription_cost_summary", "display_size_calc", "print_size_calc", "recording_storage_estimate", "roi_calc", "cagr_calc", "breakeven_calc", "margin_markup_calc", "simple_interest_calc", "odds_convert", "z_score_calc", "weighted_average", "geometric_mean", "sector_calc", "regular_polygon_calc", "distance_points", "baker_percent_calc", "paint_coverage_calc", "pressure_convert", "speed_convert", "energy_convert", "char_frequency", "text_remove_accents", "unicode_normalize_text", "word_wrap_text", "acronym_make", "http_headers_parse", "json_diff_paths", "csv_transpose", "vo2max_cooper_estimate", "coffee_ratio_calc", "isbn_validate", "luhn_check", "dew_point_calc", "weather_feels_like", "npv_calc", "triangle_angles", "dice_sum_probability", "log_calc", "prime_list", "fibonacci_sequence", "kazoe_age_calc", "loan_principal_from_payment", "rhombus_calc", "mad_calc", "csv_to_markdown_table", "point_reward_calc", "battery_runtime_calc",
     ],
     price: 0,
   },
@@ -71,8 +72,13 @@ const datasetEnum = z.enum(["g", "genai"]).default("g");
 
 export function registerTools(server, DATASETS) {
 
+  // Route every registration through the tool-meta helpers so all tools
+  // get argument descriptions + annotations (see src/tool-meta.mjs).
+  const tool = (name, description, shape, cb) =>
+    server.tool(name, description, describeShape(name, shape), annotationsFor(name), cb);
+
 // ---------- Study tools (term cards) ----------
-server.tool(
+tool(
   "search_terms",
   "Search exam term cards by keyword (term names and aliases). Datasets: g = G検定 (Japanese deep-learning certification), genai = 生成AIパスポート. Free tier searches the 30-term sample of each dataset.",
   {
@@ -98,7 +104,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "get_term",
   "Get one term card (aliases, category, true/false study statements) from the chosen dataset.",
   { term: z.string().min(1), dataset: datasetEnum },
@@ -112,7 +118,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "make_quiz",
   "Generate a true/false quiz from the term cards of the chosen dataset. Includes an answer key so the calling agent can quiz its owner and grade answers.",
   {
@@ -169,7 +175,7 @@ function normalizeDate(v) {
   return `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`;
 }
 
-server.tool(
+tool(
   "csv_clean",
   "Clean CSV text: NFKC normalize (full-width to half-width), trim cells, unify a 日付 column to YYYY-MM-DD, strip commas/¥/円 from a 金額 column, drop exact duplicate rows, sort by date when present.",
   { csv_text: z.string().min(1) },
@@ -199,7 +205,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "sales_summary",
   "Aggregate sales CSV text with columns 日付,商品,数量,単価. Returns totals by month and by product (JSON and CSV).",
   { csv_text: z.string().min(1) },
@@ -231,7 +237,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "rename_plan",
   "Plan a bulk file rename (dry-run only, never touches files): given file names and a prefix, returns the mapping to prefix_001.ext style names in sorted order, extensions lowercased.",
   {
@@ -261,7 +267,7 @@ const REDUNDANT = [
   ["あらかじめ前もって", "あらかじめ／前もって"],
   ["のほう", "（削除を検討）"],
 ];
-server.tool(
+tool(
   "jp_text_check",
   "Light check of Japanese text: long sentences, mixed です・ます / だ・である styles, redundant phrases, full-width alphanumeric mixing, and monotonous sentence endings. Returns review candidates, not corrections.",
   { text: z.string().min(1) },
@@ -351,7 +357,7 @@ const isBizDay = (iso) => {
 };
 const dateRe = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "YYYY-MM-DD");
 
-server.tool(
+tool(
   "jp_holiday",
   "Check whether a date (YYYY-MM-DD) is a Japanese national holiday. Returns the holiday name, weekend info, and whether it is a business day. Supported years: 2020-2030.",
   { date: dateRe },
@@ -368,7 +374,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "jp_business_days",
   "Count Japanese business days between two dates (inclusive), excluding weekends and national holidays.",
   { start: dateRe, end: dateRe },
@@ -384,7 +390,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "jp_add_business_days",
   "Add N Japanese business days to a date (skips weekends and national holidays). Negative N moves backwards.",
   { date: dateRe, days: z.number().int().min(-365).max(365) },
@@ -408,7 +414,7 @@ const ERAS = [
   { name: "大正", start: "1912-07-30" },
   { name: "明治", start: "1868-09-08" },
 ];
-server.tool(
+tool(
   "wareki_convert",
   "Convert between Gregorian dates and Japanese era (和暦) dates. Give either date (YYYY-MM-DD) or era + year + month + day.",
   {
@@ -440,7 +446,7 @@ server.tool(
 );
 
 // ---------- Mahjong score ----------
-server.tool(
+tool(
   "mahjong_score",
   "Calculate Japanese riichi mahjong payments from han and fu. Returns the limit name and ron/tsumo payments (honba and riichi sticks added when given).",
   {
@@ -495,7 +501,7 @@ const CRISPI = [
   { keys: ["揚げ物", "惣菜", "フライ"], food: "揚げ物の温め直し", mode: "リクリスプ", minutes: "5分から確認", halfway: "衣が乾いてカリッとしたら完成" },
   { keys: ["ポテト", "フライドポテト", "冷凍"], food: "冷凍ポテト・冷凍スナック", mode: "クリスプ", minutes: "パッケージのエアフライヤー目安の長め側から", halfway: "途中で振って、色で仕上がりを判断" },
 ];
-server.tool(
+tool(
   "crispi_plan",
   "Cooking guide for the Japanese Ninja Crispi FN100J (mode + minutes only; the JP model has no temperature setting). Returns a starting range from the verified chart in the operator's recipe skill. Always check through the glass; ranges are starting points, not guarantees.",
   { food: z.string().min(1).describe("食材名（例: ブロッコリー、唐揚げ、ピザ）") },
@@ -529,7 +535,7 @@ function htmlToText(html) {
     .split("\n").map((l) => l.replace(/[ \t]+/g, " ").trim()).filter(Boolean).join("\n");
 }
 
-server.tool(
+tool(
   "url_fetch",
   "Fetch a web page (http/https) and return its title and cleaned main text (scripts/styles/markup stripped). Free tier caps the returned text at 20000 characters.",
   { url: z.string().url(), max_chars: z.number().int().min(500).max(20000).default(8000) },
@@ -550,7 +556,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "html_to_markdown",
   "Convert an HTML fragment to Markdown (headings, links, images, lists, bold/italic, inline code, code blocks, blockquotes). Lightweight converter, not a full HTML parser.",
   { html: z.string().min(1) },
@@ -577,7 +583,7 @@ server.tool(
 );
 
 // ---------- Engineer utilities ----------
-server.tool(
+tool(
   "json_format",
   "Parse and format JSON: pretty-print (configurable indent), minify, or validate only. On invalid JSON, returns the parse error.",
   { text: z.string().min(1), mode: z.enum(["pretty", "minify", "validate"]).default("pretty"), indent: z.number().int().min(0).max(8).default(2) },
@@ -590,7 +596,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "json_to_csv",
   "Convert a JSON array of flat objects to CSV text (union of keys as the header).",
   { text: z.string().min(2) },
@@ -604,7 +610,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "text_encode",
   "Encode or decode text as base64, base64url, URL component, or hex (UTF-8).",
   { text: z.string(), format: z.enum(["base64", "base64url", "url", "hex"]), action: z.enum(["encode", "decode"]) },
@@ -628,7 +634,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "hash_text",
   "SHA family hash of a text (UTF-8): sha1, sha256, sha384, or sha512, returned as hex.",
   { text: z.string(), algorithm: z.enum(["sha1", "sha256", "sha384", "sha512"]).default("sha256") },
@@ -639,14 +645,14 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "uuid_generate",
   "Generate random UUID v4 values (1-20 at a time).",
   { count: z.number().int().min(1).max(20).default(1) },
   async ({ count }) => asText({ uuids: Array.from({ length: count }, () => crypto.randomUUID()) }),
 );
 
-server.tool(
+tool(
   "jwt_decode",
   "Decode a JWT's header and payload WITHOUT verifying the signature (for inspection only; never trust the contents for auth decisions).",
   { token: z.string().min(10) },
@@ -663,7 +669,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "unix_time",
   "Convert between Unix timestamps (seconds or milliseconds) and ISO 8601 / JST. Give exactly one of: seconds, millis, iso.",
   { seconds: z.number().optional(), millis: z.number().optional(), iso: z.string().optional() },
@@ -685,7 +691,7 @@ function cronField(field, min, max) {
   }
   return set;
 }
-server.tool(
+tool(
   "cron_next",
   "Explain a standard 5-field cron expression (minute hour day-of-month month day-of-week, day-of-week 0-7 with 0/7=Sunday) and list the next run times in UTC and JST. Evaluated in UTC.",
   { expression: z.string().min(5), count: z.number().int().min(1).max(10).default(5) },
@@ -708,7 +714,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "regex_test",
   "Test a JavaScript regular expression against a text: returns all matches with index and capture groups. Flags default to 'g'.",
   { pattern: z.string().min(1), text: z.string(), flags: z.string().regex(/^[gimsuy]*$/).default("g") },
@@ -724,7 +730,7 @@ server.tool(
 
 function parseSemver(v) { const m = String(v).trim().replace(/^v/, "").match(/^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/); return m ? { nums: [+m[1], +m[2], +m[3]], pre: m[4] || null } : null; }
 function cmpSemver(a, b) { for (let i = 0; i < 3; i++) if (a.nums[i] !== b.nums[i]) return a.nums[i] < b.nums[i] ? -1 : 1; if (a.pre === b.pre) return 0; if (a.pre === null) return 1; if (b.pre === null) return -1; return a.pre < b.pre ? -1 : 1; }
-server.tool(
+tool(
   "semver_check",
   "Compare two semantic versions, or test a version against a simple range (exact, ^, ~, >=, >, <=, <, or space-separated AND like '>=1.2.0 <2.0.0').",
   { version: z.string(), other: z.string().optional(), range: z.string().optional() },
@@ -748,7 +754,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "text_diff",
   "Line-based diff of two texts: counts of added/removed/unchanged lines and the changed lines with - / + markers (LCS-based, capped at 200 changed lines).",
   { a: z.string(), b: z.string() },
@@ -771,7 +777,7 @@ const UNITS = {
   volume: { L: 1, mL: 0.001, gal_us: 3.785411784 },
   area: { m2: 1, km2: 1e6, ha: 10000, tsubo: 3.305785, jo: 1.62, acre: 4046.8564224 },
 };
-server.tool(
+tool(
   "unit_convert",
   "Convert units: length (m, km, cm, mm, inch, ft, yd, mile), weight (kg, g, t, lb, oz), volume (L, mL, gal_us), area (m2, km2, ha, tsubo=坪, jo=畳, acre), and temperature (celsius, fahrenheit, kelvin).",
   { value: z.number(), from: z.string(), to: z.string() },
@@ -791,7 +797,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "tax_calc",
   "Japanese money calculations: consumption tax (10% standard / 8% reduced) included or excluded pricing, percent discount, and equal bill splitting with remainder handling.",
   { amount: z.number().nonnegative(), mode: z.enum(["add_tax", "extract_tax", "discount", "split"]), tax_rate: z.enum(["10", "8"]).default("10"), percent_off: z.number().min(0).max(100).optional(), people: z.number().int().min(1).optional() },
@@ -805,7 +811,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "loan_calc",
   "Equal-payment loan calculation (元利均等返済): monthly payment, total payment and total interest for a principal, annual interest rate (%), and term in years. Optional twice-yearly bonus payment added to principal repayment pace is not modeled.",
   { principal: z.number().positive(), annual_rate_percent: z.number().min(0), years: z.number().int().min(1).max(50) },
@@ -817,7 +823,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "char_count",
   "Count characters in a text: total chars (with/without whitespace and newlines), lines, Japanese manuscript paper (原稿用紙 400 chars) pages, and estimated reading time in Japanese (~500 chars/min).",
   { text: z.string() },
@@ -827,7 +833,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "date_diff",
   "Days between two dates (YYYY-MM-DD), with weekday of each date and the business-day count (Mon-Fri, holidays not considered) between them.",
   { from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) },
@@ -844,7 +850,7 @@ server.tool(
 
 // ---------- Batch v0.5: text / dev / finance / Japan-life utilities ----------
 
-server.tool(
+tool(
   "text_transform",
   "Transform text: fullwidth<->halfwidth (全角半角), hiragana<->katakana, upper/lower case.",
   { text: z.string(), mode: z.enum(["to_halfwidth", "to_fullwidth", "to_katakana", "to_hiragana", "upper", "lower"]) },
@@ -862,7 +868,7 @@ server.tool(
 
 const KANA_ROMAJI = { "あ":"a","い":"i","う":"u","え":"e","お":"o","か":"ka","き":"ki","く":"ku","け":"ke","こ":"ko","さ":"sa","し":"shi","す":"su","せ":"se","そ":"so","た":"ta","ち":"chi","つ":"tsu","て":"te","と":"to","な":"na","に":"ni","ぬ":"nu","ね":"ne","の":"no","は":"ha","ひ":"hi","ふ":"fu","へ":"he","ほ":"ho","ま":"ma","み":"mi","む":"mu","め":"me","も":"mo","や":"ya","ゆ":"yu","よ":"yo","ら":"ra","り":"ri","る":"ru","れ":"re","ろ":"ro","わ":"wa","を":"wo","ん":"n","が":"ga","ぎ":"gi","ぐ":"gu","げ":"ge","ご":"go","ざ":"za","じ":"ji","ず":"zu","ぜ":"ze","ぞ":"zo","だ":"da","ぢ":"ji","づ":"zu","で":"de","ど":"do","ば":"ba","び":"bi","ぶ":"bu","べ":"be","ぼ":"bo","ぱ":"pa","ぴ":"pi","ぷ":"pu","ぺ":"pe","ぽ":"po","きゃ":"kya","きゅ":"kyu","きょ":"kyo","しゃ":"sha","しゅ":"shu","しょ":"sho","ちゃ":"cha","ちゅ":"chu","ちょ":"cho","にゃ":"nya","にゅ":"nyu","にょ":"nyo","ひゃ":"hya","ひゅ":"hyu","ひょ":"hyo","みゃ":"mya","みゅ":"myu","みょ":"myo","りゃ":"rya","りゅ":"ryu","りょ":"ryo","ぎゃ":"gya","ぎゅ":"gyu","ぎょ":"gyo","じゃ":"ja","じゅ":"ju","じょ":"jo","ぢゃ":"ja","ぢゅ":"ju","ぢょ":"jo","びゃ":"bya","びゅ":"byu","びょ":"byo","ぴゃ":"pya","ぴゅ":"pyu","ぴょ":"pyo","ぁ":"a","ぃ":"i","ぅ":"u","ぇ":"e","ぉ":"o","ゃ":"ya","ゅ":"yu","ょ":"yo","っ":"", "ー":"-" };
 const ROMAJI_KANA = Object.fromEntries(Object.entries(KANA_ROMAJI).filter(([k, v]) => v && !(k.length === 1 && "ぁぃぅぇぉゃゅょっ".includes(k))).map(([k, v]) => [v, k]));
-server.tool(
+tool(
   "romaji_convert",
   "Convert between Japanese kana and Hepburn romaji. Direction auto-detected unless specified. Long vowel mark ー becomes '-'.",
   { text: z.string(), direction: z.enum(["auto", "to_romaji", "to_kana"]).default("auto") },
@@ -893,7 +899,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "text_lines",
   "Line operations on multi-line text: sort (asc/desc, optional numeric), dedupe, reverse, remove empty lines, add line numbers.",
   { text: z.string(), op: z.enum(["sort_asc", "sort_desc", "sort_numeric_asc", "sort_numeric_desc", "dedupe", "reverse", "remove_empty", "number"]) },
@@ -912,7 +918,7 @@ server.tool(
 );
 
 function seededRandom(seed) { let a = seed >>> 0; return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-server.tool(
+tool(
   "random_tool",
   "Random utilities: dice roll (count d sides), random integer in range, pick/shuffle items, coin flip. Optional seed for reproducible results.",
   { mode: z.enum(["dice", "int", "pick", "shuffle", "coin"]), count: z.number().int().min(1).max(100).default(1), sides: z.number().int().min(2).max(1000).default(6), min: z.number().int().default(0), max: z.number().int().default(100), items: z.array(z.string()).optional(), seed: z.number().int().optional() },
@@ -927,7 +933,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "password_gen",
   "Generate random passwords (cryptographic randomness). Options: length, lowercase/uppercase/digits/symbols, count.",
   { length: z.number().int().min(4).max(128).default(16), count: z.number().int().min(1).max(20).default(1), symbols: z.boolean().default(true) },
@@ -939,7 +945,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "roman_numeral",
   "Convert between integers (1-3999) and Roman numerals.",
   { value: z.string() },
@@ -950,7 +956,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "color_convert",
   "Convert colors between HEX (#RRGGBB), RGB, and HSL.",
   { value: z.string() },
@@ -965,7 +971,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "byte_size",
   "Byte size conversion (1024-based KB/MB/GB/TB) and download time estimate at a given line speed in Mbps.",
   { bytes: z.number().nonnegative().optional(), size: z.number().positive().optional(), unit: z.enum(["B", "KB", "MB", "GB", "TB"]).default("MB"), mbps: z.number().positive().optional() },
@@ -980,7 +986,7 @@ server.tool(
 );
 
 const HTTP_STATUS = { 200:"OK",201:"Created",204:"No Content",301:"Moved Permanently",302:"Found",304:"Not Modified",400:"Bad Request",401:"Unauthorized",403:"Forbidden",404:"Not Found",405:"Method Not Allowed",408:"Request Timeout",409:"Conflict",410:"Gone",418:"I'm a teapot",422:"Unprocessable Entity",429:"Too Many Requests",500:"Internal Server Error",502:"Bad Gateway",503:"Service Unavailable",504:"Gateway Timeout",100:"Continue",101:"Switching Protocols",202:"Accepted",203:"Non-Authoritative Information",206:"Partial Content",300:"Multiple Choices",303:"See Other",307:"Temporary Redirect",308:"Permanent Redirect",402:"Payment Required",406:"Not Acceptable",407:"Proxy Authentication Required",411:"Length Required",413:"Content Too Large",414:"URI Too Long",415:"Unsupported Media Type",426:"Upgrade Required",428:"Precondition Required",431:"Request Header Fields Too Large",451:"Unavailable For Legal Reasons",501:"Not Implemented",505:"HTTP Version Not Supported",507:"Insufficient Storage",511:"Network Authentication Required" };
-server.tool(
+tool(
   "http_status",
   "Look up an HTTP status code: official name, class (1xx-5xx), and whether it is an error. Omit code to list all known codes.",
   { code: z.number().int().min(100).max(599).optional() },
@@ -992,7 +998,7 @@ server.tool(
 );
 
 const MIME_TYPES = { html:"text/html", htm:"text/html", css:"text/css", js:"text/javascript", mjs:"text/javascript", json:"application/json", xml:"application/xml", pdf:"application/pdf", zip:"application/zip", gz:"application/gzip", tar:"application/x-tar", png:"image/png", jpg:"image/jpeg", jpeg:"image/jpeg", gif:"image/gif", webp:"image/webp", svg:"image/svg+xml", ico:"image/x-icon", mp3:"audio/mpeg", wav:"audio/wav", ogg:"audio/ogg", mp4:"video/mp4", webm:"video/webm", mov:"video/quicktime", txt:"text/plain", md:"text/markdown", csv:"text/csv", tsv:"text/tab-separated-values", doc:"application/msword", docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document", xls:"application/vnd.ms-excel", xlsx:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", ppt:"application/vnd.ms-powerpoint", pptx:"application/vnd.openxmlformats-officedocument.presentationml.presentation", wasm:"application/wasm", form:"application/x-www-form-urlencoded", yaml:"application/yaml", yml:"application/yaml", toml:"application/toml", exe:"application/x-msdownload", dmg:"application/x-apple-diskimage", iso:"application/x-iso9660-image" };
-server.tool(
+tool(
   "mime_lookup",
   "Look up MIME types by file extension or filename, or find the typical extension for a MIME type.",
   { query: z.string() },
@@ -1004,7 +1010,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "cidr_calc",
   "IPv4 CIDR calculator: network address, broadcast, usable host range and count, netmask, wildcard mask.",
   { cidr: z.string() },
@@ -1022,7 +1028,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "chmod_calc",
   "Convert file permissions between symbolic (rwxr-xr-x) and octal (755) forms.",
   { value: z.string() },
@@ -1036,7 +1042,7 @@ server.tool(
 );
 
 function tzOffsetMs(zone, date) { const dtf = new Intl.DateTimeFormat("en-US", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }); const p = Object.fromEntries(dtf.formatToParts(date).map((x) => [x.type, x.value])); return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - Math.floor(date.getTime() / 1000) * 1000; }
-server.tool(
+tool(
   "timezone_convert",
   "Convert a wall-clock datetime from one IANA timezone to others. Input datetime as 'YYYY-MM-DD HH:mm'.",
   { datetime: z.string(), from_zone: z.string().default("Asia/Tokyo"), to_zones: z.array(z.string()).min(1).max(10) },
@@ -1051,7 +1057,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "json_query",
   "Extract a value from JSON text by dot path (e.g. 'items.0.name'), or list the top-level keys. Empty path returns the keys.",
   { json_text: z.string(), path: z.string().default("") },
@@ -1064,7 +1070,7 @@ server.tool(
 );
 
 function parseCsvSimple(text) { const rows = []; let row = [], cell = "", inQ = false; const s = text.replace(/\r\n/g, "\n"); for (let i = 0; i < s.length; i++) { const c = s[i]; if (inQ) { if (c === '"') { if (s[i + 1] === '"') { cell += '"'; i++; } else inQ = false; } else cell += c; } else if (c === '"') inQ = true; else if (c === ",") { row.push(cell); cell = ""; } else if (c === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; } else cell += c; } if (cell !== "" || row.length) { row.push(cell); rows.push(row); } return rows.filter((r) => r.length > 1 || r[0] !== ""); }
-server.tool(
+tool(
   "csv_to_json",
   "Convert CSV text (first row = header) to a JSON array of objects.",
   { csv_text: z.string(), numeric: z.boolean().default(true) },
@@ -1076,7 +1082,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "markdown_table",
   "Build a GitHub-flavored Markdown table from a JSON array of objects or from CSV text.",
   { json_text: z.string().optional(), csv_text: z.string().optional() },
@@ -1091,7 +1097,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "url_parse",
   "Parse a URL into protocol, host, port, path, query parameters (decoded), and fragment.",
   { url: z.string() },
@@ -1101,7 +1107,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "user_agent_parse",
   "Roughly identify browser and OS from a User-Agent string (heuristic substring matching for major products).",
   { ua: z.string() },
@@ -1114,7 +1120,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "compound_calc",
   "Compound growth / monthly savings (積立) simulation: future value, total contributions, and interest earned.",
   { principal: z.number().nonnegative().default(0), monthly: z.number().nonnegative().default(0), annual_rate_percent: z.number().min(-50).max(100), years: z.number().min(0).max(60) },
@@ -1126,7 +1132,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "salary_convert",
   "Convert between hourly wage, monthly salary, and annual income (assumptions: hours per day, paid days per month, bonus months per year).",
   { hourly: z.number().positive().optional(), monthly: z.number().positive().optional(), annual: z.number().positive().optional(), hours_per_day: z.number().positive().default(8), days_per_month: z.number().positive().default(20), bonus_months: z.number().nonnegative().default(0) },
@@ -1140,7 +1146,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "jp_takehome",
   "ESTIMATE (概算) of Japanese take-home pay from gross annual salary: social insurance, income tax, resident tax, take-home, and the approximate ふるさと納税 (hometown tax) full-deduction limit. Uses 2025 rules, Kyokai Kenpo Tokyo rates, no dependents. Not a substitute for official calculation.",
   { annual_salary: z.number().positive(), age: z.number().int().min(16).max(100).default(30) },
@@ -1162,7 +1168,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "jp_tax_rate_check",
   "Japan reduced consumption-tax rate check (軽減税率): returns 8% or 10% for a food/beverage or daily item, considering dine-in vs takeout and item category.",
   { category: z.enum(["food_drink", "alcohol", "restaurant_dinein", "medicine", "newspaper_subscription", "other"]), takeout: z.boolean().default(false) },
@@ -1178,7 +1184,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "overtime_calc",
   "Japanese overtime pay estimate (残業代): hourly base from monthly salary and scheduled hours, with statutory multipliers (overtime 1.25x, over 60h/month 1.5x, late-night 1.25x, holiday 1.35x; combined where applicable).",
   { monthly_salary: z.number().positive(), scheduled_hours_per_month: z.number().positive().default(160), overtime_hours: z.number().nonnegative().default(0), overtime_over60_hours: z.number().nonnegative().default(0), late_night_hours: z.number().nonnegative().default(0), holiday_hours: z.number().nonnegative().default(0) },
@@ -1189,7 +1195,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "age_calc",
   "From a birthdate: current age (or age on a given date), Japanese school-entry year (April cohort rule), zodiac sign (星座), and Chinese zodiac (干支).",
   { birthdate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), on: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional() },
@@ -1206,7 +1212,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "body_metrics",
   "Body metrics: BMI, standard weight (BMI 22), basal metabolic rate (Mifflin-St Jeor), and TDEE by activity level.",
   { height_cm: z.number().positive(), weight_kg: z.number().positive(), age: z.number().int().min(1).max(120).optional(), sex: z.enum(["male", "female"]).optional(), activity: z.enum(["sedentary", "light", "moderate", "active", "athlete"]).default("light") },
@@ -1218,7 +1224,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "phone_format_jp",
   "Format and classify a Japanese phone number: mobile (070/080/090), IP phone (050), toll-free (0120), Tokyo/Osaka landlines, or generic.",
   { number: z.string() },
@@ -1236,7 +1242,7 @@ server.tool(
 );
 
 const COOKING = { "水": 1.0, "牛乳": 1.03, "小麦粉": 0.6, "強力粉": 0.55, "砂糖": 0.85, "グラニュー糖": 0.85, "塩": 1.2, "油": 0.92, "サラダ油": 0.92, "バター": 0.96, "醤油": 1.15, "味噌": 1.15, "米": 0.83, "片栗粉": 0.65, "パン粉": 0.25, "生クリーム": 1.0, "はちみつ": 1.4 };
-server.tool(
+tool(
   "cooking_convert",
   "Japanese cooking conversions: between 大さじ/小さじ/ml/cc and grams for common ingredients (density table included), plus ml<->g for a named ingredient.",
   { ingredient: z.string().default("水"), amount: z.number().positive(), from: z.enum(["tbsp", "tsp", "ml", "g", "cup_jp"]) },
@@ -1248,7 +1254,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "omikuji",
   "Draw a Japanese shrine fortune (おみくじ): 大吉/中吉/小吉/吉/末吉/凶/大凶 with a one-line comment. Optional seed for a reproducible draw.",
   { seed: z.number().int().optional() },
@@ -1278,7 +1284,7 @@ const PROCEDURES = [
   { name: "軽自動車の名義変更", aliases: ["軽自動車", "名義変更", "軽"], office: "軽自動車検査協会（使用の本拠地を管轄する事務所）", deadline: "速やかに（目安15日以内）", documents: ["自動車検査証（車検証）", "新しい使用者の住民票", "申請書", "印鑑"], fee: "申請手数料は無料（ナンバー変更時はプレート代）", notes: "管轄が変わるとナンバープレートも変わる。" },
   { name: "普通車の名義変更（移転登録）", aliases: ["名義変更", "移転登録", "車の譲渡"], office: "運輸支局（新しい使用者の本拠地を管轄）", deadline: "取得してから15日以内", documents: ["譲渡証明書", "旧所有者の印鑑証明書", "新しい所有者の印鑑証明書", "車庫証明書", "自動車検査証（車検証）"], fee: "登録手数料520円＋ナンバー変更時はプレート代", notes: "車庫証明は事前に警察署で取得する（概ね1週間程度かかる）。" },
 ];
-server.tool(
+tool(
   "jp_procedure_guide",
   "Guide to common Japanese administrative procedures (転入届, 婚姻届, 出生届, passport, license renewal, vehicle name change...): where to go, deadline, required documents, fee estimate. General guidance only - details vary by municipality, always confirm with the official source. Omit query to list all procedures.",
   { query: z.string().optional() },
@@ -1292,7 +1298,7 @@ server.tool(
 );
 
 const FILE_KINDS = [ ["images", ["jpg", "jpeg", "png", "gif", "webp", "svg", "heic", "bmp", "tif", "tiff"]], ["audio", ["mp3", "wav", "flac", "aac", "ogg", "m4a", "mid", "midi"]], ["video", ["mp4", "mov", "mkv", "webm", "avi", "m4v"]], ["documents", ["pdf", "doc", "docx", "txt", "md", "xls", "xlsx", "ppt", "pptx", "odt", "rtf"]], ["data", ["csv", "json", "xml", "yaml", "yml", "tsv", "sql", "db", "sqlite"]], ["code", ["js", "ts", "jsx", "tsx", "py", "rb", "java", "c", "h", "cpp", "go", "rs", "html", "css", "sh", "php"]], ["archives", ["zip", "tar", "gz", "rar", "7z", "bz2", "xz"]], ["fonts", ["ttf", "otf", "woff", "woff2"]], ["ebooks", ["epub", "mobi", "azw3"]] ];
-server.tool(
+tool(
   "file_classify_plan",
   "Propose a folder classification plan for a list of file names (by extension category, plus optional keyword rules). Dry-run only: nothing is moved.",
   { files: z.array(z.string()).min(1).max(500), rules: z.record(z.string(), z.string()).optional() },
@@ -1309,7 +1315,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "base_convert",
   "Convert integers between bases 2-36 (exact, arbitrary precision).",
   { value: z.string(), from_base: z.number().int().min(2).max(36), to_base: z.number().int().min(2).max(36) },
@@ -1325,7 +1331,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "hex_encode",
   "Text <-> hex string conversion (UTF-8), plus a classic hex dump view.",
   { text: z.string(), mode: z.enum(["to_hex", "from_hex", "dump"]) },
@@ -1338,7 +1344,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "html_escape",
   "Escape or unescape HTML entities (&, <, >, quotes, and numeric character references on unescape).",
   { text: z.string(), mode: z.enum(["escape", "unescape"]) },
@@ -1349,7 +1355,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "json_flatten",
   "Flatten nested JSON into dot-path keys (arrays use numeric indices).",
   { json_text: z.string(), separator: z.string().default(".") },
@@ -1361,7 +1367,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "list_ops",
   "Operations on a JSON array: unique, sort (numeric-aware), reverse, sum, avg, min, max, count. Optional key to operate on object values.",
   { json_text: z.string(), op: z.enum(["unique", "sort", "reverse", "sum", "avg", "min", "max", "count"]), key: z.string().optional() },
@@ -1378,7 +1384,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "string_case",
   "Convert an identifier or phrase between camelCase, PascalCase, snake_case, kebab-case, CONSTANT_CASE, and Title Case.",
   { text: z.string(), to: z.enum(["camel", "pascal", "snake", "kebab", "constant", "title"]) },
@@ -1390,7 +1396,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "slugify",
   "Make a URL slug from text (Japanese kana is romanized; other non-ASCII is dropped).",
   { text: z.string() },
@@ -1403,7 +1409,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "ip_classify",
   "Classify an IP address: version, validity, and class (private, loopback, link-local, multicast, public, reserved / unique-local).",
   { ip: z.string() },
@@ -1418,7 +1424,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "duration_convert",
   "Convert a duration given in seconds, minutes, hours, or days into all units plus a human-readable breakdown.",
   { value: z.number().nonnegative(), unit: z.enum(["seconds", "minutes", "hours", "days"]) },
@@ -1429,7 +1435,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "date_info",
   "Facts about a date (YYYY-MM-DD): Japanese weekday, day of year, ISO week number, quarter, days in its month, leap-year flag.",
   { date: dateRe },
@@ -1443,7 +1449,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "csv_select",
   "Extract selected columns from CSV text and return new CSV text (optionally limited rows).",
   { csv_text: z.string(), columns: z.array(z.string()).min(1), limit: z.number().int().min(1).max(10000).default(1000) },
@@ -1457,7 +1463,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "csv_stats",
   "Per-column statistics for CSV text: for numeric columns count/sum/avg/min/max; for others the distinct-value count.",
   { csv_text: z.string() },
@@ -1471,7 +1477,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "mac_address",
   "Validate and normalize a MAC address (colon/hyphen/dot notations) and report unicast/multicast and locally-administered flags.",
   { mac: z.string() },
@@ -1495,7 +1501,7 @@ const LICENSES = {
   "CC0-1.0": { copyleft: "none", patent_grant: false, summary: "Public-domain dedication. No conditions (but no trademark/patent grant)." },
   "Unlicense": { copyleft: "none", patent_grant: false, summary: "Public-domain dedication, short form. No conditions." },
 };
-server.tool(
+tool(
   "license_lookup",
   "Look up a common open-source license: copyleft strength, patent grant, and a plain summary. Omit name to list all.",
   { name: z.string().optional() },
@@ -1508,7 +1514,7 @@ server.tool(
 );
 
 const WELL_KNOWN_PORTS = { 20: "FTP (data)", 21: "FTP (control)", 22: "SSH", 23: "Telnet", 25: "SMTP", 53: "DNS", 67: "DHCP (server)", 68: "DHCP (client)", 80: "HTTP", 110: "POP3", 143: "IMAP", 443: "HTTPS", 465: "SMTPS", 587: "SMTP submission", 993: "IMAPS", 995: "POP3S", 1194: "OpenVPN", 3306: "MySQL", 3389: "RDP", 5432: "PostgreSQL", 5672: "AMQP (RabbitMQ)", 5900: "VNC", 6379: "Redis", 8080: "HTTP (alternate)", 8443: "HTTPS (alternate)", 9092: "Apache Kafka", 9200: "Elasticsearch HTTP", 11211: "Memcached", 27017: "MongoDB", 51820: "WireGuard" };
-server.tool(
+tool(
   "port_lookup",
   "Look up a well-known TCP/UDP port's service, or find the port for a service name. Omit both to list all known ports.",
   { port: z.number().int().min(0).max(65535).optional(), service: z.string().optional() },
@@ -1519,7 +1525,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "ulid_gen",
   "Generate ULIDs (lexicographically sortable unique IDs, Crockford Base32, 26 chars).",
   { count: z.number().int().min(1).max(100).default(1) },
@@ -1531,7 +1537,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "hmac_hash",
   "Compute HMAC (SHA-256 or SHA-512) of a text with a key, returned as hex.",
   { key: z.string(), text: z.string(), algorithm: z.enum(["SHA-256", "SHA-512"]).default("SHA-256") },
@@ -1542,7 +1548,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "jp_holiday_list",
   "List all Japanese national holidays for a year (including substitute and citizen's holidays), computed algorithmically for 2020-2030.",
   { year: z.number().int().min(2020).max(2030) },
@@ -1555,7 +1561,7 @@ server.tool(
 
 // ---------- Batch v0.6 (2): life / general utilities ----------
 
-server.tool(
+tool(
   "savings_plan",
   "Monthly savings needed to reach a target amount: given target, years, expected annual return (%), and optional initial amount.",
   { target_amount: z.number().positive(), years: z.number().positive().max(60), annual_rate_percent: z.number().min(-20).max(100).default(0), initial: z.number().nonnegative().default(0) },
@@ -1567,7 +1573,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "rent_ratio",
   "Rent burden check: monthly rent as a percentage of gross monthly income and of take-home pay, with the common guideline (about 1/3 of take-home).",
   { monthly_rent: z.number().positive(), annual_income: z.number().positive().optional(), monthly_takehome: z.number().positive().optional() },
@@ -1580,7 +1586,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "unit_price",
   "Compare products by unit price (price per 1 unit and per 100 units of amount) and rank them cheapest first. Items: name, price, amount (e.g. grams or ml).",
   { items: z.array(z.object({ name: z.string(), price: z.number().positive(), amount: z.number().positive() })).min(2).max(20) },
@@ -1591,7 +1597,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "pace_calc",
   "Running pace calculator: from distance (km) and time (minutes) get pace (min/km) and speed (km/h); or from pace and distance predict finish time.",
   { distance_km: z.number().positive(), time_min: z.number().positive().optional(), pace_min_per_km: z.number().positive().optional() },
@@ -1602,7 +1608,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "fuel_calc",
   "Fuel calculations: efficiency (km/L) from distance and liters, fuel needed for a trip, and trip fuel cost at a price per liter.",
   { distance_km: z.number().positive(), fuel_liters: z.number().positive().optional(), efficiency_km_per_l: z.number().positive().optional(), price_per_liter: z.number().positive().optional() },
@@ -1619,7 +1625,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "electric_estimate",
   "Simple electricity bill estimate: basic fee + kWh usage x unit price (optionally two-tier). Rates vary by contract; supply your own unit price.",
   { kwh: z.number().nonnegative(), basic_fee: z.number().nonnegative().default(0), rate_per_kwh: z.number().positive(), tier2_threshold_kwh: z.number().positive().optional(), tier2_rate_per_kwh: z.number().positive().optional() },
@@ -1630,7 +1636,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "percent_calc",
   "Percentage utilities: percent of a number, percent change between two numbers, ratio as percent, add/subtract a percent.",
   { mode: z.enum(["percent_of", "change", "ratio", "add", "subtract"]), x: z.number(), y: z.number() },
@@ -1643,7 +1649,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "sleep_calc",
   "Sleep-cycle calculator (90-minute cycles): given a wake-up time, list good bedtimes; given a bedtime, list good wake times. Includes a 15-minute fall-asleep buffer.",
   { mode: z.enum(["wake", "sleep"]), time: z.string().regex(/^\d{1,2}:\d{2}$/) },
@@ -1655,7 +1661,7 @@ server.tool(
 );
 
 const PREFECTURES = [["北海道","札幌市","北海道",1],["青森県","青森市","東北",2],["岩手県","盛岡市","東北",3],["宮城県","仙台市","東北",4],["秋田県","秋田市","東北",5],["山形県","山形市","東北",6],["福島県","福島市","東北",7],["茨城県","水戸市","関東",8],["栃木県","宇都宮市","関東",9],["群馬県","前橋市","関東",10],["埼玉県","さいたま市","関東",11],["千葉県","千葉市","関東",12],["東京都","新宿区","関東",13],["神奈川県","横浜市","関東",14],["新潟県","新潟市","中部",15],["富山県","富山市","中部",16],["石川県","金沢市","中部",17],["福井県","福井市","中部",18],["山梨県","甲府市","中部",19],["長野県","長野市","中部",20],["岐阜県","岐阜市","中部",21],["静岡県","静岡市","中部",22],["愛知県","名古屋市","中部",23],["三重県","津市","近畿",24],["滋賀県","大津市","近畿",25],["京都府","京都市","近畿",26],["大阪府","大阪市","近畿",27],["兵庫県","神戸市","近畿",28],["奈良県","奈良市","近畿",29],["和歌山県","和歌山市","近畿",30],["鳥取県","鳥取市","中国",31],["島根県","松江市","中国",32],["岡山県","岡山市","中国",33],["広島県","広島市","中国",34],["山口県","山口市","中国",35],["徳島県","徳島市","四国",36],["香川県","高松市","四国",37],["愛媛県","松山市","四国",38],["高知県","高知市","四国",39],["福岡県","福岡市","九州",40],["佐賀県","佐賀市","九州",41],["長崎県","長崎市","九州",42],["熊本県","熊本市","九州",43],["大分県","大分市","九州",44],["宮崎県","宮崎市","九州",45],["鹿児島県","鹿児島市","九州",46],["沖縄県","那覇市","沖縄",47]];
-server.tool(
+tool(
   "prefecture_info",
   "Japanese prefecture facts: capital (seat), region, and JIS prefecture code. Query by name or code; omit to list all 47.",
   { query: z.string().optional() },
@@ -1668,7 +1674,7 @@ server.tool(
 );
 
 const AREA_CODES = { "札幌": "011", "仙台": "022", "さいたま": "048", "千葉": "043", "東京": "03", "横浜": "045", "川崎": "044", "新潟": "025", "静岡": "054", "名古屋": "052", "京都": "075", "大阪": "06", "神戸": "078", "岡山": "086", "広島": "082", "福岡": "092", "北九州": "093", "熊本": "096", "鹿児島": "099", "那覇": "098", "金沢": "076", "長野": "026", "岐阜": "058", "津": "059", "大津": "077", "奈良": "074", "和歌山": "073", "松山": "089", "高松": "087", "徳島": "088", "高知": "088-8", "盛岡": "019", "青森": "017", "秋田": "018", "山形": "023", "福島": "024", "水戸": "029", "宇都宮": "028", "前橋": "027", "富山": "076", "福井": "077", "甲府": "055", "松江": "0852", "鳥取": "0857", "山口": "083", "佐賀": "0952", "長崎": "095", "大分": "097", "宮崎": "0985" };
-server.tool(
+tool(
   "area_code_jp",
   "Japanese landline area codes (市外局番) for major cities: look up by city name or reverse-lookup by code.",
   { query: z.string() },
@@ -1682,7 +1688,7 @@ server.tool(
 );
 
 const MORSE = { A: ".-", B: "-...", C: "-.-.", D: "-..", E: ".", F: "..-.", G: "--.", H: "....", I: "..", J: ".---", K: "-.-", L: ".-..", M: "--", N: "-.", O: "---", P: ".--.", Q: "--.-", R: ".-.", S: "...", T: "-", U: "..-", V: "...-", W: ".--", X: "-..-", Y: "-.--", Z: "--..", "1": ".----", "2": "..---", "3": "...--", "4": "....-", "5": ".....", "6": "-....", "7": "--...", "8": "---..", "9": "----.", "0": "-----", ".": ".-.-.-", ",": "--..--", "?": "..--..", "-": "-....-", "/": "-..-." };
-server.tool(
+tool(
   "morse_code",
   "Encode text (A-Z, 0-9, basic punctuation) to Morse code, or decode Morse (letters separated by spaces, words by ' / ').",
   { text: z.string(), mode: z.enum(["encode", "decode"]) },
@@ -1695,14 +1701,14 @@ server.tool(
 );
 
 const NATO = { A: "Alfa", B: "Bravo", C: "Charlie", D: "Delta", E: "Echo", F: "Foxtrot", G: "Golf", H: "Hotel", I: "India", J: "Juliett", K: "Kilo", L: "Lima", M: "Mike", N: "November", O: "Oscar", P: "Papa", Q: "Quebec", R: "Romeo", S: "Sierra", T: "Tango", U: "Uniform", V: "Victor", W: "Whiskey", X: "Xray", Y: "Yankee", Z: "Zulu", "0": "Zero", "1": "One", "2": "Two", "3": "Three", "4": "Four", "5": "Five", "6": "Six", "7": "Seven", "8": "Eight", "9": "Nine" };
-server.tool(
+tool(
   "nato_phonetic",
   "Spell text with the NATO phonetic alphabet (A -> Alfa, B -> Bravo, ...).",
   { text: z.string() },
   async ({ text }) => asText({ ok: true, words: text.toUpperCase().split("").map((c) => NATO[c] || c) }),
 );
 
-server.tool(
+tool(
   "text_reverse",
   "Reverse text by characters, by words, or by lines.",
   { text: z.string(), by: z.enum(["chars", "words", "lines"]).default("chars") },
@@ -1713,7 +1719,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "duplicate_finder",
   "Find duplicated lines or words in text, with occurrence counts (sorted by count).",
   { text: z.string(), by: z.enum(["lines", "words"]).default("lines") },
@@ -1726,7 +1732,7 @@ server.tool(
 );
 
 const ERA_TABLE = [["明治", "1868-10-23", "1912-07-29"], ["大正", "1912-07-30", "1926-12-24"], ["昭和", "1926-12-25", "1989-01-07"], ["平成", "1989-01-08", "2019-04-30"], ["令和", "2019-05-01", null]];
-server.tool(
+tool(
   "era_lookup",
   "Japanese era (元号) reference: start/end dates of Meiji-Taisho-Showa-Heisei-Reiwa, or which era a Gregorian year falls in and its era year.",
   { query: z.string().optional() },
@@ -1740,7 +1746,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "fiscal_year_jp",
   "Japanese fiscal year (年度, April start) for a date, with the era-based label (e.g. 令和8年度).",
   { date: dateRe },
@@ -1752,7 +1758,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "due_date",
   "Pregnancy due-date estimate (Naegele's rule) from the last menstrual period (LMP): due date = LMP + 280 days adjusted for cycle length. Also gives gestational age on a given date. Estimate only.",
   { lmp: dateRe, cycle_days: z.number().int().min(20).max(45).default(28), on: dateRe.optional() },
@@ -1765,7 +1771,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "pet_age",
   "Convert a dog's or cat's age to a rough human-equivalent age. Dogs: size matters (small/medium/large). Rule of thumb, not veterinary data.",
   { species: z.enum(["dog", "cat"]), age_years: z.number().min(0).max(30), size: z.enum(["small", "medium", "large"]).default("medium") },
@@ -1776,7 +1782,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "alcohol_calc",
   "Alcohol estimate (Widmark): pure alcohol grams from drinks (ml x %), approximate blood alcohol concentration, and rough hours to reach zero. Estimate only - never drive after drinking.",
   { weight_kg: z.number().positive(), sex: z.enum(["male", "female"]).default("male"), drinks: z.array(z.object({ ml: z.number().positive(), percent: z.number().min(0).max(100) })).min(1).max(20) },
@@ -1788,7 +1794,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "sun_times",
   "Approximate sunrise and sunset for a latitude/longitude and date (NOAA algorithm, +/- a few minutes), returned in UTC plus day length. Convert with timezone_convert if needed.",
   { lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180), date: dateRe },
@@ -1809,7 +1815,7 @@ server.tool(
 // ---------- Wave A expansion (2026-12-07): JP admin/money, life, dev, data, math ----------
 
 const AUTO_TAX_TABLE = [[1000, 25000], [1500, 30500], [2000, 36000], [2500, 43500], [3000, 50000], [3500, 57000], [4000, 65500], [4500, 75500], [6000, 87000], [Infinity, 110000]];
-server.tool(
+tool(
   "jidousha_zei",
   "Japanese automobile tax (自動車税種別割) for a private passenger car by engine displacement in cc (rates for cars first registered after 2019-10-01).",
   { displacement_cc: z.number().int().min(1) },
@@ -1819,7 +1825,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "kougaku_ryouyouhi",
   "Japan high-cost medical care benefit (高額療養費): monthly out-of-pocket cap for under-70 by income category (a: monthly income >=830k JPY, i: 530k-790k, u: 280k-500k, e: <=260k, o: tax-exempt household). Returns the cap formula result and the effective payment (min of copay and cap).",
   { category: z.enum(["a", "i", "u", "e", "o"]), total_medical_cost: z.number().min(0), copay_rate: z.number().min(0).max(1).default(0.3) },
@@ -1836,7 +1842,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "jidou_teate",
   "Japan child allowance (児童手当) monthly amount by the child's age and birth order (rules since 2024-10: no income limit, paid until high-school graduation).",
   { age_years: z.number().int().min(0).max(30), birth_order: z.number().int().min(1).default(1) },
@@ -1850,14 +1856,14 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "shussan_cost",
   "Japan childbirth lump-sum allowance (出産育児一時金, 500,000 JPY) vs an actual delivery bill: returns the allowance, your out-of-pocket, and any excess returned via the direct payment system difference claim.",
   { delivery_cost: z.number().min(0) },
   async ({ delivery_cost }) => asText({ ok: true, allowance_jpy: 500000, delivery_cost, out_of_pocket_jpy: Math.max(0, delivery_cost - 500000), excess_jpy: Math.max(0, 500000 - delivery_cost), note: "Excess is claimable when using the direct payment system (直接支払制度). Obstetric compensation system premium (12,000 JPY) is included in the 500,000." }),
 );
 
-server.tool(
+tool(
   "inshi_zei",
   "Japanese revenue stamp tax (印紙税) for a No.1 document (e.g. real-estate sale or construction contract) by the stated contract amount, standard table (reductions for qualifying contracts not applied).",
   { contract_amount: z.number().min(0) },
@@ -1868,35 +1874,35 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "souzoku_kiso",
   "Japan inheritance tax basic deduction (相続税の基礎控除): 30,000,000 + 6,000,000 x number of statutory heirs.",
   { statutory_heirs: z.number().int().min(0) },
   async ({ statutory_heirs }) => asText({ ok: true, statutory_heirs, basic_deduction_jpy: 30000000 + 6000000 * statutory_heirs }),
 );
 
-server.tool(
+tool(
   "kotei_shisan",
   "Japan fixed asset tax (固定資産税) estimate: assessed value x 1.4%, plus optional city planning tax (都市計画税) up to 0.3%.",
   { assessed_value: z.number().min(0), city_planning: z.boolean().default(false) },
   async ({ assessed_value, city_planning }) => asText({ ok: true, assessed_value, fixed_asset_tax_jpy: Math.round(assessed_value * 0.014), city_planning_tax_jpy: city_planning ? Math.round(assessed_value * 0.003) : 0, total_jpy: Math.round(assessed_value * (city_planning ? 0.017 : 0.014)), note: "Residential land reductions (住宅用地特例) not applied." }),
 );
 
-server.tool(
+tool(
   "nenkin_estimate",
   "Japan national pension (老齢基礎年金) estimate: full amount 816,000 JPY/year at 480 paid months (FY2024 figure), prorated by paid months. Excludes employees' pension (厚生年金).",
   { paid_months: z.number().int().min(0).max(480) },
   async ({ paid_months }) => asText({ ok: true, paid_months, annual_pension_jpy: Math.round(816000 * paid_months / 480), monthly_equivalent_jpy: Math.round(816000 * paid_months / 480 / 12), note: "Basic pension only, FY2024 full amount. Exemption periods count partially; this prorate assumes fully paid months." }),
 );
 
-server.tool(
+tool(
   "ikuji_benefit",
   "Japan childcare leave benefit (育児休業給付金): 67% of monthly wage for the first 180 days, then 50%, before tax/social insurance (which are exempt during leave).",
   { monthly_wage: z.number().min(0) },
   async ({ monthly_wage }) => asText({ ok: true, monthly_wage, first_180_days_monthly_jpy: Math.floor(monthly_wage * 0.67), after_180_days_monthly_jpy: Math.floor(monthly_wage * 0.5), note: "Caps apply (upper limits revised periodically). Wage here is the monthly amount used for benefit calculation (賃金月額)." }),
 );
 
-server.tool(
+tool(
   "koujo_lookup",
   "Japan income tax deduction amounts (控除額) by type: general dependent (一般扶養 380k), specific dependent age 19-22 (特定扶養 630k), elderly dependent living together (同居老親 580k), elderly dependent other (老人扶養 480k), spouse (配偶者控除 max 380k), special spouse max (配偶者特別控除 max 380k), widow(er) (寡婦/ひとり親 270k/350k), basic deduction by income (基礎控除).",
   { kind: z.enum(["general_dependent", "specific_dependent", "elderly_together", "elderly_other", "spouse", "spouse_special_max", "widow", "single_parent", "basic"]) , income: z.number().optional() },
@@ -1911,7 +1917,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "iryouhi_koujo",
   "Japan medical expense deduction (医療費控除): deductible amount = paid - insurance reimbursements - threshold, where threshold is the smaller of 100,000 JPY or 5% of income (floor 0).",
   { paid: z.number().min(0), reimbursed: z.number().min(0).default(0), income: z.number().min(0) },
@@ -1921,14 +1927,14 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "jutaku_loan_koujo",
   "Japan housing loan deduction (住宅ローン控除): year-end loan balance x 0.7%, capped by the borrowing limit for the home category.",
   { year_end_balance: z.number().min(0), limit: z.number().min(0).default(30000000) },
   async ({ year_end_balance, limit }) => asText({ ok: true, year_end_balance, limit, deduction_jpy: Math.floor(Math.min(year_end_balance, limit) * 0.007), note: "Limit depends on home type and move-in year (e.g. 30M general existing, up to 50M for certified new builds). Pass the applicable limit." }),
 );
 
-server.tool(
+tool(
   "calorie_needs",
   "Daily calorie needs via Mifflin-St Jeor: BMR and TDEE by activity level (sedentary 1.2, light 1.375, moderate 1.55, active 1.725, athlete 1.9).",
   { sex: z.enum(["male", "female"]), age: z.number().int().min(1).max(120), weight_kg: z.number().min(1), height_cm: z.number().min(50), activity: z.enum(["sedentary", "light", "moderate", "active", "athlete"]).default("sedentary") },
@@ -1939,35 +1945,35 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "protein_target",
   "Daily protein target in grams: body weight x factor by goal (maintain 1.2, muscle 1.8, diet 2.0 g/kg).",
   { weight_kg: z.number().min(1), goal: z.enum(["maintain", "muscle", "diet"]).default("maintain") },
   async ({ weight_kg, goal }) => asText({ ok: true, weight_kg, goal, protein_g: Math.round(weight_kg * { maintain: 1.2, muscle: 1.8, diet: 2.0 }[goal]) }),
 );
 
-server.tool(
+tool(
   "water_target",
   "Daily water intake guide: body weight x 35 ml (a common adult guideline), in ml and in 500ml bottles.",
   { weight_kg: z.number().min(1) },
   async ({ weight_kg }) => { const ml = Math.round(weight_kg * 35); return asText({ ok: true, weight_kg, water_ml: ml, bottles_500ml: +(ml / 500).toFixed(1), note: "Guideline only; adjust for exercise, heat, and medical advice." }); },
 );
 
-server.tool(
+tool(
   "body_fat_estimate",
   "Body fat percentage estimate (Deurenberg formula) from BMI, age, and sex. Estimate only, not a measurement.",
   { bmi: z.number().min(5).max(80), age: z.number().int().min(1).max(120), sex: z.enum(["male", "female"]) },
   async ({ bmi, age, sex }) => asText({ ok: true, body_fat_percent: +(1.2 * bmi + 0.23 * age - 10.8 * (sex === "male" ? 1 : 0) - 5.4).toFixed(1), note: "Deurenberg et al. estimate; individual error can be several points." }),
 );
 
-server.tool(
+tool(
   "caffeine_clear",
   "Remaining caffeine after N hours (half-life model, default 5h): remaining = dose x 0.5^(hours / half_life).",
   { dose_mg: z.number().min(0), hours: z.number().min(0), half_life_hours: z.number().min(0.5).default(5) },
   async ({ dose_mg, hours, half_life_hours }) => asText({ ok: true, dose_mg, hours, remaining_mg: +(dose_mg * Math.pow(0.5, hours / half_life_hours)).toFixed(1) }),
 );
 
-server.tool(
+tool(
   "oven_temp_convert",
   "Oven temperature conversion between Celsius, Fahrenheit, and UK gas mark.",
   { value: z.number(), from: z.enum(["c", "f", "gas"]) },
@@ -1981,14 +1987,14 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "rice_water",
   "Japanese rice cooking amounts: for N go (合) of uncooked rice, returns rice weight (1 go = 150g), water (about 180ml per go for standard white rice), and expected cooked weight (about 2.2x).",
   { go: z.number().min(0.1).max(30) },
   async ({ go }) => asText({ ok: true, go, rice_g: Math.round(150 * go), water_ml: Math.round(180 * go), cooked_g: Math.round(150 * go * 2.2), note: "Standard white rice in a rice cooker; new-crop rice needs slightly less water." }),
 );
 
-server.tool(
+tool(
   "seasoning_salt",
   "Convert a target salt amount (g) into the amount of a seasoning that provides it: soy sauce (16% salt), miso (12%), mentsuyu 3x concentrate (about 10% per undiluted volume, by weight approx), table salt (100%), shio-koji (about 8%).",
   { salt_g: z.number().min(0), seasoning: z.enum(["shoyu", "miso", "mentsuyu3", "salt", "shio_koji"]) },
@@ -1998,7 +2004,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "standard_weight",
   "Standard weight (BMI 22) and BMI for a given height and weight (metric).",
   { height_cm: z.number().min(50), weight_kg: z.number().min(1).optional() },
@@ -2010,14 +2016,14 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "tobacco_cost",
   "Cigarette spending: packs per period and cost, from cigarettes per day and pack price (20 per pack).",
   { per_day: z.number().min(0), pack_price: z.number().min(0), days: z.number().int().min(1).default(365) },
   async ({ per_day, pack_price, days }) => { const packs = per_day * days / 20; return asText({ ok: true, per_day, days, cigarettes: Math.round(per_day * days), packs: +packs.toFixed(1), cost_jpy: Math.round(packs * pack_price) }); },
 );
 
-server.tool(
+tool(
   "cron_explain",
   "Explain a standard 5-field cron expression field by field (minute hour day-of-month month day-of-week), in plain words.",
   { expression: z.string().min(1) },
@@ -2030,7 +2036,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "regex_replace",
   "Apply a regular expression replacement to text and report the result and replacement count.",
   { text: z.string(), pattern: z.string(), replacement: z.string().default(""), flags: z.string().default("g") },
@@ -2043,7 +2049,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "text_template",
   "Render a template with {{key}} placeholders from a variables object; reports which placeholders were missing.",
   { template: z.string(), variables: z.record(z.string(), z.any()) },
@@ -2057,7 +2063,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "levenshtein",
   "Levenshtein edit distance between two strings, plus a similarity ratio (1 - distance / max length).",
   { a: z.string(), b: z.string() },
@@ -2071,7 +2077,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "zenkaku_convert",
   "Convert full-width ASCII characters (Ａ-Ｚ, ０-９, full-width space) to half-width, or half-width to full-width (direction: to_half | to_full). Katakana half-width conversion is not included.",
   { text: z.string(), direction: z.enum(["to_half", "to_full"]).default("to_half") },
@@ -2083,7 +2089,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "kana_convert",
   "Convert Japanese hiragana to katakana or katakana to hiragana.",
   { text: z.string(), to: z.enum(["katakana", "hiragana"]).default("katakana") },
@@ -2095,7 +2101,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "unicode_info",
   "Unicode information for a string: per-character code points (U+XXXX), UTF-8 byte length, and total characters.",
   { text: z.string().min(1) },
@@ -2105,7 +2111,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "punycode_convert",
   "Convert an internationalized domain name to/from Punycode (IDNA) using URL parsing.",
   { domain: z.string().min(1), direction: z.enum(["encode", "decode"]).default("encode") },
@@ -2117,7 +2123,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "json_escape",
   "Escape a string as a JSON string literal (returns the quoted, escaped form), or unescape a JSON string literal back to raw text.",
   { text: z.string(), mode: z.enum(["escape", "unescape"]).default("escape") },
@@ -2127,7 +2133,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "url_query",
   "Parse a URL query string into an object, or build a query string from an object (URLSearchParams semantics).",
   { mode: z.enum(["parse", "build"]), query: z.string().optional(), params: z.record(z.string(), z.any()).optional() },
@@ -2141,7 +2147,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "color_contrast",
   "WCAG contrast ratio between two hex colors, with AA/AAA pass levels for normal and large text.",
   { fg: z.string(), bg: z.string() },
@@ -2157,7 +2163,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "color_mix",
   "Mix two hex colors by a ratio (0 = first color, 1 = second color).",
   { a: z.string(), b: z.string(), ratio: z.number().min(0).max(1).default(0.5) },
@@ -2169,7 +2175,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "aspect_ratio",
   "Reduce a width:height pair to its simplest aspect ratio, and optionally compute the matching height for a target width.",
   { width: z.number().min(1), height: z.number().min(1), target_width: z.number().optional() },
@@ -2182,7 +2188,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "uuid_parse",
   "Validate a UUID and report its version and variant.",
   { uuid: z.string() },
@@ -2196,7 +2202,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "ulid_parse",
   "Decode a ULID: extract its timestamp (first 10 Crockford base32 chars) as epoch ms and ISO time.",
   { ulid: z.string() },
@@ -2209,7 +2215,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "dice_roll",
   "Roll dice in NdM+K notation (e.g. 2d6+3). Returns the rolls, total, and the min/max/expected range. Random each call.",
   { notation: z.string() },
@@ -2224,7 +2230,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "password_strength",
   "Estimate password entropy from its character classes and length (bits = length x log2(charset size)), with a rough strength label. The password itself is never stored or logged by this tool beyond the call.",
   { password: z.string().min(1) },
@@ -2240,7 +2246,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "json_to_yaml",
   "Serialize a JSON value to simple YAML (nested objects and arrays of scalars/objects, 2-space indent).",
   { value: z.any() },
@@ -2267,7 +2273,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "tsv_csv_convert",
   "Convert between TSV and CSV text (simple quoting: fields containing the delimiter, quotes, or newlines are double-quoted).",
   { text: z.string(), direction: z.enum(["tsv_to_csv", "csv_to_tsv"]) },
@@ -2279,7 +2285,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "markdown_to_text",
   "Strip Markdown formatting from text: headings, emphasis, links/images (keeps link text), inline code and code fences, blockquote markers, and list bullets.",
   { text: z.string() },
@@ -2299,7 +2305,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "stats_calc",
   "Statistics for a list of numbers: count, sum, mean, median, min, max, variance and standard deviation (population).",
   { values: z.array(z.number()).min(1) },
@@ -2313,7 +2319,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "combination_calc",
   "Factorial, permutations (nPr), and combinations (nCr) with exact integer results (safe up to n=1000 for factorials returned as a decimal string when beyond safe integer).",
   { n: z.number().int().min(0).max(1000), r: z.number().int().min(0).optional(), op: z.enum(["factorial", "permutation", "combination"]) },
@@ -2326,7 +2332,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "prime_factor",
   "Prime factorization of an integer (2 .. 10^12): returns prime exponents and whether the number is prime.",
   { n: z.number().int().min(2) },
@@ -2338,7 +2344,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "gcd_lcm",
   "Greatest common divisor and least common multiple of two integers.",
   { a: z.number().int(), b: z.number().int() },
@@ -2349,7 +2355,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "quadratic",
   "Solve a quadratic equation ax^2 + bx + c = 0: discriminant and real/complex roots.",
   { a: z.number(), b: z.number(), c: z.number() },
@@ -2363,7 +2369,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "triangle_area",
   "Triangle area from three side lengths (Heron's formula), with a validity check.",
   { a: z.number().min(0), b: z.number().min(0), c: z.number().min(0) },
@@ -2374,14 +2380,14 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "circle_calc",
   "Circle values from radius: area, circumference, and diameter.",
   { radius: z.number().min(0) },
   async ({ radius }) => asText({ ok: true, radius, diameter: radius * 2, circumference: +(2 * Math.PI * radius).toFixed(4), area: +(Math.PI * radius * radius).toFixed(4) }),
 );
 
-server.tool(
+tool(
   "zodiac_sign",
   "Western zodiac sign for a month/day (returns the sign in English and Japanese).",
   { month: z.number().int().min(1).max(12), day: z.number().int().min(1).max(31) },
@@ -2392,7 +2398,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "school_grade_jp",
   "Japanese school grade for a child on a given date, from birth date (April 1 school-year cutoff): returns the school level and grade (e.g. 小学2年), or preschool/graduated states.",
   { birth_date: z.string(), on_date: z.string() },
@@ -2412,7 +2418,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "eto_lookup",
   "Japanese zodiac (干支) animal for a year, with the sexagenary cycle name (十干十二支) — note the animal changes at Lunar New Year / Risshun, this returns the year-based value.",
   { year: z.number().int().min(1) },
@@ -2423,7 +2429,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "cookie_parse",
   "Parse an HTTP Cookie header into name/value pairs.",
   { header: z.string() },
@@ -2434,7 +2440,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "semver_sort",
   "Sort a list of semantic version strings in ascending order (invalid entries are reported separately).",
   { versions: z.array(z.string()).min(1) },
@@ -2451,7 +2457,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "ip_to_int",
   "Convert an IPv4 address to its 32-bit integer, or an integer back to IPv4.",
   { value: z.string() },
@@ -2468,7 +2474,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "loan_early_repay",
   "Mortgage early repayment (繰上返済) estimate with 0% or fixed interest: monthly payment (equal principal+interest), and the effect of a lump-sum repayment in a given month (term-shortening type): months saved and interest saved.",
   { principal: z.number().min(1), annual_rate_percent: z.number().min(0), years: z.number().int().min(1), repay_month: z.number().int().min(1), repay_amount: z.number().min(1) },
@@ -2486,7 +2492,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "baggage_size",
   "Airline baggage size check (Japan domestic rules of thumb): from the three side lengths and weight, returns total linear size and whether it fits typical cabin (total <= 115cm and <= 10kg) and free checked (total <= 203cm and <= 20kg) limits.",
   { length_cm: z.number().min(0), width_cm: z.number().min(0), height_cm: z.number().min(0), weight_kg: z.number().min(0) },
@@ -2496,7 +2502,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "tire_size_parse",
   "Parse a tire size like 195/65R15: section width, aspect ratio, rim diameter, sidewall height, and overall diameter (mm and inches).",
   { size: z.string() },
@@ -2510,7 +2516,7 @@ server.tool(
   },
 );
 
-server.tool(
+tool(
   "gacha_probability",
   "Gacha probability: chance of at least one success in N pulls at rate p, and pulls needed to reach a target probability.",
   { rate: z.number().min(0).max(1), pulls: z.number().int().min(1), target_probability: z.number().min(0).max(0.999999).default(0.9) },
@@ -2523,7 +2529,1698 @@ server.tool(
 );
 
 
-server.tool(
+
+// ---------- Wave 1 chunk 1: JP admin / tax / social insurance ----------
+const fl = (x) => Math.floor(x + 1e-9);
+function jpIncomeTax(taxable) { // progressive tax on taxable income (JPY), before reconstruction surtax
+  const B = [[1950000,0.05,0],[3300000,0.10,97500],[6950000,0.20,427500],[9000000,0.23,636000],[18000000,0.33,1536000],[40000000,0.40,2796000],[Infinity,0.45,4796000]];
+  const row = B.find(([max]) => taxable <= max); return fl(taxable * row[1] - row[2]);
+}
+function salaryDeductionOf(salary) {
+  if (salary <= 550000) return 0;
+  if (salary <= 1625000) return salary - 550000 >= 0 ? 550000 : salary;
+  if (salary <= 1800000) return fl(salary * 0.4) - 100000;
+  if (salary <= 3600000) return fl(salary * 0.3) + 80000;
+  if (salary <= 6600000) return fl(salary * 0.2) + 440000;
+  if (salary <= 8500000) return fl(salary * 0.1) + 1100000;
+  return 1950000;
+}
+
+tool("life_insurance_deduction",
+  "Japan year-end adjustment life insurance premium deduction (生命保険料控除): new-system premiums per category (general / nursing-care medical / personal pension) use the 20k/40k/80k formula capped at 40,000 each and 120,000 total; old-system general/pension premiums use the 25k/50k/100k formula capped at 50,000 each. When both systems exist for a category, the better result is used (combined cap 40,000 for that category).",
+  { general_new: z.number().min(0).default(0), nursing_new: z.number().min(0).default(0), pension_new: z.number().min(0).default(0), general_old: z.number().min(0).default(0), pension_old: z.number().min(0).default(0) },
+  async (a) => {
+    const newF = (p) => p <= 0 ? 0 : p <= 20000 ? p : p <= 40000 ? p / 2 + 10000 : p <= 80000 ? p / 4 + 20000 : 40000;
+    const oldF = (p) => p <= 0 ? 0 : p <= 25000 ? p : p <= 50000 ? p / 2 + 12500 : p <= 100000 ? p / 4 + 25000 : 50000;
+    const cat = (n, o) => (n > 0 && o > 0) ? Math.min(40000, Math.max(newF(n), oldF(o))) : (n > 0 ? newF(n) : oldF(o));
+    const general = cat(a.general_new, a.general_old), nursing = newF(a.nursing_new), pension = cat(a.pension_new, a.pension_old);
+    return asText({ ok: true, general_jpy: fl(general), nursing_jpy: fl(nursing), pension_jpy: fl(pension), total_jpy: Math.min(120000, fl(general + nursing + pension)), note: "Income-tax deduction amounts. Resident-tax caps differ (28,000 per category, 70,000 total)." });
+  });
+
+tool("earthquake_insurance_deduction",
+  "Japan earthquake insurance premium deduction (地震保険料控除) for income tax and resident tax, including the old long-term casualty insurance (旧長期損害保険) transitional rules and combined caps.",
+  { earthquake_premium: z.number().min(0).default(0), old_longterm_premium: z.number().min(0).default(0) },
+  async ({ earthquake_premium, old_longterm_premium }) => {
+    const ltShotoku = old_longterm_premium <= 0 ? 0 : old_longterm_premium <= 10000 ? old_longterm_premium : old_longterm_premium <= 20000 ? old_longterm_premium / 2 + 5000 : 15000;
+    const ltJumin = old_longterm_premium <= 0 ? 0 : old_longterm_premium <= 5000 ? old_longterm_premium : old_longterm_premium <= 15000 ? old_longterm_premium / 2 + 2500 : 10000;
+    const eqS = Math.min(earthquake_premium, 50000), eqJ = Math.min(earthquake_premium, 25000);
+    return asText({ ok: true, income_tax_jpy: Math.min(50000, fl(eqS + ltShotoku)), resident_tax_jpy: Math.min(30000, fl(eqJ + ltJumin)), earthquake_income_tax_jpy: fl(eqS), longterm_income_tax_jpy: fl(ltShotoku), note: "Combined caps: 50,000 (income tax) / 30,000 (resident tax)." });
+  });
+
+tool("donation_credit_estimate",
+  "Estimate the tax effect of donations in Japan: the income-deduction base (total donations minus 2,000 JPY) and, for the furusato nozei portion, the three-part tax credit (income tax credit + resident basic 10% + resident special credit capped at 20% of the resident-tax income levy).",
+  { total_donation: z.number().min(0), furusato_amount: z.number().min(0), marginal_income_tax_percent: z.number().min(0).max(60), resident_tax_income_levy: z.number().min(0) },
+  async ({ total_donation, furusato_amount, marginal_income_tax_percent, resident_tax_income_levy }) => {
+    const base = Math.max(0, total_donation - 2000), fb = Math.max(0, Math.min(furusato_amount, total_donation) - 2000);
+    const incomeCredit = fl(fb * marginal_income_tax_percent / 100 * 1.021);
+    const basicCredit = fl(fb * 0.10);
+    const specialRaw = fb - incomeCredit - basicCredit;
+    const specialCap = fl(resident_tax_income_levy * 0.20);
+    const special = Math.max(0, Math.min(specialRaw, specialCap));
+    return asText({ ok: true, income_deduction_base_jpy: base, furusato_base_jpy: fb, income_tax_credit_jpy: incomeCredit, resident_basic_credit_jpy: basicCredit, resident_special_credit_jpy: special, special_credit_cap_jpy: specialCap, furusato_total_credit_jpy: incomeCredit + basicCredit + special, effective_self_payment_jpy: Math.min(furusato_amount, total_donation) - (incomeCredit + basicCredit + special), note: "Estimate. The special credit uses the standard formula approximation; exact amounts depend on the final resident tax assessment." });
+  });
+
+tool("furusato_limit_estimate",
+  "Rough furusato nozei (ふるさと納税) donation limit where the self-payment stays at 2,000 JPY: limit = resident-tax income levy x 20% / (90% - marginal income tax rate x 1.021) + 2,000. Estimate only; family composition and other deductions move the real limit.",
+  { resident_tax_income_levy: z.number().min(0), marginal_income_tax_percent: z.number().min(0).max(60) },
+  async ({ resident_tax_income_levy, marginal_income_tax_percent }) => {
+    const denom = 0.90 - marginal_income_tax_percent / 100 * 1.021;
+    const limit = denom <= 0 ? null : fl(resident_tax_income_levy * 0.20 / denom) + 2000;
+    return asText({ ok: true, estimated_limit_jpy: limit, note: "Standard approximation used by donation portal sites. Confirm with a detailed simulator or your tax notice before donating large amounts." });
+  });
+
+tool("national_health_insurance_estimate",
+  "National Health Insurance (国民健康保険) annual premium estimate from income-based, per-capita and per-household parts for the medical / support / long-term-care components, with FY2024-style caps. Rates and flat amounts are inputs because they differ by municipality.",
+  { income: z.number().min(0), members: z.number().int().min(1), care_members: z.number().int().min(0).default(0), medical_rate_percent: z.number().default(7.5), medical_per_capita: z.number().default(35000), medical_per_household: z.number().default(25000), support_rate_percent: z.number().default(2.5), support_per_capita: z.number().default(12000), support_per_household: z.number().default(8000), care_rate_percent: z.number().default(2.0), care_per_capita: z.number().default(15000) },
+  async (a) => {
+    const comp = (rate, pc, ph, n, cap) => Math.min(cap, fl(a.income * rate / 100) + pc * n + ph);
+    const medical = comp(a.medical_rate_percent, a.medical_per_capita, a.medical_per_household, a.members, 650000);
+    const support = comp(a.support_rate_percent, a.support_per_capita, a.support_per_household, a.members, 240000);
+    const care = a.care_members > 0 ? comp(a.care_rate_percent, a.care_per_capita, 0, a.care_members, 170000) : 0;
+    return asText({ ok: true, medical_jpy: medical, support_jpy: support, care_jpy: care, total_annual_jpy: medical + support + care, note: "Estimate with the supplied (or default sample) rates. Reductions for low-income households and the actual municipal rates are not applied." });
+  });
+
+tool("kaigo_insurance_estimate",
+  "Long-term care insurance (介護保険) annual premium estimate for Category-1 insured (age 65+): municipal base amount multiplied by the standard 13-tier income multiplier (tier 1 = 0.285 up to tier 13 = 2.5).",
+  { tier: z.number().int().min(1).max(13), base_amount: z.number().min(0).default(60000) },
+  async ({ tier, base_amount }) => {
+    const M = [0.285, 0.485, 0.685, 0.9, 1.0, 1.2, 1.4, 1.7, 1.9, 2.1, 2.3, 2.4, 2.5];
+    return asText({ ok: true, tier, multiplier: M[tier - 1], annual_premium_jpy: fl(base_amount * M[tier - 1]), note: "Standard national tier multipliers; the base amount and exact tier boundaries are set by each municipality." });
+  });
+
+tool("kouki_koureisha_estimate",
+  "Late-stage elderly medical care (後期高齢者医療) annual premium estimate: flat per-capita levy (with an optional reduction percent) plus income levy (income x rate), capped.",
+  { income: z.number().min(0), per_capita: z.number().default(47000), income_rate_percent: z.number().default(9.5), per_capita_reduction_percent: z.number().min(0).max(100).default(0), cap: z.number().default(730000) },
+  async ({ income, per_capita, income_rate_percent, per_capita_reduction_percent, cap }) => {
+    const flatPart = fl(per_capita * (1 - per_capita_reduction_percent / 100));
+    const incomePart = fl(income * income_rate_percent / 100);
+    return asText({ ok: true, per_capita_jpy: flatPart, income_levy_jpy: incomePart, total_annual_jpy: Math.min(cap, flatPart + incomePart), cap_jpy: cap, note: "Rates and caps differ by prefectural union and fiscal year; defaults are sample values." });
+  });
+
+tool("jidou_fuyou_teate_estimate",
+  "Single-parent child-rearing allowance (児童扶養手当) estimate: eligibility band (full / partial / none) from a simplified FY2024 income-limit table by number of dependents, and the monthly amount for the full band (first child 45,500, second +10,750, third and later +6,450 each). Partial-band amounts are a linear approximation.",
+  { income: z.number().min(0), dependents: z.number().int().min(0).max(5), children: z.number().int().min(1) },
+  async ({ income, dependents, children }) => {
+    const FULL = [690000, 1220000, 1600000, 1980000, 2360000, 2740000];
+    const PART = [3650000, 4180000, 4560000, 4940000, 5320000, 5700000];
+    const fullAmt = 45500 + (children >= 2 ? 10750 : 0) + (children >= 3 ? 6450 * (children - 2) : 0);
+    let band = "none", monthly = 0;
+    if (income < FULL[dependents]) { band = "full"; monthly = fullAmt; }
+    else if (income < PART[dependents]) { band = "partial"; monthly = Math.max(0, fl((fullAmt - (income - FULL[dependents]) * 0.018) / 10) * 10); }
+    return asText({ ok: true, band, monthly_jpy: monthly, full_limit_jpy: FULL[dependents], partial_limit_jpy: PART[dependents], note: "Simplified table (recipient income including 80% of child support received). Partial amounts use an approximation coefficient; the official formula is income-band based." });
+  });
+
+tool("medical_expense_summary",
+  "Aggregate a list of medical expenses (paid amount and insurance reimbursement per item) into totals and the medical-expense deduction base (net paid minus the 100,000 JPY / 5%-of-income threshold). Aggregation companion to iryouhi_koujo, which starts from totals.",
+  { items: z.array(z.object({ paid: z.number().min(0), reimbursement: z.number().min(0).default(0), label: z.string().optional() })).min(1), income: z.number().min(0) },
+  async ({ items, income }) => {
+    const paid = items.reduce((s, i) => s + i.paid, 0), reimb = items.reduce((s, i) => s + i.reimbursement, 0);
+    const net = paid - reimb, threshold = Math.min(100000, fl(income * 0.05));
+    return asText({ ok: true, item_count: items.length, total_paid_jpy: paid, total_reimbursement_jpy: reimb, net_paid_jpy: net, threshold_jpy: threshold, deduction_base_jpy: Math.max(0, net - threshold), note: "Transport costs to medical facilities and other eligible items follow the standard medical-expense deduction rules." });
+  });
+
+tool("aoiro_deduction_check",
+  "Blue-return special deduction (青色申告特別控除) checker: 650,000 with e-Tax (or electronic books), 550,000 with double-entry bookkeeping + balance sheet + on-time filing, 100,000 with on-time filing only, otherwise 0. Returns the checklist result for each requirement.",
+  { e_tax_or_electronic_books: z.boolean(), double_entry: z.boolean(), balance_sheet_attached: z.boolean(), filed_on_time: z.boolean() },
+  async (a) => {
+    let amount = 0, level = "none";
+    if (a.double_entry && a.balance_sheet_attached && a.filed_on_time && a.e_tax_or_electronic_books) { amount = 650000; level = "full_65"; }
+    else if (a.double_entry && a.balance_sheet_attached && a.filed_on_time) { amount = 550000; level = "standard_55"; }
+    else if (a.filed_on_time) { amount = 100000; level = "basic_10"; }
+    return asText({ ok: true, deduction_jpy: amount, level, checklist: a, note: "Prior approval application (青色申告承認申請) is also required; this tool checks only the return-side requirements." });
+  });
+
+tool("corporate_number_check",
+  "Validate a Japanese corporate number (法人番号, 13 digits): format plus the official NTA check digit (from the 12-digit base number, digits counted from the right with weights 1,2,1,2..., check = 9 - (sum mod 9)). Format/check only; it does not confirm the entity exists. Worked example from the NTA document: base 700110005901 gives check digit 8.",
+  { number: z.string() },
+  async ({ number }) => {
+    const n = number.replace(/[\s-]/g, "");
+    if (!/^\d{13}$/.test(n)) return asText({ ok: true, valid: false, format_ok: false, check_digit_ok: false, error: "must be 13 digits" });
+    const base = n.slice(1); let sum = 0;
+    for (let i = 0; i < 12; i++) { const d = +base[11 - i]; sum += d * (i % 2 === 0 ? 1 : 2); }
+    const expected = 9 - (sum % 9);
+    return asText({ ok: true, valid: expected === +n[0], format_ok: true, check_digit_ok: expected === +n[0], expected_check_digit: expected, note: "Format and check-digit validation only; existence must be confirmed on the NTA corporate number publication site." });
+  });
+
+tool("invoice_number_check",
+  "Validate a Japanese qualified invoice registration number (インボイス登録番号): the letter T followed by 13 digits whose check digit follows the corporate-number rule. Format/check only; it does not confirm the registration is active.",
+  { number: z.string() },
+  async ({ number }) => {
+    const n = number.replace(/[\s-]/g, "").toUpperCase();
+    if (!/^T\d{13}$/.test(n)) return asText({ ok: true, valid: false, format_ok: false, check_digit_ok: false, error: "must be T + 13 digits" });
+    const digits = n.slice(1), base = digits.slice(1); let sum = 0;
+    for (let i = 0; i < 12; i++) { const d = +base[11 - i]; sum += d * (i % 2 === 0 ? 1 : 2); }
+    const expected = 9 - (sum % 9);
+    return asText({ ok: true, valid: expected === +digits[0], format_ok: true, check_digit_ok: expected === +digits[0], expected_check_digit: expected, note: "Format and check-digit validation only; registration status must be confirmed on the NTA publication site." });
+  });
+
+tool("my_number_check",
+  "Validate the FORMAT of a Japanese Individual Number (マイナンバー, 12 digits) including its check digit (weights from the right: n+1 for n<=6, n-5 for n>=7; check = 0 when sum mod 11 <= 1, else 11 - remainder). Format only: this does not verify that the number exists or belongs to anyone, and numbers must never be collected or stored beyond the immediate validation need.",
+  { number: z.string() },
+  async ({ number }) => {
+    const n = number.replace(/[\s-]/g, "");
+    if (!/^\d{12}$/.test(n)) return asText({ ok: true, valid: false, format_ok: false, check_digit_ok: false, error: "must be 12 digits" });
+    let sum = 0;
+    for (let i = 0; i < 11; i++) { const pos = i + 1; const d = +n[10 - i]; sum += d * (pos <= 6 ? pos + 1 : pos - 5); }
+    const rem = sum % 11, expected = rem <= 1 ? 0 : 11 - rem;
+    return asText({ ok: true, valid: expected === +n[11], format_ok: true, check_digit_ok: expected === +n[11], expected_check_digit: expected, note: "Format/check-digit validation only. Handling real Individual Numbers is restricted by law; do not store them." });
+  });
+
+tool("social_insurance_estimate",
+  "Monthly employee social insurance premiums estimate (health insurance, employees' pension, employment insurance, plus long-term care premium for ages 40-64): employee shares are half of health/pension/care and the worker rate for employment insurance. Rates are inputs with Tokyo association-health defaults.",
+  { monthly_salary: z.number().min(0), age: z.number().int().min(0).max(120), health_rate_percent: z.number().default(9.91), pension_rate_percent: z.number().default(18.3), employment_rate_percent: z.number().default(0.6), care_rate_percent: z.number().default(1.59) },
+  async (a) => {
+    const health = fl(a.monthly_salary * a.health_rate_percent / 100 / 2);
+    const pension = fl(a.monthly_salary * a.pension_rate_percent / 100 / 2);
+    const employment = fl(a.monthly_salary * a.employment_rate_percent / 100);
+    const care = (a.age >= 40 && a.age < 65) ? fl(a.monthly_salary * a.care_rate_percent / 100 / 2) : 0;
+    return asText({ ok: true, health_jpy: health, pension_jpy: pension, employment_jpy: employment, care_jpy: care, total_employee_jpy: health + pension + employment + care, note: "Calculated on the given salary as if it were the standard monthly remuneration (標準報酬月額); grade tables and caps are not applied." });
+  });
+
+tool("koyou_benefit_estimate",
+  "Unemployment benefit (雇用保険 基本手当) daily amount estimate: daily wage = monthly wage / 30; benefit rate slides from 80% (low wages) to 50% (daily wage 4,930-9,990) with the standard linear segment, and the daily amount is capped by an age-band maximum (sample FY2024 caps).",
+  { monthly_wage: z.number().min(0), age: z.number().int().min(15).max(80) },
+  async ({ monthly_wage, age }) => {
+    const w = fl(monthly_wage / 30);
+    let rate;
+    if (w <= 2470) rate = 0.8; else if (w < 4930) rate = 0.8 - (w - 2470) * (0.30 / 2460); else rate = 0.5;
+    const cap = age < 30 ? 6855 : age < 45 ? 7620 : age < 60 ? 8380 : age < 65 ? 7190 : 7190;
+    const daily = Math.min(fl(w * rate), cap);
+    return asText({ ok: true, daily_wage_jpy: w, benefit_rate_percent: +(rate * 100).toFixed(1), daily_benefit_jpy: daily, monthly_equivalent_28days_jpy: daily * 28, cap_jpy: cap, note: "Estimate using the standard rate formula and sample caps; the official calculation uses total wages over the last 6 months / 180 and the caps of the applicable fiscal year." });
+  });
+
+tool("work_hours_calc",
+  "Work time calculation from start / end / break minutes: gross hours, net work hours, overtime beyond 8 hours, and late-night hours (22:00-05:00) worked. Handles overnight shifts (end <= start means next day).",
+  { start: z.string().regex(/^\d{2}:\d{2}$/), end: z.string().regex(/^\d{2}:\d{2}$/), break_minutes: z.number().int().min(0).default(0) },
+  async ({ start, end, break_minutes }) => {
+    const mins = (s) => +s.slice(0, 2) * 60 + +s.slice(3);
+    let span = mins(end) - mins(start); if (span <= 0) span += 1440;
+    const net = span - break_minutes;
+    let night = 0;
+    for (let t = 0; t < span; t++) { const clock = (mins(start) + t) % 1440; if (clock >= 1320 || clock < 300) night++; }
+    const nightNet = Math.max(0, night - 0); // break timing unknown; night is gross-window minutes
+    return asText({ ok: true, span_minutes: span, net_work_minutes: net, net_work_hours: +(net / 60).toFixed(2), overtime_minutes: Math.max(0, net - 480), late_night_window_minutes: nightNet, note: "Late-night minutes are counted over the whole shift window because break timing is not specified; subtract break minutes taken inside 22:00-05:00 if any." });
+  });
+
+tool("nenmatsu_chosei_estimate",
+  "Year-end adjustment (年末調整) refund / shortfall estimate: derives employment income with the salary deduction table, subtracts social insurance, the basic deduction (480,000) and other deductions given, applies the progressive tax plus 2.1% reconstruction surtax, and compares with tax already withheld.",
+  { annual_salary: z.number().min(0), social_insurance_paid: z.number().min(0), other_deductions: z.number().min(0).default(0), tax_withheld: z.number().min(0) },
+  async (a) => {
+    const ded = salaryDeductionOf(a.annual_salary), income = a.annual_salary - ded;
+    let taxable = income - a.social_insurance_paid - 480000 - a.other_deductions;
+    taxable = Math.max(0, fl(taxable / 1000) * 1000);
+    const tax = fl(jpIncomeTax(taxable) * 1.021);
+    return asText({ ok: true, salary_deduction_jpy: ded, employment_income_jpy: income, taxable_income_jpy: taxable, annual_tax_jpy: tax, tax_withheld_jpy: a.tax_withheld, refund_jpy: Math.max(0, a.tax_withheld - tax), shortfall_jpy: Math.max(0, tax - a.tax_withheld), note: "Estimate: spouse/dependent deductions must be included in other_deductions; the basic deduction phase-out above 24M JPY income is not applied." });
+  });
+
+tool("juminzei_estimate",
+  "Resident tax (住民税) estimate: 10% income levy on the resident-tax taxable income given, plus the flat per-capita levy (5,000 JPY including the forest environment tax). Adjustment deduction (調整控除) is not applied, so this is an upper-side estimate.",
+  { taxable_income_resident: z.number().min(0) },
+  async ({ taxable_income_resident }) => {
+    const incomeLevy = fl(taxable_income_resident * 0.10);
+    return asText({ ok: true, income_levy_jpy: incomeLevy, per_capita_levy_jpy: 5000, total_jpy: incomeLevy + 5000, monthly_equivalent_jpy: fl((incomeLevy + 5000) / 12), note: "Resident-tax deductions differ slightly from income tax (e.g. basic deduction 430,000). Special collection splits the total into 12 monthly payments from June." });
+  });
+
+tool("retirement_income_tax",
+  "Retirement income (退職金) tax estimate: service-years deduction (400,000/yr up to 20 years, then 700,000/yr, minimum 800,000), half-taxation for service over 5 years, progressive income tax plus reconstruction surtax, and the 10% resident tax on the taxable amount.",
+  { years_of_service: z.number().int().min(1), amount: z.number().min(0) },
+  async ({ years_of_service, amount }) => {
+    const ded = years_of_service <= 20 ? Math.max(800000, 400000 * years_of_service) : 8000000 + 700000 * (years_of_service - 20);
+    const excess = Math.max(0, amount - ded);
+    const taxable = years_of_service > 5 ? fl(excess / 2 / 1000) * 1000 : fl(excess / 1000) * 1000;
+    const incomeTax = fl(jpIncomeTax(taxable) * 1.021);
+    const resident = fl(taxable * 0.10);
+    return asText({ ok: true, deduction_jpy: ded, taxable_income_jpy: taxable, income_tax_jpy: incomeTax, resident_tax_jpy: resident, total_tax_jpy: incomeTax + resident, net_jpy: amount - incomeTax - resident, note: "Simplified: the special rule for officers with 5 years or less of service and the disability addition are not applied." });
+  });
+
+tool("gift_tax_calc",
+  "Gift tax (贈与税) estimate after the 1,100,000 JPY basic deduction, using the general rate table or the special table (gifts from lineal ascendants to recipients aged 18+).",
+  { amount: z.number().min(0), table: z.enum(["general", "special"]).default("general") },
+  async ({ amount, table }) => {
+    const taxable = Math.max(0, amount - 1100000);
+    const G = [[2000000, 0.10, 0], [3000000, 0.15, 100000], [4000000, 0.20, 250000], [6000000, 0.30, 650000], [10000000, 0.40, 1250000], [15000000, 0.45, 1750000], [30000000, 0.50, 2500000], [Infinity, 0.55, 4000000]];
+    const S = [[2000000, 0.10, 0], [4000000, 0.15, 100000], [6000000, 0.20, 300000], [10000000, 0.30, 900000], [15000000, 0.40, 1900000], [20000000, 0.45, 2650000], [30000000, 0.50, 4150000], [Infinity, 0.55, 6400000]];
+    const row = (table === "special" ? S : G).find(([max]) => taxable <= max);
+    const tax = taxable === 0 ? 0 : fl(taxable * row[1] - row[2]);
+    return asText({ ok: true, taxable_jpy: taxable, tax_jpy: tax, net_jpy: amount - tax, note: "Calendar-year aggregation (暦年課税) only; the inheritance-settlement system (相続時精算課税) is not modeled." });
+  });
+
+tool("inheritance_tax_quick",
+  "Inheritance tax (相続税) quick total: basic deduction (30M + 6M per statutory heir), statutory shares (spouse 1/2, children split the rest equally; children only = equal split), per-share progressive tax, summed to the total tax (before spouse relief and other credits).",
+  { estate_value: z.number().min(0), spouse: z.boolean(), children: z.number().int().min(0) },
+  async ({ estate_value, spouse, children }) => {
+    const heirs = (spouse ? 1 : 0) + children;
+    if (heirs === 0) return asText({ ok: false, error: "at least one statutory heir is required" });
+    const deduction = 30000000 + 6000000 * heirs;
+    const taxableTotal = Math.max(0, estate_value - deduction);
+    const shares = [];
+    if (spouse) shares.push({ who: "spouse", share_amount_jpy: fl(taxableTotal * 0.5) });
+    const childShare = children > 0 ? fl(taxableTotal * (spouse ? 0.5 : 1) / children) : 0;
+    for (let i = 0; i < children; i++) shares.push({ who: "child_" + (i + 1), share_amount_jpy: childShare });
+    const taxOf = (v) => { const B = [[10000000, 0.10, 0], [30000000, 0.15, 500000], [50000000, 0.20, 2000000], [100000000, 0.30, 7000000], [200000000, 0.40, 17000000], [300000000, 0.45, 27000000], [600000000, 0.50, 42000000], [Infinity, 0.55, 72000000]]; const r = B.find(([m]) => v <= m); return fl(v * r[1] - r[2]); };
+    const per = shares.map((s) => ({ ...s, tax_jpy: taxOf(s.share_amount_jpy) }));
+    return asText({ ok: true, basic_deduction_jpy: deduction, taxable_total_jpy: taxableTotal, per_statutory_share: per, total_tax_jpy: per.reduce((s, p) => s + p.tax_jpy, 0), note: "Total tax before allocation by actual inheritance shares and before the spouse tax relief (which can zero the spouse portion up to 160M JPY or the statutory share)." });
+  });
+
+tool("real_estate_acquisition_tax_estimate",
+  "Real estate acquisition tax (不動産取得税) estimate: building at 3% (residential) or 4%, land at 3% on half the assessed value when residential (land reduction), full assessed value otherwise.",
+  { assessed_building: z.number().min(0), assessed_land: z.number().min(0), residential: z.boolean().default(true) },
+  async ({ assessed_building, assessed_land, residential }) => {
+    const buildingTax = fl(assessed_building * (residential ? 0.03 : 0.04));
+    const landTax = fl((residential ? assessed_land * 0.5 : assessed_land) * 0.03);
+    return asText({ ok: true, building_tax_jpy: buildingTax, land_tax_jpy: landTax, total_jpy: buildingTax + landTax, note: "New-build residential deductions (1,200万円 deduction etc.) and exemption thresholds are not applied." });
+  });
+
+tool("kei_vehicle_tax",
+  "Light vehicle tax (軽自動車税種別割) annual amounts by category: private passenger kei car 10,800, business passenger 6,900, private cargo 5,000, business cargo 3,800, mopeds and small bikes by displacement (50cc 2,000 / 90cc 2,000 / 125cc 2,400 / mini-car 3,700). Heavy-rate surcharges for older kei cars are noted, not applied.",
+  { category: z.enum(["kei_passenger_private", "kei_passenger_business", "kei_cargo_private", "kei_cargo_business", "moped_50", "bike_90", "bike_125", "minicar"]) },
+  async ({ category }) => {
+    const M = { kei_passenger_private: 10800, kei_passenger_business: 6900, kei_cargo_private: 5000, kei_cargo_business: 3800, moped_50: 2000, bike_90: 2000, bike_125: 2400, minicar: 3700 };
+    return asText({ ok: true, category, annual_tax_jpy: M[category], note: "Kei passenger cars first registered over 13 years ago are taxed at the heavy rate (12,900 JPY private passenger)." });
+  });
+
+tool("depreciation_schedule",
+  "Depreciation schedule (減価償却) for an asset: straight-line (定額法) or 200% declining-balance (定率法), returning the per-year depreciation and book value until the book value reaches the 1 JPY memorandum value.",
+  { cost: z.number().min(1), useful_life_years: z.number().int().min(2).max(50), method: z.enum(["straight", "declining"]) },
+  async ({ cost, useful_life_years, method }) => {
+    const schedule = []; let book = cost;
+    for (let y = 1; y <= useful_life_years + 5 && book > 1; y++) {
+      let dep;
+      if (method === "straight") dep = fl(cost / useful_life_years);
+      else dep = fl(book * 2 / useful_life_years);
+      if (y === useful_life_years || dep >= book - 1) dep = book - 1;
+      if (dep <= 0) break;
+      book -= dep; schedule.push({ year: y, depreciation_jpy: dep, book_value_jpy: book });
+      if (book <= 1) break;
+    }
+    return asText({ ok: true, method, schedule, total_depreciation_jpy: cost - book, note: "Simplified schedule: the declining-balance guarantee-rate switch (償却保証額による改定) is approximated by capping the final year at book value minus 1 JPY." });
+  });
+
+tool("corporation_tax_estimate",
+  "Corporation tax (法人税) estimate for a small corporation (capital <= 100M JPY): 15% on the first 8M JPY of income and 23.2% above, plus the local corporation tax (地方法人税) at 10.3% of the national tax. Enterprise and inhabitant taxes are not included.",
+  { income: z.number().min(0), capital: z.number().min(0).default(10000000) },
+  async ({ income, capital }) => {
+    const small = capital <= 100000000;
+    const national = small ? fl(Math.min(income, 8000000) * 0.15 + Math.max(0, income - 8000000) * 0.232) : fl(income * 0.232);
+    const local = fl(national * 0.103);
+    return asText({ ok: true, national_tax_jpy: national, local_corporation_tax_jpy: local, total_jpy: national + local, note: "National + local corporation tax only. Add enterprise tax (事業税) and corporate inhabitant tax (法人住民税) for the full burden." });
+  });
+
+tool("simplified_consumption_tax",
+  "Simplified consumption tax (簡易課税) calculation: output tax on tax-excluded sales minus the deemed purchase credit by business category (wholesale 90%, retail 80%, manufacturing 70%, food service 60%, finance/real estate 50%, services 40%... categories 1-6).",
+  { taxable_sales_excl_tax: z.number().min(0), category: z.number().int().min(1).max(6), tax_rate_percent: z.number().default(10) },
+  async ({ taxable_sales_excl_tax, category, tax_rate_percent }) => {
+    const RATES = [0.90, 0.80, 0.70, 0.60, 0.50, 0.40];
+    const output = fl(taxable_sales_excl_tax * tax_rate_percent / 100);
+    const credit = fl(output * RATES[category - 1]);
+    return asText({ ok: true, category, deemed_purchase_rate: RATES[category - 1], output_tax_jpy: output, deemed_credit_jpy: credit, tax_payable_jpy: output - credit, note: "Single-category simplified calculation; mixed businesses must apportion sales by category, and the reduced 8% rate must be calculated separately." });
+  });
+
+tool("shussan_teatekin",
+  "Childbirth allowance under health insurance (出産手当金): daily amount = standard monthly remuneration / 30 x 2/3 (rounded), paid for 98 days for a standard single birth (42 days before to 56 days after the due date) when the given days are paid days.",
+  { standard_monthly_remuneration: z.number().min(0), paid_days: z.number().int().min(0).max(200) },
+  async ({ standard_monthly_remuneration, paid_days }) => {
+    const daily = Math.round(standard_monthly_remuneration / 30 * 2 / 3);
+    return asText({ ok: true, daily_amount_jpy: daily, paid_days, total_jpy: daily * paid_days, note: "Paid only for days not worked and not paid by the employer above the allowance level; multiple births extend the prenatal period to 98 days." });
+  });
+
+tool("shoubyou_teatekin",
+  "Sickness and injury allowance (傷病手当金): daily amount = standard monthly remuneration / 30 x 2/3 (rounded), payable from the 4th day of absence (3 waiting days), up to 1 year 6 months in total.",
+  { standard_monthly_remuneration: z.number().min(0), absent_days: z.number().int().min(0) },
+  async ({ standard_monthly_remuneration, absent_days }) => {
+    const daily = Math.round(standard_monthly_remuneration / 30 * 2 / 3);
+    const payable = Math.max(0, absent_days - 3);
+    return asText({ ok: true, daily_amount_jpy: daily, waiting_days: Math.min(3, absent_days), payable_days: payable, total_jpy: daily * payable, note: "Requires medical certification and that the absence is for treatment of a non-work-related illness or injury." });
+  });
+
+tool("gensenshu_monthly_approx",
+  "Monthly income tax withholding (源泉徴収) APPROXIMATION using the annualized method: annualize the salary, apply the salary deduction table, subtract annualized social insurance, the basic deduction and dependent deductions (380,000 each), compute the annual tax with the reconstruction surtax, and divide by 12. This is an approximation method, not the official monthly tax table (月額表).",
+  { monthly_salary: z.number().min(0), monthly_social_insurance: z.number().min(0), dependents: z.number().int().min(0).default(0) },
+  async (a) => {
+    const annual = a.monthly_salary * 12;
+    const income = annual - salaryDeductionOf(annual);
+    const taxable = Math.max(0, income - a.monthly_social_insurance * 12 - 480000 - 380000 * a.dependents);
+    const annualTax = fl(jpIncomeTax(taxable) * 1.021);
+    return asText({ ok: true, method: "annualized approximation (not the official monthly table)", annual_tax_estimate_jpy: annualTax, monthly_withholding_estimate_jpy: fl(annualTax / 12), note: "Actual withholding follows the official monthly table (甲欄/乙欄) and differs; bonuses are withheld separately." });
+  });
+
+tool("income_wall_check",
+  "Japan 'income wall' (年収の壁) checker for part-time / dependent workers: given annual employment income, reports which of the 1.03M / 1.06M / 1.30M / 1.50M JPY walls are crossed and how much room remains to the next wall, with what each wall means.",
+  { annual_income: z.number().min(0) },
+  async ({ annual_income }) => {
+    const WALLS = [
+      { amount: 1030000, name: "103万円の壁", effect: "Income tax starts; the earner can no longer be a tax dependent (general)." },
+      { amount: 1060000, name: "106万円の壁", effect: "At larger employers (51+ employees) with 20h+/week and other conditions, the earner must join social insurance." },
+      { amount: 1300000, name: "130万円の壁", effect: "Leaves dependent status under a spouse's social insurance in principle (must join national health insurance / pension or own workplace coverage)." },
+      { amount: 1500000, name: "150万円の壁", effect: "The spouse special deduction at its maximum starts to phase out." },
+      { amount: 2010000, name: "201万円の壁", effect: "The spouse special deduction reaches zero." },
+    ];
+    const crossed = WALLS.filter((w) => annual_income > w.amount).map((w) => w.name);
+    const next = WALLS.find((w) => annual_income <= w.amount) || null;
+    return asText({ ok: true, annual_income, crossed_walls: crossed, next_wall: next ? { name: next.name, amount: next.amount, room_jpy: next.amount - annual_income, effect: next.effect } : null, note: "The 106万 wall has additional conditions (company size, weekly hours, monthly wage 88,000+, not a student). Amounts are employment income (給与収入) bases." });
+  });
+
+tool("salary_deduction_calc",
+  "Employment income deduction (給与所得控除) and employment income (給与所得) for an annual salary, using the current deduction table (550,000 minimum, capped at 1,950,000).",
+  { annual_salary: z.number().min(0) },
+  async ({ annual_salary }) => {
+    const ded = annual_salary <= 550000 ? annual_salary : salaryDeductionOf(annual_salary);
+    return asText({ ok: true, annual_salary, deduction_jpy: ded, employment_income_jpy: annual_salary - ded, note: "Salary income only; the income-amount adjustment deduction (所得金額調整控除) for salaries above 8.5M JPY with dependents/disability is not applied." });
+  });
+
+tool("spouse_deduction_calc",
+  "Spouse deduction / special spouse deduction (配偶者控除・配偶者特別控除) amount from the spouse's income (所得, not revenue) and the taxpayer's income, for the taxpayer income band up to 9M JPY (full amounts). Above that band the amounts step down to 2/3 and 1/3 and reach zero over 10M JPY.",
+  { spouse_income: z.number().min(0), taxpayer_income: z.number().min(0) },
+  async ({ spouse_income, taxpayer_income }) => {
+    if (taxpayer_income > 10000000) return asText({ ok: true, deduction_jpy: 0, kind: "none", note: "Taxpayer income above 10,000,000 JPY: no spouse or special spouse deduction." });
+    const scale = taxpayer_income <= 9000000 ? 1 : taxpayer_income <= 9500000 ? 2 / 3 : 1 / 3;
+    let base = 0, kind = "none";
+    if (spouse_income <= 480000) { base = 380000; kind = "spouse"; }
+    else { const T = [[950000, 380000], [1000000, 360000], [1050000, 310000], [1100000, 260000], [1150000, 210000], [1200000, 160000], [1250000, 110000], [1300000, 60000], [1330000, 30000]]; const row = T.find(([m]) => spouse_income <= m); if (row) { base = row[1]; kind = "spouse_special"; } }
+    return asText({ ok: true, deduction_jpy: fl(base * scale), kind, note: "Spouse income here is 所得 (after the salary deduction for employment income). Elderly spouse (70+) raises the spouse deduction to 480,000 in the full band." });
+  });
+
+tool("loan_amortization_yearly",
+  "Yearly amortization summary for an equal-payment loan: monthly payment plus the balance at each year end (loan_calc returns only the payment and totals; this returns the year-by-year balances).",
+  { principal: z.number().positive(), annual_rate_percent: z.number().min(0), years: z.number().int().min(1).max(50) },
+  async ({ principal, annual_rate_percent, years }) => {
+    const n = years * 12, r = annual_rate_percent / 100 / 12;
+    const pmt = r === 0 ? principal / n : principal * r * Math.pow(1 + r, n) / (Math.pow(1 + r, n) - 1);
+    let bal = principal; const yearly = [];
+    for (let y = 1; y <= years; y++) { let interestYear = 0; for (let m = 0; m < 12; m++) { const it = bal * r; interestYear += it; bal -= (pmt - it); } yearly.push({ year: y, balance_end_jpy: Math.max(0, Math.round(bal)), interest_year_jpy: Math.round(interestYear) }); }
+    return asText({ ok: true, monthly_payment_jpy: Math.round(pmt), yearly, note: "Final month rounding differences are not adjusted; balances are rounded to the yen." });
+  });
+
+tool("nenkin_premium_calc",
+  "National pension (国民年金) premiums owed: FY2024 monthly premium 16,980 JPY times months, reduced by the exemption level (full exemption 0, three-quarter exemption pay 1/4, half pay 1/2, quarter exemption pay 3/4).",
+  { months: z.number().int().min(1).max(480), exemption: z.enum(["none", "full", "three_quarter", "half", "quarter"]).default("none") },
+  async ({ months, exemption }) => {
+    const PAY = { none: 1, full: 0, three_quarter: 0.25, half: 0.5, quarter: 0.75 };
+    const monthly = Math.round(16980 * PAY[exemption]);
+    return asText({ ok: true, monthly_premium_jpy: monthly, months, total_jpy: monthly * months, note: "FY2024 premium (16,980 JPY/month). Unpaid exempt months still count partially toward the pension amount; unpaid non-exempt months do not." });
+  });
+
+tool("voluntary_health_continuation",
+  "Voluntary continuation health insurance (任意継続) monthly premium estimate: standard monthly remuneration x the association health rate (the insured pays the full amount, capped at the average standard remuneration level), compared against a given national health insurance monthly estimate.",
+  { standard_monthly_remuneration: z.number().min(0), health_rate_percent: z.number().default(9.91), kokumin_monthly_estimate: z.number().min(0).optional() },
+  async ({ standard_monthly_remuneration, health_rate_percent, kokumin_monthly_estimate }) => {
+    const capped = Math.min(standard_monthly_remuneration, 300000);
+    const monthly = fl(capped * health_rate_percent / 100);
+    const out = { ok: true, continuation_monthly_jpy: monthly, basis_remuneration_jpy: capped, note: "Continuation lasts up to 2 years and the premium is the full employer+employee amount on the capped remuneration (sample cap 300,000 JPY)." };
+    if (kokumin_monthly_estimate != null) { out.kokumin_monthly_jpy = kokumin_monthly_estimate; out.cheaper = monthly <= kokumin_monthly_estimate ? "continuation" : "kokumin"; out.difference_jpy = Math.abs(monthly - kokumin_monthly_estimate); }
+    return asText(out);
+  });
+
+// ---------- Wave 1 chunk 2: developer utilities + data / math ----------
+const w2r = (n, d = 6) => { const f = 10 ** d; return Math.round(n * f) / f; };
+const w2r4 = (n) => Math.round(n * 10000) / 10000;
+
+tool("json_pointer_get",
+  "Get a value from JSON text by an RFC 6901 JSON Pointer (e.g. '/a/0/b'; '~1' means '/', '~0' means '~'; empty pointer returns the whole document).",
+  { json_text: z.string().min(1), pointer: z.string() },
+  async ({ json_text, pointer }) => {
+    let doc; try { doc = JSON.parse(json_text); } catch (e) { return asText({ ok: false, error: String(e.message || e) }); }
+    if (pointer === "") return asText({ ok: true, found: true, value: doc });
+    if (!pointer.startsWith("/")) return asText({ ok: false, error: "pointer must be empty or start with '/'" });
+    let cur = doc;
+    for (const raw of pointer.slice(1).split("/")) {
+      const key = raw.replace(/~1/g, "/").replace(/~0/g, "~");
+      if (Array.isArray(cur)) { const i = Number(key); if (!Number.isInteger(i) || i < 0 || i >= cur.length) return asText({ ok: true, found: false, pointer }); cur = cur[i]; }
+      else if (cur && typeof cur === "object" && Object.prototype.hasOwnProperty.call(cur, key)) cur = cur[key];
+      else return asText({ ok: true, found: false, pointer });
+    }
+    return asText({ ok: true, found: true, value: cur });
+  });
+
+tool("json_sort_keys",
+  "Parse JSON text and re-emit it with object keys sorted alphabetically at every depth (array order is preserved). Useful for canonical comparisons and diffs.",
+  { json_text: z.string().min(1) },
+  async ({ json_text }) => {
+    let doc; try { doc = JSON.parse(json_text); } catch (e) { return asText({ ok: false, error: String(e.message || e) }); }
+    const sort = (v) => Array.isArray(v) ? v.map(sort) : (v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sort(v[k])])) : v);
+    return asText({ ok: true, output: JSON.stringify(sort(doc)) });
+  });
+
+tool("csv_rename_column",
+  "Rename CSV header columns using a mapping object (old name -> new name). Rows are unchanged; headers not in the mapping keep their names.",
+  { csv_text: z.string().min(1), renames: z.record(z.string(), z.string()) },
+  async ({ csv_text, renames }) => {
+    const rows = parseCsv(csv_text);
+    if (!rows.length) return asText({ ok: false, error: "no rows parsed" });
+    const header = rows[0].map((h) => renames[h] ?? h);
+    return asText({ ok: true, columns: header, csv: toCsv([header, ...rows.slice(1)]) });
+  });
+
+tool("line_shuffle_seeded",
+  "Shuffle the lines of a text deterministically with a seed (same seed always gives the same order). Useful for reproducible sampling, quiz order, and test fixtures.",
+  { text: z.string().min(1), seed: z.number().int().default(42) },
+  async ({ text, seed }) => {
+    const arr = text.split("\n");
+    let s = seed;
+    for (let i = arr.length - 1; i > 0; i--) { s = (s * 1103515245 + 12345) % 2147483648; const j = s % (i + 1); [arr[i], arr[j]] = [arr[j], arr[i]]; }
+    return asText({ ok: true, seed, result: arr.join("\n"), lines: arr });
+  });
+
+tool("word_frequency",
+  "Count word frequencies in a text (Latin words/numbers and Japanese kana/kanji runs, case-insensitive for Latin). Returns the top entries sorted by count, then alphabetically.",
+  { text: z.string().min(1), limit: z.number().int().min(1).max(100).default(10) },
+  async ({ text, limit }) => {
+    const tokens = text.toLowerCase().match(/[a-z0-9]+(?:'[a-z]+)?|[ぁ-んァ-ヶ一-龯]+/g) || [];
+    const counts = new Map();
+    for (const t of tokens) counts.set(t, (counts.get(t) || 0) + 1);
+    const frequencies = [...counts.entries()].map(([word, count]) => ({ word, count })).sort((x, y) => y.count - x.count || (x.word < y.word ? -1 : 1)).slice(0, limit);
+    return asText({ ok: true, total_words: tokens.length, unique_words: counts.size, frequencies });
+  });
+
+tool("ngram_generate",
+  "Generate n-grams from a text: word n-grams (whitespace tokenized) or character n-grams (whitespace removed first).",
+  { text: z.string().min(1), n: z.number().int().min(1).max(10).default(2), mode: z.enum(["word", "char"]).default("word") },
+  async ({ text, n, mode }) => {
+    const units = mode === "word" ? text.split(/\s+/).filter(Boolean) : [...text.replace(/\s+/g, "")];
+    const grams = [];
+    for (let i = 0; i + n <= units.length; i++) grams.push(mode === "word" ? units.slice(i, i + n).join(" ") : units.slice(i, i + n).join(""));
+    return asText({ ok: true, mode, n, count: grams.length, ngrams: grams });
+  });
+
+const B32A = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+tool("base32_codec",
+  "Encode text (UTF-8) to Base32 (RFC 4648, with padding) or decode Base32 back to text.",
+  { text: z.string(), action: z.enum(["encode", "decode"]) },
+  async ({ text, action }) => {
+    try {
+      if (action === "encode") {
+        const bytes = new TextEncoder().encode(text);
+        let out = "", buf = 0, bits = 0;
+        for (const b of bytes) { buf = (buf << 8) | b; bits += 8; while (bits >= 5) { out += B32A[(buf >> (bits - 5)) & 31]; bits -= 5; } }
+        if (bits > 0) out += B32A[(buf << (5 - bits)) & 31];
+        while (out.length % 8) out += "=";
+        return asText({ ok: true, output: out });
+      }
+      const clean = text.toUpperCase().replace(/=+$/, "").replace(/\s/g, "");
+      const bytes = []; let buf = 0, bits = 0;
+      for (const ch of clean) { const v = B32A.indexOf(ch); if (v < 0) throw new Error("invalid base32 character: " + ch); buf = (buf << 5) | v; bits += 5; if (bits >= 8) { bytes.push((buf >> (bits - 8)) & 255); bits -= 8; } }
+      return asText({ ok: true, output: new TextDecoder().decode(new Uint8Array(bytes)) });
+    } catch (e) { return asText({ ok: false, error: String(e.message || e) }); }
+  });
+
+const B58A = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+tool("base58_codec",
+  "Encode text (UTF-8 bytes) to Base58 (Bitcoin alphabet) or decode Base58 back to text.",
+  { text: z.string(), action: z.enum(["encode", "decode"]) },
+  async ({ text, action }) => {
+    try {
+      if (action === "encode") {
+        const bytes = [...new TextEncoder().encode(text)];
+        if (!bytes.length) return asText({ ok: true, output: "" });
+        const digits = [0];
+        for (const b of bytes) { let carry = b; for (let i = 0; i < digits.length; i++) { carry += digits[i] << 8; digits[i] = carry % 58; carry = Math.floor(carry / 58); } while (carry) { digits.push(carry % 58); carry = Math.floor(carry / 58); } }
+        let out = ""; for (const b of bytes) { if (b === 0) out += "1"; else break; }
+        return asText({ ok: true, output: out + digits.reverse().map((d) => B58A[d]).join("") });
+      }
+      if (!text.length) return asText({ ok: true, output: "" });
+      const bytes = [0];
+      for (const ch of text) { const v = B58A.indexOf(ch); if (v < 0) throw new Error("invalid base58 character: " + ch); let carry = v; for (let i = 0; i < bytes.length; i++) { carry += bytes[i] * 58; bytes[i] = carry & 255; carry >>= 8; } while (carry) { bytes.push(carry & 255); carry >>= 8; } }
+      let zeros = 0; for (const ch of text) { if (ch === "1") zeros++; else break; }
+      const body = bytes.reverse().filter((b, i, a) => !(i === 0 && b === 0 && a.length > 1));
+      return asText({ ok: true, output: new TextDecoder().decode(new Uint8Array([...Array(zeros).fill(0), ...body])) });
+    } catch (e) { return asText({ ok: false, error: String(e.message || e) }); }
+  });
+
+tool("url_normalize",
+  "Normalize a URL for comparison/deduplication: lowercase scheme and host, drop the default port, resolve dot segments, sort query parameters, and drop the fragment (unless keep_fragment is true).",
+  { url: z.string().min(1), keep_fragment: z.boolean().default(false) },
+  async ({ url, keep_fragment }) => {
+    try {
+      const u = new URL(url);
+      const params = [...u.searchParams.entries()].sort((x, y) => x[0] === y[0] ? (x[1] < y[1] ? -1 : 1) : (x[0] < y[0] ? -1 : 1));
+      u.search = ""; for (const [k, v] of params) u.searchParams.append(k, v);
+      if (!keep_fragment) u.hash = "";
+      return asText({ ok: true, normalized: u.toString() });
+    } catch (e) { return asText({ ok: false, error: String(e.message || e) }); }
+  });
+
+const SUFFIXES = ["co.jp", "ne.jp", "or.jp", "ac.jp", "go.jp", "co.uk", "com.au", "com", "net", "org", "info", "io", "dev", "app", "jp", "uk", "au"];
+tool("domain_parts",
+  "Split a hostname or URL into subdomain, registrable domain, and public suffix (common multi-label suffixes such as co.jp are handled).",
+  { host: z.string().min(1) },
+  async ({ host }) => {
+    let h = host.trim().toLowerCase();
+    try { if (/^[a-z][a-z0-9+.-]*:\/\//.test(h)) h = new URL(h).hostname; } catch { /* keep raw */ }
+    h = h.split("/")[0].split(":")[0].replace(/\.$/, "");
+    const labels = h.split(".").filter(Boolean);
+    const suffix = SUFFIXES.find((s) => h === s || h.endsWith("." + s)) || labels[labels.length - 1];
+    const suffixLabels = suffix.split(".").length;
+    const registrable = labels.length > suffixLabels ? labels.slice(-(suffixLabels + 1)).join(".") : h;
+    const subdomain = labels.length > suffixLabels + 1 ? labels.slice(0, -(suffixLabels + 1)).join(".") : "";
+    return asText({ ok: true, host: h, labels, subdomain, registrable_domain: registrable, suffix });
+  });
+
+tool("email_validate",
+  "Validate an email address format (practical RFC 5322 subset: one @, dot rules, label rules, length limits). Format only; it does not check that the mailbox exists.",
+  { email: z.string().min(3) },
+  async ({ email }) => {
+    const reasons = [];
+    const e = email.trim();
+    if (e.length > 254) reasons.push("address longer than 254 characters");
+    const parts = e.split("@");
+    if (parts.length !== 2) reasons.push("must contain exactly one @");
+    let local = null, domain = null;
+    if (parts.length === 2) {
+      [local, domain] = parts;
+      if (!local || local.length > 64) reasons.push("local part empty or longer than 64 characters");
+      if (local && (local.startsWith(".") || local.endsWith(".") || local.includes(".."))) reasons.push("local part has leading/trailing/consecutive dots");
+      if (local && !/^[A-Za-z0-9!#$%&'*+/=?^_`{|}~.-]+$/.test(local)) reasons.push("local part contains invalid characters");
+      if (!domain || !domain.includes(".")) reasons.push("domain must contain a dot");
+      if (domain) {
+        const labels = domain.split(".");
+        if (labels.some((l) => !/^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?$/.test(l))) reasons.push("domain has an invalid label");
+        if (!/^[A-Za-z]{2,}$/.test(labels[labels.length - 1])) reasons.push("top-level domain must be at least 2 letters");
+      }
+    }
+    return asText({ ok: true, valid: reasons.length === 0, email: e, local, domain, reasons });
+  });
+
+tool("phone_intl_format",
+  "Convert a phone number to international E.164 format (e.g. a Japanese 090-1234-5678 becomes +819012345678). Domestic trunk 0 is replaced by the country code (default 81 for Japan).",
+  { number: z.string().min(5), country_code: z.string().regex(/^\d{1,3}$/).default("81") },
+  async ({ number, country_code }) => {
+    const raw = number.replace(/[\s\-()]/g, "");
+    if (!/^\+?\d+$/.test(raw)) return asText({ ok: false, error: "number must be digits with an optional leading +" });
+    let e164;
+    if (raw.startsWith("+")) e164 = raw;
+    else if (raw.startsWith("0")) e164 = "+" + country_code + raw.slice(1);
+    else if (raw.startsWith(country_code)) e164 = "+" + raw;
+    else e164 = "+" + country_code + raw;
+    const digits = e164.slice(1);
+    if (digits.length < 8 || digits.length > 15) return asText({ ok: false, error: "E.164 number must be 8-15 digits", e164 });
+    return asText({ ok: true, e164, country_code, national_number: digits.slice(country_code.length) });
+  });
+
+const COLOR_NAMES = [["black", 0, 0, 0], ["silver", 192, 192, 192], ["gray", 128, 128, 128], ["white", 255, 255, 255], ["maroon", 128, 0, 0], ["red", 255, 0, 0], ["purple", 128, 0, 128], ["fuchsia", 255, 0, 255], ["green", 0, 128, 0], ["lime", 0, 255, 0], ["olive", 128, 128, 0], ["yellow", 255, 255, 0], ["navy", 0, 0, 128], ["blue", 0, 0, 255], ["teal", 0, 128, 128], ["aqua", 0, 255, 255], ["orange", 255, 165, 0], ["pink", 255, 192, 203], ["brown", 165, 42, 42]];
+tool("color_name_nearest",
+  "Find the nearest basic color name for a color (#rgb, #rrggbb or rgb(r,g,b)) by RGB distance against the CSS basic color table plus orange, pink and brown.",
+  { color: z.string().min(4) },
+  async ({ color }) => {
+    let r, g, b;
+    const hex = color.trim().match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+    const rgb = color.trim().match(/^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$/i);
+    if (hex) { let h = hex[1]; if (h.length === 3) h = [...h].map((c) => c + c).join(""); r = parseInt(h.slice(0, 2), 16); g = parseInt(h.slice(2, 4), 16); b = parseInt(h.slice(4, 6), 16); }
+    else if (rgb) { [r, g, b] = [+rgb[1], +rgb[2], +rgb[3]]; }
+    else return asText({ ok: false, error: "unsupported color format (use #rrggbb or rgb(r,g,b))" });
+    let best = null;
+    for (const [name, cr, cg, cb] of COLOR_NAMES) { const d = Math.sqrt((r - cr) ** 2 + (g - cg) ** 2 + (b - cb) ** 2); if (!best || d < best.distance) best = { name, distance: w2r(d, 2) }; }
+    return asText({ ok: true, rgb: { r, g, b }, nearest_name: best.name, distance: best.distance });
+  });
+
+const CSS_FACTORS = { px: 1, pt: 96 / 72, pc: 16, in: 96, cm: 96 / 2.54, mm: 96 / 25.4 };
+tool("css_unit_convert",
+  "Convert between CSS absolute units (px, pt, pc, in, cm, mm) and relative rem/em using a base font size (default 16px = 1rem).",
+  { value: z.number(), from: z.string(), to: z.string(), base_px: z.number().positive().default(16) },
+  async ({ value, from, to, base_px }) => {
+    const f = from.toLowerCase(), t = to.toLowerCase();
+    const toPx = (v, u) => (u === "rem" || u === "em") ? v * base_px : (CSS_FACTORS[u] != null ? v * CSS_FACTORS[u] : null);
+    const fromPx = (px, u) => (u === "rem" || u === "em") ? px / base_px : (CSS_FACTORS[u] != null ? px / CSS_FACTORS[u] : null);
+    const px = toPx(value, f); if (px == null) return asText({ ok: false, error: "unknown unit: " + from, supported: [...Object.keys(CSS_FACTORS), "rem", "em"] });
+    const out = fromPx(px, t); if (out == null) return asText({ ok: false, error: "unknown unit: " + to, supported: [...Object.keys(CSS_FACTORS), "rem", "em"] });
+    return asText({ ok: true, result: w2r(out), from: f, to: t, base_px });
+  });
+
+const FONT_SCALES = { golden: 1.618, perfect_fifth: 1.5, perfect_fourth: 1.333, major_third: 1.25, minor_third: 1.2, major_second: 1.125, octave: 2 };
+tool("font_scale_calc",
+  "Build a modular font-size scale from a base size and a ratio (named musical/geometric scales or a custom ratio): sizes for steps below and above the base, in px rounded to 2 decimals.",
+  { base_px: z.number().positive().default(16), scale_name: z.enum(["golden", "perfect_fifth", "perfect_fourth", "major_third", "minor_third", "major_second", "octave"]).default("golden"), ratio: z.number().positive().optional(), steps_up: z.number().int().min(0).max(10).default(4), steps_down: z.number().int().min(0).max(5).default(1) },
+  async ({ base_px, scale_name, ratio, steps_up, steps_down }) => {
+    const r = ratio ?? FONT_SCALES[scale_name];
+    const sizes = [];
+    for (let s = -steps_down; s <= steps_up; s++) sizes.push({ step: s, px: w2r(base_px * Math.pow(r, s), 2) });
+    return asText({ ok: true, base_px, ratio: r, scale_name: ratio ? "custom" : scale_name, sizes });
+  });
+
+tool("semver_diff_explain",
+  "Explain the difference between two semantic versions: which component changed (major/minor/patch/prerelease), whether it is an upgrade or downgrade, and whether the change is potentially breaking.",
+  { from_version: z.string(), to_version: z.string() },
+  async ({ from_version, to_version }) => {
+    const a = parseSemver(from_version), b = parseSemver(to_version);
+    if (!a || !b) return asText({ ok: false, error: "unparsable semver (expected e.g. '1.2.3')" });
+    const c = cmpSemver(b, a);
+    let bump = "none";
+    if (c !== 0) {
+      if (a.nums[0] !== b.nums[0]) bump = "major";
+      else if (a.nums[1] !== b.nums[1]) bump = "minor";
+      else if (a.nums[2] !== b.nums[2]) bump = "patch";
+      else bump = "prerelease";
+    }
+    const breaking = bump === "major" || (bump === "minor" && a.nums[0] === 0);
+    return asText({ ok: true, from_version, to_version, bump, direction: c === 0 ? "same" : c > 0 ? "upgrade" : "downgrade", potentially_breaking: breaking, note: bump === "major" ? "Major change: incompatible API changes are allowed." : bump === "minor" ? (a.nums[0] === 0 ? "Pre-1.0 minor changes may be breaking." : "Minor change: backwards-compatible features.") : bump === "patch" ? "Patch change: backwards-compatible fixes." : bump === "prerelease" ? "Only the prerelease part changed." : "Versions are equal." });
+  });
+
+tool("git_conflict_scan",
+  "Scan text (e.g. a source file) for Git merge conflict markers (<<<<<<<, =======, >>>>>>>) and report each conflict's line range. A file with unresolved markers should not be committed or deployed.",
+  { text: z.string() },
+  async ({ text }) => {
+    const lines = text.split("\n");
+    const conflicts = []; let cur = null;
+    lines.forEach((line, i) => {
+      if (/^<{7}(\s|$)/.test(line)) cur = { start_line: i + 1, separator_line: null, end_line: null };
+      else if (cur && /^={7}$/.test(line.trim())) cur.separator_line = i + 1;
+      else if (cur && /^>{7}(\s|$)/.test(line)) { cur.end_line = i + 1; conflicts.push(cur); cur = null; }
+    });
+    return asText({ ok: true, has_conflicts: conflicts.length > 0, conflict_count: conflicts.length, conflicts, unterminated_conflict: !!cur });
+  });
+
+tool("env_parse",
+  "Parse .env file text into key/value pairs: handles comments, blank lines, an optional 'export ' prefix, and single/double quotes (with \\n, \\t and \\\\ escapes in double quotes). Reports duplicate keys.",
+  { text: z.string() },
+  async ({ text }) => {
+    const values = {}; const duplicates = [];
+    for (const rawLine of text.split(/\r?\n/)) {
+      const line = rawLine.trim();
+      if (!line || line.startsWith("#")) continue;
+      const m = line.replace(/^export\s+/, "").match(/^([A-Za-z_][A-Za-z0-9_.]*)\s*=\s*(.*)$/);
+      if (!m) continue;
+      let v = m[2].trim();
+      if (v.startsWith('"') && v.endsWith('"') && v.length >= 2) v = v.slice(1, -1).replace(/\\n/g, "\n").replace(/\\t/g, "\t").replace(/\\\\/g, "\\");
+      else if (v.startsWith("'") && v.endsWith("'") && v.length >= 2) v = v.slice(1, -1);
+      else v = v.replace(/\s+#.*$/, "").trim();
+      if (Object.prototype.hasOwnProperty.call(values, m[1])) duplicates.push(m[1]);
+      values[m[1]] = v;
+    }
+    return asText({ ok: true, count: Object.keys(values).length, values, duplicates });
+  });
+
+tool("toml_parse_simple",
+  "Parse simple TOML: [section] and [a.b] headers, key = value lines with string / integer / float / boolean / array-of-scalars values, and # comments. No inline tables, dates, or multi-line strings.",
+  { text: z.string() },
+  async ({ text }) => {
+    const data = {}; let cur = data;
+    const parseVal = (v) => {
+      v = v.trim();
+      if (v.startsWith("[") && v.endsWith("]")) { const inner = v.slice(1, -1).trim(); return inner ? inner.split(",").map((x) => parseVal(x)) : []; }
+      if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) return v.slice(1, -1);
+      if (v === "true") return true; if (v === "false") return false;
+      if (/^[+-]?\d+$/.test(v.replace(/_/g, ""))) return parseInt(v.replace(/_/g, ""), 10);
+      if (/^[+-]?(\d+\.\d*|\.\d+|\d+)([eE][+-]?\d+)$/.test(v) || /^[+-]?\d+\.\d+$/.test(v)) return parseFloat(v);
+      return v;
+    };
+    for (const rawLine of text.split(/\r?\n/)) {
+      const line = rawLine.trim();
+      if (!line || line.startsWith("#")) continue;
+      const sec = line.match(/^\[([^\]]+)\]$/);
+      if (sec) { cur = data; for (const part of sec[1].split(".").map((s) => s.trim())) { cur[part] = cur[part] || {}; cur = cur[part]; } continue; }
+      const kv = line.match(/^([A-Za-z0-9_-]+)\s*=\s*(.+)$/);
+      if (kv) cur[kv[1]] = parseVal(kv[2].replace(/\s+#.*$/, (m, off, s) => ""));
+    }
+    return asText({ ok: true, data });
+  });
+
+tool("moving_average",
+  "Simple moving average of a numeric series with a given window size. Returns one average per full window, rounded to 6 decimals.",
+  { values: z.array(z.number()).min(1), window: z.number().int().min(1) },
+  async ({ values, window }) => {
+    if (window > values.length) return asText({ ok: false, error: "window larger than the series" });
+    const out = [];
+    for (let i = 0; i + window <= values.length; i++) out.push(w2r(values.slice(i, i + window).reduce((s, v) => s + v, 0) / window));
+    return asText({ ok: true, window, count: out.length, averages: out });
+  });
+
+tool("exponential_smoothing",
+  "Single exponential smoothing of a series with smoothing factor alpha (0-1): returns the smoothed series and the next-period forecast (the last smoothed value).",
+  { values: z.array(z.number()).min(1), alpha: z.number().min(0).max(1) },
+  async ({ values, alpha }) => {
+    const series = [values[0]];
+    for (let i = 1; i < values.length; i++) series.push(alpha * values[i] + (1 - alpha) * series[i - 1]);
+    return asText({ ok: true, alpha, series: series.map((v) => w2r(v)), next_forecast: w2r(series[series.length - 1]) });
+  });
+
+function w2linreg(xs, ys) {
+  const n = xs.length, mx = xs.reduce((s, v) => s + v, 0) / n, my = ys.reduce((s, v) => s + v, 0) / n;
+  let sxy = 0, sxx = 0, syy = 0;
+  for (let i = 0; i < n; i++) { sxy += (xs[i] - mx) * (ys[i] - my); sxx += (xs[i] - mx) ** 2; syy += (ys[i] - my) ** 2; }
+  return { n, mx, my, sxy, sxx, syy };
+}
+tool("linear_regression",
+  "Least-squares linear regression y = slope*x + intercept for paired x/y series: slope, intercept, R-squared, and an optional prediction for predict_x.",
+  { x_values: z.array(z.number()).min(2), y_values: z.array(z.number()).min(2), predict_x: z.number().optional() },
+  async ({ x_values, y_values, predict_x }) => {
+    if (x_values.length !== y_values.length) return asText({ ok: false, error: "x_values and y_values must have the same length" });
+    const { sxy, sxx, syy, my, mx } = w2linreg(x_values, y_values);
+    if (sxx === 0) return asText({ ok: false, error: "x values have zero variance" });
+    const slope = sxy / sxx, intercept = my - slope * mx;
+    const out = { ok: true, slope: w2r(slope), intercept: w2r(intercept), r_squared: syy === 0 ? 1 : w2r((sxy * sxy) / (sxx * syy)) };
+    if (predict_x != null) out.prediction = w2r(slope * predict_x + intercept);
+    return asText(out);
+  });
+
+tool("correlation_calc",
+  "Pearson correlation coefficient between two paired numeric series (-1 to 1), with a plain-language strength label.",
+  { x_values: z.array(z.number()).min(2), y_values: z.array(z.number()).min(2) },
+  async ({ x_values, y_values }) => {
+    if (x_values.length !== y_values.length) return asText({ ok: false, error: "x_values and y_values must have the same length" });
+    const { sxy, sxx, syy } = w2linreg(x_values, y_values);
+    if (sxx === 0 || syy === 0) return asText({ ok: false, error: "zero variance in one of the series" });
+    const r = sxy / Math.sqrt(sxx * syy);
+    const a = Math.abs(r);
+    return asText({ ok: true, correlation: w2r(r), strength: a >= 0.9 ? "very strong" : a >= 0.7 ? "strong" : a >= 0.5 ? "moderate" : a >= 0.3 ? "weak" : "very weak / none", direction: r > 0 ? "positive" : r < 0 ? "negative" : "none" });
+  });
+
+function w2pct(sorted, p) {
+  const rank = (p / 100) * (sorted.length - 1);
+  const lo = Math.floor(rank), hi = Math.ceil(rank);
+  return sorted[lo] + (sorted[hi] - sorted[lo]) * (rank - lo);
+}
+tool("percentile_calc",
+  "Percentile of a numeric series (linear interpolation between closest ranks, the common spreadsheet method): e.g. percentile 50 is the median.",
+  { values: z.array(z.number()).min(1), percentile: z.number().min(0).max(100) },
+  async ({ values, percentile }) => {
+    const sorted = [...values].sort((x, y) => x - y);
+    return asText({ ok: true, percentile, value: w2r(w2pct(sorted, percentile)), count: values.length, method: "linear interpolation (inclusive)" });
+  });
+
+tool("outlier_iqr",
+  "Detect outliers with the IQR method: quartiles Q1/Q3, IQR, the 1.5*IQR fences, and the values outside them.",
+  { values: z.array(z.number()).min(4) },
+  async ({ values }) => {
+    const sorted = [...values].sort((x, y) => x - y);
+    const q1 = w2pct(sorted, 25), q3 = w2pct(sorted, 75), iqr = q3 - q1;
+    const lower = q1 - 1.5 * iqr, upper = q3 + 1.5 * iqr;
+    return asText({ ok: true, q1: w2r(q1), q3: w2r(q3), iqr: w2r(iqr), lower_fence: w2r(lower), upper_fence: w2r(upper), outliers: values.filter((v) => v < lower || v > upper) });
+  });
+
+tool("apr_convert",
+  "Convert between a nominal annual rate (APR) compounded N times a year and the effective annual rate: mode 'to_effective' (nominal -> effective) or 'to_nominal' (effective -> nominal).",
+  { nominal_percent: z.number().min(0), compounds_per_year: z.number().int().min(1).max(365).default(12), mode: z.enum(["to_effective", "to_nominal"]).default("to_effective") },
+  async ({ nominal_percent, compounds_per_year, mode }) => {
+    const m = compounds_per_year;
+    if (mode === "to_effective") return asText({ ok: true, mode, nominal_percent, compounds_per_year: m, effective_percent: w2r4(((1 + nominal_percent / 100 / m) ** m - 1) * 100) });
+    return asText({ ok: true, mode, effective_percent: nominal_percent, compounds_per_year: m, nominal_percent_result: w2r4(m * ((1 + nominal_percent / 100) ** (1 / m) - 1) * 100) });
+  });
+
+tool("fx_convert_fee",
+  "Convert a money amount at a given exchange rate and subtract exchange fees (a percentage of the converted amount plus an optional fixed fee in the target currency): gross, fee, and net received.",
+  { amount: z.number().min(0), rate: z.number().positive(), fee_percent: z.number().min(0).max(100).default(0), fixed_fee: z.number().min(0).default(0) },
+  async ({ amount, rate, fee_percent, fixed_fee }) => {
+    const gross = amount * rate;
+    const fee = gross * fee_percent / 100 + fixed_fee;
+    const r2 = (n) => Math.round(n * 100) / 100;
+    return asText({ ok: true, gross: r2(gross), fee: r2(fee), net: r2(gross - fee), effective_rate: amount ? r2((gross - fee) / amount * 10000) / 10000 : rate });
+  });
+
+tool("compound_yearly_schedule",
+  "Year-by-year compound growth schedule for an initial amount plus a fixed monthly deposit (monthly compounding, deposits at month end): each year's end balance, cumulative contributions, and cumulative interest. compound_calc returns only the final value; this returns the full schedule.",
+  { initial_amount: z.number().min(0), monthly_deposit: z.number().min(0).default(0), annual_rate_percent: z.number().min(0), years: z.number().int().min(1).max(50) },
+  async ({ initial_amount, monthly_deposit, annual_rate_percent, years }) => {
+    const r = annual_rate_percent / 100 / 12;
+    let bal = initial_amount; const schedule = [];
+    for (let y = 1; y <= years; y++) {
+      for (let m = 0; m < 12; m++) { bal = bal * (1 + r) + monthly_deposit; }
+      const contributions = initial_amount + monthly_deposit * 12 * y;
+      schedule.push({ year: y, end_balance_jpy: Math.round(bal), contributions_jpy: contributions, interest_jpy: Math.round(bal) - contributions });
+    }
+    return asText({ ok: true, schedule, final_balance_jpy: schedule[schedule.length - 1].end_balance_jpy });
+  });
+
+function w2logFact(k) { let s = 0; for (let i = 2; i <= k; i++) s += Math.log(i); return s; }
+tool("binomial_probability",
+  "Binomial distribution: probability of exactly k successes in n independent trials with success probability p, plus the cumulative probability of k or fewer successes.",
+  { n: z.number().int().min(1).max(1000), k: z.number().int().min(0), success_probability: z.number().min(0).max(1) },
+  async ({ n, k, success_probability: p }) => {
+    if (k > n) return asText({ ok: false, error: "k must be <= n" });
+    const pmf = (i) => Math.exp(w2logFact(n) - w2logFact(i) - w2logFact(n - i) + i * Math.log(p || 1e-300) + (n - i) * Math.log(1 - p || 1e-300));
+    const exact = p === 0 ? (k === 0 ? 1 : 0) : p === 1 ? (k === n ? 1 : 0) : pmf(k);
+    let cum = 0; for (let i = 0; i <= k; i++) cum += p === 0 ? (i === 0 ? 1 : 0) : p === 1 ? (i === n ? 1 : 0) : pmf(i);
+    return asText({ ok: true, n, k, p, probability_exactly_k: w2r(exact), probability_at_most_k: w2r(Math.min(1, cum)) });
+  });
+
+tool("poisson_probability",
+  "Poisson distribution: probability of exactly k events when the average rate is lambda, plus the cumulative probability of k or fewer events.",
+  { lambda: z.number().positive().max(1000), k: z.number().int().min(0).max(10000) },
+  async ({ lambda, k }) => {
+    const pmf = (i) => Math.exp(-lambda + i * Math.log(lambda) - w2logFact(i));
+    let cum = 0; for (let i = 0; i <= k; i++) cum += pmf(i);
+    return asText({ ok: true, lambda, k, probability_exactly_k: w2r(pmf(k)), probability_at_most_k: w2r(Math.min(1, cum)) });
+  });
+
+tool("trapezoid_calc",
+  "Trapezoid values from the two parallel sides (upper_base, lower_base) and height: area, plus the perimeter when both legs are given.",
+  { upper_base: z.number().min(0), lower_base: z.number().min(0), height: z.number().min(0), leg_a: z.number().min(0).optional(), leg_b: z.number().min(0).optional() },
+  async ({ upper_base, lower_base, height, leg_a, leg_b }) => {
+    const out = { ok: true, area: w2r4((upper_base + lower_base) / 2 * height) };
+    if (leg_a != null && leg_b != null) out.perimeter = w2r4(upper_base + lower_base + leg_a + leg_b);
+    return asText(out);
+  });
+
+tool("ellipse_calc",
+  "Ellipse values from the semi-major axis a and semi-minor axis b: area and circumference (Ramanujan's second approximation).",
+  { semi_major: z.number().positive(), semi_minor: z.number().positive() },
+  async ({ semi_major: a, semi_minor: b }) => {
+    const h = ((a - b) / (a + b)) ** 2;
+    const circ = Math.PI * (a + b) * (1 + (3 * h) / (10 + Math.sqrt(4 - 3 * h)));
+    return asText({ ok: true, area: w2r4(Math.PI * a * b), circumference: w2r4(circ) });
+  });
+
+tool("sphere_calc",
+  "Sphere values from radius: surface area and volume.",
+  { radius: z.number().min(0) },
+  async ({ radius: r }) => asText({ ok: true, radius: r, surface_area: w2r4(4 * Math.PI * r * r), volume: w2r4(4 / 3 * Math.PI * r ** 3) }));
+
+tool("cylinder_calc",
+  "Closed cylinder values from radius and height: volume, total surface area, and lateral (side) area.",
+  { radius: z.number().min(0), height: z.number().min(0) },
+  async ({ radius: r, height: h }) => asText({ ok: true, volume: w2r4(Math.PI * r * r * h), surface_area: w2r4(2 * Math.PI * r * (r + h)), lateral_area: w2r4(2 * Math.PI * r * h) }));
+
+tool("cone_calc",
+  "Cone values from radius and height: slant height, volume, and total surface area (base + lateral).",
+  { radius: z.number().min(0), height: z.number().min(0) },
+  async ({ radius: r, height: h }) => {
+    const slant = Math.sqrt(r * r + h * h);
+    return asText({ ok: true, slant_height: w2r4(slant), volume: w2r4(Math.PI * r * r * h / 3), surface_area: w2r4(Math.PI * r * (r + slant)) });
+  });
+
+tool("pythagoras_calc",
+  "Right-triangle solver: give exactly two of the three sides (a, b legs; c hypotenuse) and get the third side plus the two acute angles in degrees.",
+  { a: z.number().positive().optional(), b: z.number().positive().optional(), c: z.number().positive().optional() },
+  async ({ a, b, c }) => {
+    const given = [a, b, c].filter((v) => v != null).length;
+    if (given !== 2) return asText({ ok: false, error: "give exactly two of a, b, c" });
+    if (c == null) c = Math.sqrt(a * a + b * b);
+    else if (a == null) { if (c <= b) return asText({ ok: false, error: "hypotenuse c must be longer than leg b" }); a = Math.sqrt(c * c - b * b); }
+    else { if (c <= a) return asText({ ok: false, error: "hypotenuse c must be longer than leg a" }); b = Math.sqrt(c * c - a * a); }
+    const deg = (rad) => w2r4(rad * 180 / Math.PI);
+    return asText({ ok: true, a: w2r(a), b: w2r(b), c: w2r(c), angle_opposite_a_deg: deg(Math.asin(a / c)), angle_opposite_b_deg: deg(Math.asin(b / c)) });
+  });
+
+tool("angle_convert",
+  "Convert an angle between degrees, radians, gradians (gon) and turns (full rotations): returns the value in all four units.",
+  { value: z.number(), from: z.enum(["degree", "radian", "gradian", "turn"]) },
+  async ({ value, from }) => {
+    const turns = from === "turn" ? value : from === "degree" ? value / 360 : from === "radian" ? value / (2 * Math.PI) : value / 400;
+    return asText({ ok: true, degrees: w2r(turns * 360), radians: w2r(turns * 2 * Math.PI), gradians: w2r(turns * 400), turns: w2r(turns) });
+  });
+
+
+// ---------- Wave 1 chunk 3: life / money / cooking / health / Japanese language ----------
+const w3r2 = (n) => Math.round(n * 100) / 100;
+
+tool("moving_cost_estimate",
+"Estimate the upfront cost of moving into a Japanese rental: deposit (敷金), key money (礼金), agency fee (仲介手数料, months of rent + 10% tax), guarantee company fee (% of rent), fire insurance, optional lock-change / cleaning fees, and advance rent. Returns each line and the total.",
+{ monthly_rent: z.number().min(0), deposit_months: z.number().min(0).default(1), key_money_months: z.number().min(0).default(1), agency_fee_months: z.number().min(0).default(1), guarantee_rate_percent: z.number().min(0).default(50), fire_insurance_jpy: z.number().min(0).default(15000), lock_change_jpy: z.number().min(0).default(0), cleaning_jpy: z.number().min(0).default(0), advance_months: z.number().min(0).default(1)},
+async (a) => {
+const items = {
+deposit_jpy: Math.round(a.monthly_rent * a.deposit_months),
+key_money_jpy: Math.round(a.monthly_rent * a.key_money_months),
+agency_fee_jpy: Math.round(a.monthly_rent * a.agency_fee_months * 1.1),
+guarantee_fee_jpy: Math.round(a.monthly_rent * a.guarantee_rate_percent / 100),
+fire_insurance_jpy: a.fire_insurance_jpy,
+lock_change_jpy: a.lock_change_jpy,
+cleaning_jpy: a.cleaning_jpy,
+advance_rent_jpy: Math.round(a.monthly_rent * a.advance_months),
+};
+const total = Object.values(items).reduce((s, v) => s + v, 0);
+return asText({ ok: true,...items, total_jpy: total, note: "Common-area fees (共益費), prorated first-month rent, and moving company costs are not included; add them via the fee fields if known."});
+});
+
+tool("rent_total_cost",
+"Total housing cost over a stay: (rent + common-area fee) for the whole period plus renewal fees (更新料) charged at each renewal inside the period. Renewal at the exact end of the period is not counted.",
+{ monthly_rent: z.number().min(0), common_fee_jpy: z.number().min(0).default(0), years: z.number().int().min(1).max(50), renewal_fee_months: z.number().min(0).default(1), renewal_interval_years: z.number().int().min(1).default(2)},
+async (a) => {
+const months = a.years * 12;
+const renewals = Math.floor((months - 1) / (a.renewal_interval_years * 12));
+const rentTotal = (a.monthly_rent + a.common_fee_jpy) * months;
+const renewalTotal = Math.round(a.monthly_rent * a.renewal_fee_months) * renewals;
+return asText({ ok: true, months, renewals, rent_and_common_jpy: rentTotal, renewal_fees_jpy: renewalTotal, total_jpy: rentTotal + renewalTotal});
+});
+
+tool("deposit_settlement_estimate",
+"Estimate a Japanese rental deposit (敷金) settlement: deposit minus a cleaning fee and tenant-borne restoration items (each item's cost x the tenant's share %). A negative refund means an additional charge.",
+{ deposit_jpy: z.number().min(0), cleaning_jpy: z.number().min(0).default(0), items: z.array(z.object({ label: z.string().default("item"), cost_jpy: z.number().min(0), tenant_share_percent: z.number().min(0).max(100).default(100)})).default([])},
+async (a) => {
+const restoration = a.items.reduce((s, it) => s + Math.round(it.cost_jpy * it.tenant_share_percent / 100), 0);
+const deductions = a.cleaning_jpy + restoration;
+return asText({ ok: true, deposit_jpy: a.deposit_jpy, cleaning_jpy: a.cleaning_jpy, restoration_jpy: restoration, deductions_jpy: deductions, refund_jpy: a.deposit_jpy - deductions, additional_charge_jpy: Math.max(0, deductions - a.deposit_jpy), note: "Estimate only. Actual settlements follow the lease and the MLIT restoration guidelines (wear from normal use and ageing is generally the landlord's cost)."});
+});
+
+tool("mobile_plan_compare",
+"Compare mobile phone plans by data unit price: for each plan (name, monthly fee, included GB) returns the fee per GB and per MB, sorted cheapest first. Calls/SMS and campaign discounts are not modeled.",
+{ plans: z.array(z.object({ name: z.string(), monthly_fee_jpy: z.number().min(0), data_gb: z.number().positive()})).min(1)},
+async ({ plans}) => {
+const rows = plans.map((p) => ({ name: p.name, monthly_fee_jpy: p.monthly_fee_jpy, data_gb: p.data_gb, per_gb_jpy: w3r2(p.monthly_fee_jpy / p.data_gb), per_mb_jpy: w3r2(p.monthly_fee_jpy / (p.data_gb * 1024))})).sort((x, y) => x.per_gb_jpy - y.per_gb_jpy);
+return asText({ ok: true, cheapest: rows[0].name, plans: rows});
+});
+
+tool("gas_bill_estimate",
+"Estimate a gas bill from usage with caller-supplied rates (base fee + per-m3 unit price), as used by Japanese city-gas / LP-gas bills whose rates differ by provider and plan. Returns the total and the effective per-m3 price.",
+{ usage_m3: z.number().min(0), base_fee_jpy: z.number().min(0), unit_price_per_m3_jpy: z.number().min(0)},
+async (a) => {
+const usageCharge = Math.floor(a.usage_m3 * a.unit_price_per_m3_jpy);
+const total = Math.floor(a.base_fee_jpy) + usageCharge;
+return asText({ ok: true, base_fee_jpy: Math.floor(a.base_fee_jpy), usage_charge_jpy: usageCharge, total_jpy: total, effective_per_m3_jpy: a.usage_m3? w3r2(total / a.usage_m3): null});
+});
+
+tool("water_bill_estimate",
+"Estimate a combined water + sewer bill (typically billed every 2 months in Japan) from usage with caller-supplied rates for each service (base fee + per-m3 unit price). Rates differ by municipality, so pass the rates from the local bill.",
+{ usage_m3: z.number().min(0), water_base_jpy: z.number().min(0), water_unit_per_m3_jpy: z.number().min(0), sewer_base_jpy: z.number().min(0), sewer_unit_per_m3_jpy: z.number().min(0)},
+async (a) => {
+const water = Math.floor(a.water_base_jpy + a.usage_m3 * a.water_unit_per_m3_jpy);
+const sewer = Math.floor(a.sewer_base_jpy + a.usage_m3 * a.sewer_unit_per_m3_jpy);
+return asText({ ok: true, water_jpy: water, sewer_jpy: sewer, total_jpy: water + sewer});
+});
+
+tool("fuel_total_cost",
+"Fuel cost over time from a monthly driving distance: litres used and cost per month and per year. fuel_calc covers a single trip; this aggregates a commuting-style monthly pattern.",
+{ monthly_distance_km: z.number().min(0), efficiency_km_per_l: z.number().positive(), price_per_liter: z.number().min(0)},
+async (a) => {
+const liters = a.monthly_distance_km / a.efficiency_km_per_l;
+const monthly = liters * a.price_per_liter;
+return asText({ ok: true, monthly_liters: w3r2(liters), monthly_cost_jpy: Math.round(monthly), annual_liters: w3r2(liters * 12), annual_cost_jpy: Math.round(monthly * 12)});
+});
+
+tool("recipe_scale",
+"Scale recipe ingredient amounts between serving counts: each ingredient amount is multiplied by target_servings / base_servings (rounded to 2 decimals).",
+{ ingredients: z.array(z.object({ name: z.string(), amount: z.number().min(0), unit: z.string().default("")})).min(1), base_servings: z.number().positive(), target_servings: z.number().positive()},
+async (a) => {
+const factor = a.target_servings / a.base_servings;
+return asText({ ok: true, factor: w3r2(factor), ingredients: a.ingredients.map((i) => ({ name: i.name, amount: w3r2(i.amount * factor), unit: i.unit}))});
+});
+
+tool("baking_pan_convert",
+"Convert between baking pans: volume of a round pan (diameter x height) and a square pan (side x height), the volume ratio, and the ingredient scale factor to fill the target pan to the same depth.",
+{ from_shape: z.enum(["round", "square"]), from_size_cm: z.number().positive(), from_height_cm: z.number().positive(), to_shape: z.enum(["round", "square"]), to_size_cm: z.number().positive(), to_height_cm: z.number().positive()},
+async (a) => {
+const vol = (shape, size, h) => shape === "round"? Math.PI * (size / 2) ** 2 * h: size * size * h;
+const from = vol(a.from_shape, a.from_size_cm, a.from_height_cm), to = vol(a.to_shape, a.to_size_cm, a.to_height_cm);
+return asText({ ok: true, from_volume_ml: w3r2(from), to_volume_ml: w3r2(to), ratio: Math.round(to / from * 10000) / 10000, note: "Scale all ingredients by 'ratio' to keep the same batter depth."});
+});
+
+tool("fermentation_time_adjust",
+"Adjust bread-dough fermentation time for a different room temperature using the Q10=2 rule of thumb: the time doubles for every 10C colder and halves for every 10C warmer than the base temperature.",
+{ base_minutes: z.number().positive(), base_temp_c: z.number().default(30), target_temp_c: z.number()},
+async (a) => {
+const adjusted = a.base_minutes * Math.pow(2, (a.base_temp_c - a.target_temp_c) / 10);
+return asText({ ok: true, adjusted_minutes: Math.round(adjusted), factor: w3r2(Math.pow(2, (a.base_temp_c - a.target_temp_c) / 10)), note: "Rule of thumb for yeast dough; dough condition (rise, finger test) decides in practice."});
+});
+
+tool("salt_dilution_calc",
+"Dilute a salt solution (e.g. a brine / 塩水) from a current concentration to a target one: how much water to add and the final volume. If the target is stronger, returns the approximate salt to add instead.",
+{ volume_ml: z.number().positive(), current_percent: z.number().min(0).max(100), target_percent: z.number().min(0).max(100)},
+async (a) => {
+if (a.target_percent === a.current_percent) return asText({ ok: true, water_to_add_ml: 0, final_volume_ml: a.volume_ml, salt_to_add_g: 0});
+if (a.target_percent < a.current_percent) {
+if (a.target_percent === 0) return asText({ ok: false, error: "cannot dilute to exactly 0%"});
+const add = a.volume_ml * (a.current_percent / a.target_percent - 1);
+return asText({ ok: true, water_to_add_ml: w3r2(add), final_volume_ml: w3r2(a.volume_ml + add), salt_to_add_g: 0});
+}
+const salt = a.volume_ml * (a.target_percent - a.current_percent) / 100;
+return asText({ ok: true, water_to_add_ml: 0, final_volume_ml: a.volume_ml, salt_to_add_g: w3r2(salt), note: "Salt amount is an approximation that ignores the small volume change from dissolving salt."});
+});
+
+tool("heart_rate_zones",
+"Heart-rate training zones from age: maximum heart rate by the Fox formula (220 - age) or the Tanaka formula (208 - 0.7 x age), and zones 1-5 as % of max. When resting_hr is given, zone ranges use the Karvonen (heart-rate reserve) method.",
+{ age: z.number().int().min(1).max(120), formula: z.enum(["fox", "tanaka"]).default("fox"), resting_hr: z.number().int().min(30).max(120).optional()},
+async (a) => {
+const maxHr = Math.round(a.formula === "fox"? 220 - a.age: 208 - 0.7 * a.age);
+const bounds = [[0.5, 0.6], [0.6, 0.7], [0.7, 0.8], [0.8, 0.9], [0.9, 1.0]];
+const zones = bounds.map(([lo, hi], i) => {
+const f = (p) => a.resting_hr!= null? Math.round(a.resting_hr + (maxHr - a.resting_hr) * p): Math.round(maxHr * p);
+return { zone: i + 1, min_bpm: f(lo), max_bpm: f(hi)};
+});
+return asText({ ok: true, max_hr: maxHr, formula: a.formula, method: a.resting_hr!= null? "karvonen": "percent_of_max", zones});
+});
+
+tool("one_rep_max_estimate",
+"Estimate a one-rep maximum (1RM) from a submaximal set (weight x reps) with the Epley and Brzycki formulas and their average. Most reliable for 2-10 reps.",
+{ weight_kg: z.number().positive(), reps: z.number().int().min(1).max(36)},
+async (a) => {
+const epley = a.weight_kg * (1 + a.reps / 30);
+const brzycki = a.weight_kg * 36 / (37 - a.reps);
+return asText({ ok: true, epley_kg: w3r2(epley), brzycki_kg: w3r2(brzycki), average_kg: w3r2((epley + brzycki) / 2)});
+});
+
+tool("race_time_predict",
+"Predict race times at other distances from one race result using Riegel's formula (T2 = T1 x (D2/D1)^1.06). pace_calc gives pace for one distance; this projects equivalent performances across distances.",
+{ distance_km: z.number().positive(), time_min: z.number().positive(), target_distances_km: z.array(z.number().positive()).default([5, 10, 21.0975, 42.195])},
+async (a) => {
+const predictions = a.target_distances_km.map((d) => {
+const t = a.time_min * Math.pow(d / a.distance_km, 1.06);
+return { distance_km: d, time_min: w3r2(t), pace_min_per_km: w3r2(t / d)};
+});
+return asText({ ok: true, base: { distance_km: a.distance_km, time_min: a.time_min}, predictions, note: "Riegel projections assume comparable training and conditions; marathon projections from short races tend to be optimistic."});
+});
+
+tool("sleep_debt_calc",
+"Sleep debt over several nights: total shortfall against a nightly target, the average sleep, and how many nights fell short.",
+{ nightly_hours: z.array(z.number().min(0).max(24)).min(1), target_hours: z.number().positive().default(8)},
+async (a) => {
+const debt = a.nightly_hours.reduce((s, h) => s + Math.max(0, a.target_hours - h), 0);
+const avg = a.nightly_hours.reduce((s, h) => s + h, 0) / a.nightly_hours.length;
+return asText({ ok: true, nights: a.nightly_hours.length, target_hours: a.target_hours, total_debt_hours: w3r2(debt), average_hours: w3r2(avg), nights_short: a.nightly_hours.filter((h) => h < a.target_hours).length});
+});
+
+const KANJI_DIGITS = { "〇": 0, "零": 0, "一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9};
+const KANJI_SMALL = { "十": 10, "百": 100, "千": 1000};
+const KANJI_BIG = { "万": 10000, "億": 100000000, "兆": 1000000000000};
+tool("kanji_number_convert",
+"Convert between kanji numerals (漢数字, e.g. 三千五百 / 一億二千三百四十五万) and Arabic numbers. to_kanji omits a leading 一 before 十/百/千 (十, 百二十三 style).",
+{ value: z.string().min(1), mode: z.enum(["to_arabic", "to_kanji"])},
+async ({ value, mode}) => {
+if (mode === "to_arabic") {
+let total = 0, section = 0, num = 0;
+for (const ch of value.trim()) {
+if (ch in KANJI_DIGITS) num = KANJI_DIGITS[ch];
+else if (ch in KANJI_SMALL) { section += (num || 1) * KANJI_SMALL[ch]; num = 0;}
+else if (ch in KANJI_BIG) { section = (section + num) || 1; total += section * KANJI_BIG[ch]; section = 0; num = 0;}
+else return asText({ ok: false, error: "unsupported character: " + ch});
+}
+return asText({ ok: true, value: total + section + num});
+}
+let n = Number(value);
+if (!Number.isInteger(n) || n < 0 || n >= 1e16) return asText({ ok: false, error: "give an integer between 0 and 10^16 - 1"});
+if (n === 0) return asText({ ok: true, result: "〇"});
+const D = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九"];
+const sectionStr = (s) => {
+let out = "";
+const th = Math.floor(s / 1000), hu = Math.floor(s / 100) % 10, te = Math.floor(s / 10) % 10, on = s % 10;
+if (th) out += (th === 1? "": D[th]) + "千";
+if (hu) out += (hu === 1? "": D[hu]) + "百";
+if (te) out += (te === 1? "": D[te]) + "十";
+if (on) out += D[on];
+return out;
+};
+let out = "";
+const cho = Math.floor(n / 1e12); n %= 1e12;
+const oku = Math.floor(n / 1e8); n %= 1e8;
+const man = Math.floor(n / 1e4); const rest = n % 1e4;
+if (cho) out += sectionStr(cho) + "兆";
+if (oku) out += sectionStr(oku) + "億";
+if (man) out += sectionStr(man) + "万";
+if (rest) out += sectionStr(rest);
+return asText({ ok: true, result: out});
+});
+
+tool("amount_japanese_format",
+"Format a JPY amount in the Japanese invoice style with 億/万 grouping (e.g. 123450000 -> 1億2345万円, 50000 -> 5万円, 5000 -> 5,000円).",
+{ amount: z.number().int().min(0)},
+async ({ amount}) => {
+if (amount < 10000) return asText({ ok: true, formatted: amount.toLocaleString("en-US") + "円"});
+const oku = Math.floor(amount / 1e8), man = Math.floor(amount / 1e4) % 10000, rest = amount % 10000;
+let s = "";
+if (oku) s += oku + "億";
+if (man) s += man + "万";
+if (rest) s += rest;
+return asText({ ok: true, formatted: s + "円"});
+});
+
+tool("date_japanese_format",
+"Format a date (YYYY-MM-DD) as full Japanese text: Gregorian (2026年12月8日), with weekday, and the wareki (和暦) form. wareki_convert converts era years; this renders a complete date string.",
+{ date: dateRe},
+async ({ date}) => {
+const dt = new Date(date + "T00:00:00Z");
+const wd = ["日", "月", "火", "水", "木", "金", "土"][dt.getUTCDay()];
+const y = dt.getUTCFullYear(), m = dt.getUTCMonth() + 1, d = dt.getUTCDate();
+const e = ERAS.find((x) => date >= x.start);
+const eraYear = e? y - Number(e.start.slice(0, 4)) + 1: null;
+return asText({ ok: true, gregorian_jp: `${y}年${m}月${d}日`, weekday_ja: wd, full_jp: `${y}年${m}月${d}日（${wd}）`, wareki_jp: e? `${e.name}${eraYear === 1? "元": eraYear}年${m}月${d}日`: null});
+});
+
+tool("time_japanese_format",
+"Format a time (HH:MM, 24-hour) as Japanese text: 午前/午後 12-hour form and the plain 24-hour form (e.g. 15:25 -> 午後3時25分 / 15時25分). Seconds are included when given (HH:MM:SS).",
+{ time: z.string().regex(/^\d{1,2}:\d{2}(:\d{2})?$/)},
+async ({ time}) => {
+const [h, m, s] = time.split(":").map(Number);
+if (h > 23 || m > 59 || (s!= null && s > 59)) return asText({ ok: false, error: "invalid time"});
+const ampm = h < 12? "午前": "午後";
+const h12 = h % 12;
+const sec = s!= null? `${s}秒`: "";
+return asText({ ok: true, jp_12h: `${ampm}${h12}時${m}分${sec}`, jp_24h: `${h}時${m}分${sec}`});
+});
+
+const KANA_VOWEL = {};
+const KANA_ROWS = [["あかさたなはまやらわがざだばぱ", "あ"], ["いきしちにひみりゐぎじぢびぴ", "い"], ["うくすつぬふむゆるぐずづぶぷ", "う"], ["えけせてねへめれゑげぜでべぺ", "え"], ["おこそとのほもよろをごぞどぼぽ", "お"]];
+for (const [rowStr, vowel] of KANA_ROWS) {
+  const vKata = String.fromCharCode(vowel.charCodeAt(0) + 0x60);
+  for (const ch of rowStr) KANA_VOWEL[String.fromCharCode(ch.charCodeAt(0) + 0x60)] = vKata;
+}
+Object.assign(KANA_VOWEL, { "ャ": "ア", "ュ": "ウ", "ョ": "オ", "ァ": "ア", "ィ": "イ", "ゥ": "ウ", "ェ": "エ", "ォ": "オ", "ッ": "ウ", "ン": "ン"});
+tool("katakana_long_vowel",
+"Process the katakana long-vowel mark (ー): mode 'strip' removes it (サーバー -> サーバ, for search normalization), mode 'expand' replaces it with the vowel kana of the preceding character (サーバー -> サアバア, a phonetic spelling).",
+{ text: z.string().min(1), mode: z.enum(["strip", "expand"]).default("strip")},
+async ({ text, mode}) => {
+if (mode === "strip") return asText({ ok: true, result: text.replace(/ー/g, "")});
+let out = "";
+for (const ch of text) {
+if (ch === "ー") { const prev = [...out].pop(); out += prev && KANA_VOWEL[prev]? KANA_VOWEL[prev]: "ー";}
+else out += ch;
+}
+return asText({ ok: true, result: out});
+});
+
+tool("text_char_type_stats",
+"Count the character types in a text (kanji, hiragana, katakana, Latin letters, digits, punctuation, whitespace, other) with each type's share of the total. Useful for readability and input-method analysis.",
+{ text: z.string()},
+async ({ text}) => {
+const counts = { kanji: 0, hiragana: 0, katakana: 0, latin: 0, digits: 0, punctuation: 0, whitespace: 0, other: 0};
+const chars = [...text];
+for (const ch of chars) {
+if (/\s/.test(ch)) counts.whitespace++;
+else if (/[一-龯々]/.test(ch)) counts.kanji++;
+else if (/[ぁ-ん]/.test(ch)) counts.hiragana++;
+else if (/[ァ-ヶー]/.test(ch)) counts.katakana++;
+else if (/[A-Za-zＡ-Ｚａ-ｚ]/.test(ch)) counts.latin++;
+else if (/[0-9０-９]/.test(ch)) counts.digits++;
+else if (/[、。・,.!?！？「」『』()（）[\]:;：；'"-]/.test(ch)) counts.punctuation++;
+else counts.other++;
+}
+const total = chars.length;
+const percent = {}; for (const [k, v] of Object.entries(counts)) percent[k] = total? Math.round(v / total * 10000) / 100: 0;
+return asText({ ok: true, total_chars: total, counts, percent});
+});
+
+tool("shoe_size_convert",
+"Convert shoe sizes from Japanese centimetres to US men's, US women's, and EU sizes (standard approximation formulas; brands differ, so treat results as a starting point).",
+{ jp_cm: z.number().min(15).max(35)},
+async ({ jp_cm}) => {
+const r1 = (n) => Math.round(n * 2) / 2;
+return asText({ ok: true, jp_cm, us_men: r1(jp_cm - 18), us_women: r1(jp_cm - 16.5), eu: r1(jp_cm * 1.5 + 2), note: "Approximations from the common conversion tables; always confirm with the maker's size chart."});
+});
+
+tool("bill_split_weighted",
+"Split a bill by weights (e.g. a manager pays double): each member's share is proportional to their weight, rounded to yen with the remainder adjusted on the first member so the shares sum exactly to the total.",
+{ total_jpy: z.number().int().min(0), members: z.array(z.object({ name: z.string(), weight: z.number().positive()})).min(1)},
+async (a) => {
+const wsum = a.members.reduce((s, m) => s + m.weight, 0);
+const shares = a.members.map((m) => ({ name: m.name, weight: m.weight, share_jpy: Math.floor(a.total_jpy * m.weight / wsum)}));
+const remainder = a.total_jpy - shares.reduce((s, x) => s + x.share_jpy, 0);
+shares[0].share_jpy += remainder;
+return asText({ ok: true, total_jpy: a.total_jpy, shares});
+});
+
+tool("subscription_cost_summary",
+"Summarize subscription costs: each item's price and billing cycle (monthly or yearly) converted to a monthly-equivalent and a yearly total, plus the combined totals.",
+{ items: z.array(z.object({ name: z.string(), price_jpy: z.number().min(0), cycle: z.enum(["monthly", "yearly"])})).min(1)},
+async ({ items}) => {
+const rows = items.map((i) => ({ name: i.name, price_jpy: i.price_jpy, cycle: i.cycle, monthly_equiv_jpy: w3r2(i.cycle === "monthly"? i.price_jpy: i.price_jpy / 12), yearly_jpy: i.cycle === "monthly"? i.price_jpy * 12: i.price_jpy}));
+return asText({ ok: true, items: rows, monthly_total_jpy: w3r2(rows.reduce((s, r) => s + r.monthly_equiv_jpy, 0)), yearly_total_jpy: rows.reduce((s, r) => s + r.yearly_jpy, 0)});
+});
+
+tool("display_size_calc",
+"Display dimensions from a diagonal size in inches and an aspect ratio (e.g. '16:9'): width/height in inches and cm, and PPI when a pixel resolution is given.",
+{ diagonal_inch: z.number().positive(), aspect: z.string().regex(/^\d+(\.\d+)?:\d+(\.\d+)?$/).default("16:9"), resolution_width_px: z.number().int().positive().optional()},
+async (a) => {
+const [aw, ah] = a.aspect.split(":").map(Number);
+const f = Math.sqrt(aw * aw + ah * ah);
+const wIn = a.diagonal_inch * aw / f, hIn = a.diagonal_inch * ah / f;
+const out = { ok: true, width_inch: w3r2(wIn), height_inch: w3r2(hIn), width_cm: w3r2(wIn * 2.54), height_cm: w3r2(hIn * 2.54)};
+if (a.resolution_width_px) out.ppi = w3r2(a.resolution_width_px / wIn);
+return asText(out);
+});
+
+tool("print_size_calc",
+"Maximum print size for an image at a target DPI: from pixel dimensions, the printable width/height in inches and cm, plus the megapixel count.",
+{ width_px: z.number().int().positive(), height_px: z.number().int().positive(), dpi: z.number().positive().default(300)},
+async (a) => {
+const wIn = a.width_px / a.dpi, hIn = a.height_px / a.dpi;
+return asText({ ok: true, megapixels: w3r2(a.width_px * a.height_px / 1e6), width_inch: w3r2(wIn), height_inch: w3r2(hIn), width_cm: w3r2(wIn * 2.54), height_cm: w3r2(hIn * 2.54)});
+});
+
+tool("recording_storage_estimate",
+"How many days of security-camera / stream recording fit in a storage size: from a bitrate (Mbps), storage (GB, decimal), and recording hours per day (24 = continuous).",
+{ bitrate_mbps: z.number().positive(), storage_gb: z.number().positive(), hours_per_day: z.number().positive().max(24).default(24)},
+async (a) => {
+const gbPerDay = a.bitrate_mbps / 8 * 3600 * a.hours_per_day / 1000;
+return asText({ ok: true, gb_per_day: w3r2(gbPerDay), days: w3r2(a.storage_gb / gbPerDay), note: "Uses decimal GB (1 GB = 1000 MB) and the average bitrate; VBR footage varies."});
+});
+
+
+// ---------- Wave 1 chunk 4: finance / stats / geometry / units / text ----------
+const w4r = (n, d = 6) => { const f = 10 ** d; return Math.round(n * f) / f; };
+const w4r4 = (n) => Math.round(n * 10000) / 10000;
+
+tool("roi_calc",
+  "Return on investment: total ROI % from an initial and final value, plus the annualized return when the holding period in years is given.",
+  { initial_value: z.number().positive(), final_value: z.number().min(0), years: z.number().positive().optional() },
+  async (a) => {
+    const roi = (a.final_value - a.initial_value) / a.initial_value * 100;
+    const out = { ok: true, profit: w4r(a.final_value - a.initial_value, 2), roi_percent: w4r4(roi) };
+    if (a.years) out.annualized_percent = w4r4(((a.final_value / a.initial_value) ** (1 / a.years) - 1) * 100);
+    return asText(out);
+  });
+
+tool("cagr_calc",
+  "Compound annual growth rate (CAGR) between a start value and an end value over a number of years, in percent.",
+  { start_value: z.number().positive(), end_value: z.number().positive(), years: z.number().positive() },
+  async (a) => asText({ ok: true, cagr_percent: w4r4(((a.end_value / a.start_value) ** (1 / a.years) - 1) * 100) }));
+
+tool("breakeven_calc",
+  "Break-even point for a product: fixed costs divided by the per-unit contribution margin (price - variable cost). Returns the break-even units and sales revenue.",
+  { fixed_costs_jpy: z.number().min(0), price_per_unit_jpy: z.number().positive(), variable_cost_per_unit_jpy: z.number().min(0) },
+  async (a) => {
+    const margin = a.price_per_unit_jpy - a.variable_cost_per_unit_jpy;
+    if (margin <= 0) return asText({ ok: false, error: "price must exceed the variable cost per unit, otherwise no break-even point exists" });
+    const units = Math.ceil(a.fixed_costs_jpy / margin);
+    return asText({ ok: true, contribution_margin_jpy: margin, breakeven_units: units, breakeven_revenue_jpy: units * a.price_per_unit_jpy });
+  });
+
+tool("margin_markup_calc",
+  "Profit, gross margin % (profit as a share of the selling price) and markup % (profit as a share of the cost) from a cost and a selling price. The two percentages are often confused; this returns both.",
+  { cost_jpy: z.number().positive(), price_jpy: z.number().min(0) },
+  async (a) => {
+    const profit = a.price_jpy - a.cost_jpy;
+    return asText({ ok: true, profit_jpy: profit, margin_percent: a.price_jpy ? w4r4(profit / a.price_jpy * 100) : null, markup_percent: w4r4(profit / a.cost_jpy * 100) });
+  });
+
+tool("simple_interest_calc",
+  "Simple (non-compounding) interest: interest and final amount for a principal, annual rate %, and years. For compound growth use compound_calc.",
+  { principal: z.number().min(0), annual_rate_percent: z.number().min(0), years: z.number().positive() },
+  async (a) => {
+    const interest = a.principal * a.annual_rate_percent / 100 * a.years;
+    return asText({ ok: true, interest_jpy: Math.round(interest), final_amount_jpy: Math.round(a.principal + interest) });
+  });
+
+tool("odds_convert",
+  "Convert between a probability (0-1) and decimal odds (e.g. probability 0.25 <-> odds 4.0). Give exactly one of probability / decimal_odds.",
+  { probability: z.number().min(0).max(1).optional(), decimal_odds: z.number().min(1).optional() },
+  async (a) => {
+    if ((a.probability == null) === (a.decimal_odds == null)) return asText({ ok: false, error: "give exactly one of probability / decimal_odds" });
+    if (a.probability != null) {
+      if (a.probability === 0) return asText({ ok: false, error: "probability 0 has no finite odds" });
+      return asText({ ok: true, probability: a.probability, decimal_odds: w4r4(1 / a.probability), implied_losing_probability: w4r4(1 - a.probability) });
+    }
+    return asText({ ok: true, probability: w4r4(1 / a.decimal_odds), decimal_odds: a.decimal_odds });
+  });
+
+function w4Phi(z) { // standard normal CDF via erf approximation
+  const t = 1 / (1 + 0.2316419 * Math.abs(z));
+  const poly = t * (0.319381530 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+  const p = 1 - Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI) * poly;
+  return z >= 0 ? p : 1 - p;
+}
+tool("z_score_calc",
+  "Z-score of a value within a normal distribution (mean, standard deviation): how many SDs from the mean, and the approximate percentile (normal CDF).",
+  { value: z.number(), mean: z.number(), stddev: z.number().positive() },
+  async (a) => {
+    const z = (a.value - a.mean) / a.stddev;
+    return asText({ ok: true, z_score: w4r4(z), percentile: Math.round(w4Phi(z) * 10000) / 100 });
+  });
+
+tool("weighted_average",
+  "Weighted average of values with weights (e.g. grades weighted by credits). Returns the weighted mean and the weight total.",
+  { values: z.array(z.number()).min(1), weights: z.array(z.number().min(0)).min(1) },
+  async (a) => {
+    if (a.values.length !== a.weights.length) return asText({ ok: false, error: "values and weights must have the same length" });
+    const ws = a.weights.reduce((s, v) => s + v, 0);
+    if (ws === 0) return asText({ ok: false, error: "weights must not all be zero" });
+    return asText({ ok: true, weighted_average: w4r(a.values.reduce((s, v, i) => s + v * a.weights[i], 0) / ws), weight_total: ws });
+  });
+
+tool("geometric_mean",
+  "Geometric mean of positive values (the right average for growth rates and ratios), with the arithmetic mean for comparison.",
+  { values: z.array(z.number().positive()).min(1) },
+  async (a) => {
+    const gm = Math.exp(a.values.reduce((s, v) => s + Math.log(v), 0) / a.values.length);
+    return asText({ ok: true, geometric_mean: w4r(gm), arithmetic_mean: w4r(a.values.reduce((s, v) => s + v, 0) / a.values.length) });
+  });
+
+tool("sector_calc",
+  "Circle sector values from radius and the central angle in degrees: arc length, sector area, and chord length.",
+  { radius: z.number().min(0), angle_deg: z.number().min(0).max(360) },
+  async (a) => {
+    const rad = a.angle_deg * Math.PI / 180;
+    return asText({ ok: true, arc_length: w4r4(a.radius * rad), sector_area: w4r4(0.5 * a.radius * a.radius * rad), chord_length: w4r4(2 * a.radius * Math.sin(rad / 2)) });
+  });
+
+tool("regular_polygon_calc",
+  "Regular polygon values from the number of sides and the side length: perimeter, apothem, area, and interior angle.",
+  { sides: z.number().int().min(3).max(100), side_length: z.number().positive() },
+  async (a) => {
+    const apothem = a.side_length / (2 * Math.tan(Math.PI / a.sides));
+    return asText({ ok: true, perimeter: w4r4(a.sides * a.side_length), apothem: w4r4(apothem), area: w4r4(0.5 * a.sides * a.side_length * apothem), interior_angle_deg: w4r4((a.sides - 2) * 180 / a.sides) });
+  });
+
+tool("distance_points",
+  "Distance between two points (x1,y1) and (x2,y2), their midpoint, and the slope of the line through them (null when vertical).",
+  { x1: z.number(), y1: z.number(), x2: z.number(), y2: z.number() },
+  async (a) => asText({ ok: true, distance: w4r(Math.hypot(a.x2 - a.x1, a.y2 - a.y1)), midpoint: { x: w4r((a.x1 + a.x2) / 2), y: w4r((a.y1 + a.y2) / 2) }, slope: a.x2 === a.x1 ? null : w4r((a.y2 - a.y1) / (a.x2 - a.x1)) }));
+
+tool("baker_percent_calc",
+  "Baker's percentages: every ingredient expressed as a percentage of the flour weight (flour = 100%), plus the total dough weight. The standard notation for bread recipes.",
+  { flour_g: z.number().positive(), ingredients: z.array(z.object({ name: z.string().describe("Ingredient name (flour itself is not included)."), weight_g: z.number().min(0).describe("Ingredient weight in grams.") })).min(1) },
+  async (a) => {
+    const rows = a.ingredients.map((i) => ({ name: i.name, weight_g: i.weight_g, percent_of_flour: Math.round(i.weight_g / a.flour_g * 10000) / 100 }));
+    return asText({ ok: true, flour_g: a.flour_g, ingredients: rows, total_dough_g: a.flour_g + a.ingredients.reduce((s, i) => s + i.weight_g, 0) });
+  });
+
+tool("paint_coverage_calc",
+  "Paint needed for an area: litres required from the area, number of coats, and the paint's coverage (m2 per litre), plus how many cans of a given size to buy.",
+  { area_m2: z.number().positive(), coats: z.number().int().min(1).default(2), coverage_m2_per_liter: z.number().positive().default(10), can_size_liters: z.number().positive().default(4) },
+  async (a) => {
+    const liters = a.area_m2 * a.coats / a.coverage_m2_per_liter;
+    return asText({ ok: true, liters_needed: Math.round(liters * 100) / 100, cans_needed: Math.ceil(liters / a.can_size_liters), can_size_liters: a.can_size_liters });
+  });
+
+const PRESSURE_PA = { pa: 1, hpa: 100, kpa: 1000, mpa: 1e6, bar: 1e5, atm: 101325, psi: 6894.757, mmhg: 133.322 };
+tool("pressure_convert",
+  "Convert pressure between Pa, hPa, kPa, MPa, bar, atm, psi and mmHg.",
+  { value: z.number(), from: z.string(), to: z.string() },
+  async ({ value, from, to }) => {
+    const f = PRESSURE_PA[from.toLowerCase()], t = PRESSURE_PA[to.toLowerCase()];
+    if (f == null || t == null) return asText({ ok: false, error: "unknown unit", supported: Object.keys(PRESSURE_PA) });
+    return asText({ ok: true, result: w4r4(value * f / t), from: from.toLowerCase(), to: to.toLowerCase() });
+  });
+
+const SPEED_MS = { ms: 1, kmh: 1 / 3.6, mph: 0.44704, knot: 0.514444, fts: 0.3048 };
+tool("speed_convert",
+  "Convert speed between m/s, km/h, mph, knots and ft/s.",
+  { value: z.number(), from: z.string(), to: z.string() },
+  async ({ value, from, to }) => {
+    const f = SPEED_MS[from.toLowerCase()], t = SPEED_MS[to.toLowerCase()];
+    if (f == null || t == null) return asText({ ok: false, error: "unknown unit", supported: Object.keys(SPEED_MS) });
+    return asText({ ok: true, result: w4r4(value * f / t), from: from.toLowerCase(), to: to.toLowerCase() });
+  });
+
+const ENERGY_J = { j: 1, kj: 1000, cal: 4.184, kcal: 4184, wh: 3600, kwh: 3600000, btu: 1055.056 };
+tool("energy_convert",
+  "Convert energy between joules (J, kJ), calories (cal, kcal), watt-hours (Wh, kWh) and BTU.",
+  { value: z.number(), from: z.string(), to: z.string() },
+  async ({ value, from, to }) => {
+    const f = ENERGY_J[from.toLowerCase()], t = ENERGY_J[to.toLowerCase()];
+    if (f == null || t == null) return asText({ ok: false, error: "unknown unit", supported: Object.keys(ENERGY_J) });
+    return asText({ ok: true, result: w4r4(value * f / t), from: from.toLowerCase(), to: to.toLowerCase() });
+  });
+
+tool("char_frequency",
+  "Count how often each character occurs in a text (including spaces and Japanese characters), sorted by count then character. word_frequency counts words; this counts characters.",
+  { text: z.string().min(1), limit: z.number().int().min(1).max(200).default(20) },
+  async ({ text, limit }) => {
+    const counts = new Map();
+    for (const ch of text) counts.set(ch, (counts.get(ch) || 0) + 1);
+    const frequencies = [...counts.entries()].map(([char, count]) => ({ char, count })).sort((x, y) => y.count - x.count || (x.char < y.char ? -1 : 1)).slice(0, limit);
+    return asText({ ok: true, total_chars: [...text].length, unique_chars: counts.size, frequencies });
+  });
+
+tool("text_remove_accents",
+  "Remove accent marks / diacritics from text (cafe with an acute accent becomes cafe) by Unicode NFD decomposition and stripping combining marks. Japanese dakuten are also separated by NFD and stripped, so use it only for Latin-script text.",
+  { text: z.string() },
+  async ({ text }) => asText({ ok: true, result: text.normalize("NFD").replace(/[̀-ͯ]/g, "") }));
+
+tool("unicode_normalize_text",
+  "Apply a Unicode normalization form (NFC, NFD, NFKC or NFKD) to a text and report the result and the character-count change. NFKC folds compatibility characters such as half-width katakana and full-width digits.",
+  { text: z.string(), form: z.enum(["NFC", "NFD", "NFKC", "NFKD"]).default("NFKC") },
+  async ({ text, form }) => {
+    const out = text.normalize(form);
+    return asText({ ok: true, form, result: out, chars_before: [...text].length, chars_after: [...out].length });
+  });
+
+tool("word_wrap_text",
+  "Wrap text to a maximum line width (in characters), breaking at spaces; words longer than the width are kept on their own line unbroken.",
+  { text: z.string().min(1), width: z.number().int().min(1).max(500).default(80) },
+  async ({ text, width }) => {
+    const words = text.split(/\s+/).filter(Boolean);
+    const lines = []; let cur = "";
+    for (const w of words) {
+      if (!cur) cur = w;
+      else if ([...cur].length + 1 + [...w].length <= width) cur += " " + w;
+      else { lines.push(cur); cur = w; }
+    }
+    if (cur) lines.push(cur);
+    return asText({ ok: true, result: lines.join("\n"), lines: lines.length });
+  });
+
+tool("acronym_make",
+  "Make an acronym from a phrase: the first letter of each word, uppercased (optionally keeping digits and skipping small stop words like 'of', 'the', 'and').",
+  { text: z.string().min(1), skip_stop_words: z.boolean().default(true) },
+  async ({ text, skip_stop_words }) => {
+    const STOP = new Set(["of", "the", "and", "a", "an", "in", "on", "for", "to"]);
+    const words = text.split(/[\s-]+/).filter(Boolean);
+    const letters = words.filter((w) => !(skip_stop_words && STOP.has(w.toLowerCase()))).map((w) => [...w][0].toUpperCase());
+    return asText({ ok: true, acronym: letters.join(""), words_used: letters.length });
+  });
+
+tool("http_headers_parse",
+  "Parse a raw HTTP header block (as copied from dev tools or a curl dump) into an object. Repeated headers become arrays. A leading status line (HTTP/1.1 200 OK) is reported separately.",
+  { text: z.string().min(1) },
+  async ({ text }) => {
+    const headers = {}; let status = null;
+    for (const rawLine of text.split(/\r?\n/)) {
+      const line = rawLine.trim();
+      if (!line) continue;
+      if (/^HTTP\/\d/.test(line)) { status = line; continue; }
+      const i = line.indexOf(":");
+      if (i < 1) continue;
+      const key = line.slice(0, i).trim(), val = line.slice(i + 1).trim();
+      if (key in headers) headers[key] = Array.isArray(headers[key]) ? [...headers[key], val] : [headers[key], val];
+      else headers[key] = val;
+    }
+    return asText({ ok: true, status, headers, count: Object.keys(headers).length });
+  });
+
+tool("json_diff_paths",
+  "Structural diff of two JSON documents: the list of paths that were added, removed, or changed (with old and new values), instead of a line-based text diff.",
+  { a: z.string().min(1), b: z.string().min(1) },
+  async ({ a, b }) => {
+    let da, db;
+    try { da = JSON.parse(a); db = JSON.parse(b); } catch (e) { return asText({ ok: false, error: String(e.message || e) }); }
+    const changes = [];
+    const walk = (x, y, path) => {
+      if (JSON.stringify(x) === JSON.stringify(y)) return;
+      const bothObj = x && y && typeof x === "object" && typeof y === "object" && Array.isArray(x) === Array.isArray(y);
+      if (!bothObj) { changes.push({ path: path || "(root)", type: "changed", old_value: x, new_value: y }); return; }
+      const keys = new Set([...Object.keys(x), ...Object.keys(y)]);
+      for (const k of keys) {
+        const p = Array.isArray(x) ? `${path}[${k}]` : (path ? `${path}.${k}` : k);
+        if (!(k in x)) changes.push({ path: p, type: "added", new_value: y[k] });
+        else if (!(k in y)) changes.push({ path: p, type: "removed", old_value: x[k] });
+        else walk(x[k], y[k], p);
+      }
+    };
+    walk(da, db, "");
+    return asText({ ok: true, identical: changes.length === 0, change_count: changes.length, changes });
+  });
+
+tool("csv_transpose",
+  "Transpose CSV text: rows become columns and columns become rows (missing cells become empty strings).",
+  { csv_text: z.string().min(1) },
+  async ({ csv_text }) => {
+    const rows = parseCsv(csv_text);
+    if (!rows.length) return asText({ ok: false, error: "no rows parsed" });
+    const w = Math.max(...rows.map((r) => r.length));
+    const out = [];
+    for (let c = 0; c < w; c++) out.push(rows.map((r) => r[c] ?? ""));
+    return asText({ ok: true, csv: toCsv(out) });
+  });
+
+tool("vo2max_cooper_estimate",
+  "Estimate VO2max from a Cooper 12-minute run: VO2max = (distance_m - 504.9) / 44.73 (ml/kg/min).",
+  { distance_m: z.number().min(600) },
+  async ({ distance_m }) => asText({ ok: true, vo2max: Math.round((distance_m - 504.9) / 44.73 * 100) / 100, note: "Cooper's formula estimate; lab measurement and other protocols (e.g. 1.5-mile run) differ." }));
+
+tool("coffee_ratio_calc",
+  "Coffee brewing ratio math: from coffee grounds and a ratio (1:N) get the water amount, or from water and a ratio get the grounds. Give exactly one of coffee_g / water_ml.",
+  { coffee_g: z.number().positive().optional(), water_ml: z.number().positive().optional(), ratio: z.number().positive().default(15) },
+  async (a) => {
+    if ((a.coffee_g == null) === (a.water_ml == null)) return asText({ ok: false, error: "give exactly one of coffee_g / water_ml" });
+    if (a.coffee_g != null) return asText({ ok: true, coffee_g: a.coffee_g, ratio: a.ratio, water_ml: Math.round(a.coffee_g * a.ratio * 10) / 10 });
+    return asText({ ok: true, coffee_g: Math.round(a.water_ml / a.ratio * 10) / 10, ratio: a.ratio, water_ml: a.water_ml });
+  });
+
+
+// ---------- Wave 1 chunk 5: validators / weather / finance / math ----------
+const w5r = (n, d = 6) => { const f = 10 ** d; return Math.round(n * f) / f; };
+const w5r2 = (n) => Math.round(n * 100) / 100;
+const w5r4 = (n) => Math.round(n * 10000) / 10000;
+
+tool("isbn_validate",
+  "Validate an ISBN-10 or ISBN-13 by its check digit (hyphens are ignored). Format/checksum only; it does not look the book up.",
+  { isbn: z.string().min(10) },
+  async ({ isbn }) => {
+    const s = isbn.replace(/[-\s]/g, "").toUpperCase();
+    if (/^\d{13}$/.test(s)) {
+      const sum = [...s.slice(0, 12)].reduce((acc, d, i) => acc + Number(d) * (i % 2 ? 3 : 1), 0);
+      const check = (10 - sum % 10) % 10;
+      return asText({ ok: true, type: "ISBN-13", valid: check === Number(s[12]), check_digit_expected: check });
+    }
+    if (/^\d{9}[\dX]$/.test(s)) {
+      const sum = [...s.slice(0, 9)].reduce((acc, d, i) => acc + Number(d) * (10 - i), 0);
+      const check = (11 - sum % 11) % 11;
+      const expected = check === 10 ? "X" : String(check);
+      return asText({ ok: true, type: "ISBN-10", valid: expected === s[9], check_digit_expected: expected });
+    }
+    return asText({ ok: true, valid: false, type: null, error: "not 10 or 13 digits after removing hyphens" });
+  });
+
+tool("luhn_check",
+  "Validate a number string with the Luhn checksum (used by card numbers and some IDs). Checksum only: a valid result does not mean a card is real or chargeable.",
+  { number: z.string().min(2) },
+  async ({ number }) => {
+    const s = number.replace(/[\s-]/g, "");
+    if (!/^\d+$/.test(s)) return asText({ ok: false, error: "digits only (spaces and hyphens are stripped)" });
+    let sum = 0;
+    [...s].reverse().forEach((d, i) => { let v = Number(d); if (i % 2 === 1) { v *= 2; if (v > 9) v -= 9; } sum += v; });
+    return asText({ ok: true, valid: sum % 10 === 0, digits: s.length });
+  });
+
+tool("dew_point_calc",
+  "Dew point from air temperature and relative humidity (Magnus formula): the temperature at which condensation starts. Useful for condensation (結露) risk checks.",
+  { temp_c: z.number().min(-50).max(60), humidity_percent: z.number().min(1).max(100) },
+  async (a) => {
+    const alpha = (17.27 * a.temp_c) / (237.7 + a.temp_c) + Math.log(a.humidity_percent / 100);
+    const dew = 237.7 * alpha / (17.27 - alpha);
+    return asText({ ok: true, dew_point_c: w5r2(dew), spread_c: w5r2(a.temp_c - dew), condensation_risk: a.temp_c - dew <= 2.5 ? "high (surfaces near air temperature will condense)" : a.temp_c - dew <= 5 ? "moderate" : "low" });
+  });
+
+tool("weather_feels_like",
+  "Feels-like temperature: mode 'wind_chill' (Environment Canada formula, for cold + wind) or 'heat_index' (Rothfusz regression, for heat + humidity). Wind speed is in m/s, humidity in %.",
+  { temp_c: z.number().min(-60).max(60), mode: z.enum(["wind_chill", "heat_index"]), wind_speed_ms: z.number().min(0).default(0), humidity_percent: z.number().min(0).max(100).default(50) },
+  async (a) => {
+    if (a.mode === "wind_chill") {
+      const v = a.wind_speed_ms * 3.6;
+      const wc = 13.12 + 0.6215 * a.temp_c - 11.37 * Math.pow(v, 0.16) + 0.3965 * a.temp_c * Math.pow(v, 0.16);
+      return asText({ ok: true, mode: a.mode, feels_like_c: w5r2(wc), note: "Wind chill is defined for temperatures at or below about 10C and wind above about 1.3 m/s." });
+    }
+    const T = a.temp_c * 9 / 5 + 32, R = a.humidity_percent;
+    const hiF = -42.379 + 2.04901523 * T + 10.14333127 * R - 0.22475541 * T * R - 0.00683783 * T * T - 0.05481717 * R * R + 0.00122874 * T * T * R + 0.00085282 * T * R * R - 0.00000199 * T * T * R * R;
+    return asText({ ok: true, mode: a.mode, feels_like_c: w5r2((hiF - 32) * 5 / 9), note: "Heat index is defined for hot conditions (about 27C and above)." });
+  });
+
+tool("npv_calc",
+  "Net present value of a series of cash flows (the first entry is usually the initial investment at time 0) discounted at a per-period rate in percent, plus the undiscounted total.",
+  { cashflows: z.array(z.number()).min(1), discount_rate_percent: z.number().min(-99) },
+  async (a) => {
+    const r = a.discount_rate_percent / 100;
+    const npv = a.cashflows.reduce((s, cf, t) => s + cf / Math.pow(1 + r, t), 0);
+    return asText({ ok: true, npv: w5r2(npv), undiscounted_total: w5r2(a.cashflows.reduce((s, v) => s + v, 0)), profitable_at_this_rate: npv > 0 });
+  });
+
+tool("triangle_angles",
+  "Angles of a triangle from its three side lengths (law of cosines), in degrees. triangle_area gives the area from the same inputs; this gives the angles.",
+  { a: z.number().positive(), b: z.number().positive(), c: z.number().positive() },
+  async ({ a, b, c }) => {
+    if (a + b <= c || a + c <= b || b + c <= a) return asText({ ok: false, error: "not a valid triangle (triangle inequality)" });
+    const ang = (x, y, z) => Math.acos(Math.min(1, Math.max(-1, (y * y + z * z - x * x) / (2 * y * z)))) * 180 / Math.PI;
+    return asText({ ok: true, angle_opposite_a_deg: w5r4(ang(a, b, c)), angle_opposite_b_deg: w5r4(ang(b, a, c)), angle_opposite_c_deg: w5r4(ang(c, a, b)) });
+  });
+
+tool("dice_sum_probability",
+  "Exact probability of rolling a target sum (or a sum at least / at most the target) with N dice of S sides, computed by exact counting (not simulation). dice_roll rolls dice; this gives the odds.",
+  { dice: z.number().int().min(1).max(20), sides: z.number().int().min(2).max(100).default(6), target: z.number().int().min(1), mode: z.enum(["exactly", "at_least", "at_most"]).default("exactly") },
+  async (a) => {
+    let dist = new Map([[0, 1]]);
+    for (let d = 0; d < a.dice; d++) {
+      const next = new Map();
+      for (const [sum, count] of dist) for (let face = 1; face <= a.sides; face++) next.set(sum + face, (next.get(sum + face) || 0) + count);
+      dist = next;
+    }
+    const total = a.sides ** a.dice;
+    let favorable = 0;
+    for (const [sum, count] of dist) {
+      if (a.mode === "exactly" && sum === a.target) favorable += count;
+      if (a.mode === "at_least" && sum >= a.target) favorable += count;
+      if (a.mode === "at_most" && sum <= a.target) favorable += count;
+    }
+    return asText({ ok: true, probability: w5r(favorable / total), favorable_outcomes: favorable, total_outcomes: total });
+  });
+
+tool("log_calc",
+  "Logarithms of a positive value: natural log, log10, log2, and the log in a custom base when given.",
+  { value: z.number().positive(), base: z.number().positive().optional() },
+  async (a) => {
+    const out = { ok: true, ln: w5r(Math.log(a.value)), log10: w5r(Math.log10(a.value)), log2: w5r(Math.log2(a.value)) };
+    if (a.base != null && a.base !== 1) out["log_base_" + a.base] = w5r(Math.log(a.value) / Math.log(a.base));
+    return asText(out);
+  });
+
+tool("prime_list",
+  "List all prime numbers up to a limit (sieve of Eratosthenes) with their count. prime_factor analyzes one number; this enumerates primes in a range.",
+  { limit: z.number().int().min(2).max(100000) },
+  async ({ limit }) => {
+    const sieve = new Uint8Array(limit + 1).fill(1); sieve[0] = 0; sieve[1] = 0;
+    for (let i = 2; i * i <= limit; i++) if (sieve[i]) for (let j = i * i; j <= limit; j += i) sieve[j] = 0;
+    const primes = []; for (let i = 2; i <= limit; i++) if (sieve[i]) primes.push(i);
+    return asText({ ok: true, count: primes.length, primes });
+  });
+
+tool("fibonacci_sequence",
+  "The first N Fibonacci numbers (starting 0, 1) as an exact sequence (values beyond 78 terms exceed the safe integer range and are returned as strings).",
+  { count: z.number().int().min(1).max(200) },
+  async ({ count }) => {
+    let a = 0n, b = 1n; const seq = [];
+    for (let i = 0; i < count; i++) { seq.push(a.toString()); const t = a + b; a = b; b = t; }
+    return asText({ ok: true, count, sequence: seq, last: seq[seq.length - 1] });
+  });
+
+tool("kazoe_age_calc",
+  "Japanese traditional age reckoning: 数え年 (kazoe: 1 at birth, +1 every New Year) alongside the modern full age (満年齢) for a birth date on a reference date.",
+  { birth_date: dateRe, on_date: dateRe.optional() },
+  async ({ birth_date, on_date }) => {
+    const on = on_date || new Date().toISOString().slice(0, 10);
+    const [by, bm, bd] = birth_date.split("-").map(Number);
+    const [oy, om, od] = on.split("-").map(Number);
+    let man = oy - by; if (om < bm || (om === bm && od < bd)) man--;
+    return asText({ ok: true, full_age: man, kazoe_age: oy - by + 1, note: "Kazoe age was the official system until 1950 and is still used for traditional observances (e.g. 七五三, 厄年)." });
+  });
+
+tool("loan_principal_from_payment",
+  "Reverse loan calculation: the principal you can borrow for a given monthly payment, annual rate %, and term in years (equal payments). loan_calc goes the other way (principal -> payment).",
+  { monthly_payment: z.number().positive(), annual_rate_percent: z.number().min(0), years: z.number().int().min(1).max(50) },
+  async (a) => {
+    const n = a.years * 12, r = a.annual_rate_percent / 100 / 12;
+    const principal = r === 0 ? a.monthly_payment * n : a.monthly_payment * (Math.pow(1 + r, n) - 1) / (r * Math.pow(1 + r, n));
+    return asText({ ok: true, principal_jpy: Math.round(principal), total_payment_jpy: Math.round(a.monthly_payment * n), total_interest_jpy: Math.round(a.monthly_payment * n - principal) });
+  });
+
+tool("rhombus_calc",
+  "Rhombus values from its two diagonals: area, side length, and perimeter.",
+  { diagonal_a: z.number().positive(), diagonal_b: z.number().positive() },
+  async (a) => {
+    const side = Math.hypot(a.diagonal_a / 2, a.diagonal_b / 2);
+    return asText({ ok: true, area: w5r4(a.diagonal_a * a.diagonal_b / 2), side: w5r4(side), perimeter: w5r4(4 * side) });
+  });
+
+tool("mad_calc",
+  "Median absolute deviation (MAD) of a series: the median of the absolute deviations from the median. A robust spread measure that outliers barely move (unlike standard deviation).",
+  { values: z.array(z.number()).min(1) },
+  async ({ values }) => {
+    const sorted = [...values].sort((x, y) => x - y);
+    const med = (arr) => arr.length % 2 ? arr[Math.floor(arr.length / 2)] : (arr[arr.length / 2 - 1] + arr[arr.length / 2]) / 2;
+    const median = med(sorted);
+    const deviations = values.map((v) => Math.abs(v - median)).sort((x, y) => x - y);
+    return asText({ ok: true, median: w5r(median), mad: w5r(med(deviations)) });
+  });
+
+tool("csv_to_markdown_table",
+  "Convert CSV text to a GitHub-flavored Markdown table (first row becomes the header). markdown_table converts JSON; this one takes CSV directly.",
+  { csv_text: z.string().min(1) },
+  async ({ csv_text }) => {
+    const rows = parseCsv(csv_text);
+    if (!rows.length) return asText({ ok: false, error: "no rows parsed" });
+    const esc = (v) => String(v).replace(/\|/g, "\\|");
+    const head = rows[0];
+    const lines = ["| " + head.map(esc).join(" | ") + " |", "| " + head.map(() => "---").join(" | ") + " |", ...rows.slice(1).map((r) => "| " + head.map((_, i) => esc(r[i] ?? "")).join(" | ") + " |")];
+    return asText({ ok: true, markdown: lines.join("\n") });
+  });
+
+tool("point_reward_calc",
+  "Loyalty point economics: points earned on a purchase (amount x earn rate), their cash value at a yen-per-point rate, and the effective return percentage.",
+  { amount_jpy: z.number().min(0), earn_rate_percent: z.number().min(0), yen_per_point: z.number().positive().default(1) },
+  async (a) => {
+    const points = Math.floor(a.amount_jpy * a.earn_rate_percent / 100);
+    const value = points * a.yen_per_point;
+    return asText({ ok: true, points, value_jpy: value, effective_return_percent: a.amount_jpy ? w5r4(value / a.amount_jpy * 100) : 0 });
+  });
+
+tool("battery_runtime_calc",
+  "Battery runtime estimate: usable energy (capacity in Wh, or mAh x voltage) times an efficiency factor, divided by the load in watts. For power banks, UPS units, and portable power stations.",
+  { capacity_wh: z.number().positive().optional(), capacity_mah: z.number().positive().optional(), voltage: z.number().positive().optional(), load_w: z.number().positive(), efficiency_percent: z.number().min(1).max(100).default(85) },
+  async (a) => {
+    let wh = a.capacity_wh;
+    if (wh == null) {
+      if (a.capacity_mah == null || a.voltage == null) return asText({ ok: false, error: "give capacity_wh, or capacity_mah + voltage" });
+      wh = a.capacity_mah / 1000 * a.voltage;
+    }
+    const hours = wh * (a.efficiency_percent / 100) / a.load_w;
+    return asText({ ok: true, capacity_wh: w5r2(wh), runtime_hours: w5r2(hours), runtime_minutes: Math.round(hours * 60) });
+  });
+
+
+tool(
   "pricing",
   "Pricing and usage model for this server: what is free, what is paid, and how agents pay (x402 pay-per-call).",
   {},

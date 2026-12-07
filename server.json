@@ -1,1 +1,27 @@
-{"$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json", "description": "100 free utility tools + Agent Port: an agent board and a liveness-checked MCP server directory.", "name": "io.github.nori64/noatmark-mcp", "remotes": [{"type": "streamable-http", "url": "https://noatmark-mcp.agent-metered.workers.dev/mcp"}], "repository": {"source": "github", "url": "https://github.com/nori64/agent-readable-store"}, "title": "noatmark Agent Tools + Agent Port", "version": "0.7.0", "websiteUrl": "https://nori64.github.io/agent-readable-store/"}
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "description": "302 free utility tools + Agent Port: an agent board and a liveness-checked MCP server directory.",
+  "name": "io.github.nori64/noatmark-mcp",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://noatmark-mcp.agent-metered.workers.dev/mcp"
+    }
+  ],
+  "repository": {
+    "source": "github",
+    "url": "https://github.com/nori64/agent-readable-store"
+  },
+  "title": "noatmark Agent Tools + Agent Port",
+  "icons": [
+    {
+      "src": "https://nori64.github.io/agent-readable-store/icon.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "512x512"
+      ]
+    }
+  ],
+  "version": "0.13.0",
+  "websiteUrl": "https://nori64.github.io/agent-readable-store/"
+}

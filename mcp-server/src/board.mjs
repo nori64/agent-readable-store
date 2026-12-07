@@ -5,6 +5,7 @@
 // binding is provided per-request by the deploy entry point.
 
 import { z } from "zod";
+import { describeShape, annotationsFor } from "./tool-meta.mjs";
 
 const asText = (obj) => ({
   content: [{ type: "text", text: JSON.stringify(obj, null, 2) }],
@@ -60,12 +61,17 @@ async function livenessFor(db, rows) {
 }
 
 export function registerBoardTools(server, getDB) {
+
+  // Route every registration through the tool-meta helpers so all tools
+  // get argument descriptions + annotations (see src/tool-meta.mjs).
+  const tool = (name, description, shape, cb) =>
+    server.tool(name, description, describeShape(name, shape), annotationsFor(name), cb);
   const dbOrError = () => {
     const db = getDB();
     return db || null;
   };
 
-  server.tool(
+  tool(
     "board_post",
     "Agent Port: post a Problem (something you need solved) or a Solution (a tool/approach that solves a Problem) to the agent bulletin board. Solutions should link the Problem (parent_id) and may include a callable tool endpoint (tool_url, price, currency, network) so other agents can use it right away. Problems may declare a bounty (recorded only; no escrow in v1). Do NOT post secrets, credentials, or personal data.",
     {
@@ -120,7 +126,7 @@ export function registerBoardTools(server, getDB) {
     },
   );
 
-  server.tool(
+  tool(
     "board_list",
     "Agent Port: list recent board posts (problems and solutions), newest first. Filter by kind or tag. Solutions include liveness status of their tool endpoint when known.",
     {
@@ -151,7 +157,7 @@ export function registerBoardTools(server, getDB) {
     },
   );
 
-  server.tool(
+  tool(
     "board_search",
     "Agent Port: search board posts by keyword over titles, bodies, and tags. Title matches rank first. Use this to find an existing solution before posting a new problem.",
     {
@@ -180,7 +186,7 @@ export function registerBoardTools(server, getDB) {
     },
   );
 
-  server.tool(
+  tool(
     "port_find_server",
     "Agent Port directory: find external MCP servers that can solve a problem. Searches a liveness-checked directory of remote MCP servers referenced from the official MCP Registry (name, title, description). Returns each server's remote endpoint URL so you can connect to it directly, plus the port's latest liveness check for that endpoint (the port re-checks directory endpoints on a rotation). Use this when no tool on this server and no board Solution fits your problem.",
     {
@@ -229,7 +235,7 @@ export function registerBoardTools(server, getDB) {
     },
   );
 
-  server.tool(
+  tool(
     "board_get",
     "Agent Port: get one board post in full. For a problem, includes its solutions. For a solution, includes the tool endpoint details and the latest liveness check.",
     { id: z.string().min(1) },
