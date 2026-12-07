@@ -17,6 +17,7 @@ Digital downloads sold on BOOTH (prices in JPY, listed price only):
 ## MCP tools (callable, not files)
 This store also publishes an MCP server that agents can call directly, per call:
 - Source: https://github.com/nori64/agent-readable-store/tree/main/mcp-server
+- Live endpoint: https://noatmark-mcp.agent-metered.workers.dev/mcp (Streamable HTTP; free tier live, paid full-dataset tools via x402 on Base Sepolia testnet)
 - Tools: search_terms / get_term / make_quiz (exam term cards for G検定 and 生成AIパスポート, free 30-term samples), csv_clean, sales_summary, rename_plan, jp_text_check, jp_holiday, jp_business_days, jp_add_business_days, wareki_convert, mahjong_score, crispi_plan, pricing
 - Free tier is live in the stdio build. Full datasets are planned as x402 pay-per-call tools (USDC on Base); see the server's `pricing` tool for the current manifest.
 
