@@ -9,7 +9,7 @@ import { describeShape, annotationsFor } from "./tool-meta.mjs";
 
 const PRICING = {
   server: "noatmark-terms-mcp",
-  version: "0.13.0",
+  version: "1.0.0",
   model: "pay-per-call (no subscription, no file sale)",
   free_tier: {
     scope:
@@ -37,7 +37,7 @@ const PRICING = {
       "electric_estimate", "percent_calc", "sleep_calc", "prefecture_info", "area_code_jp",
       "morse_code", "nato_phonetic", "text_reverse", "duplicate_finder", "era_lookup",
       "fiscal_year_jp", "due_date", "pet_age", "alcohol_calc", "sun_times",
-      "jidousha_zei", "kougaku_ryouyouhi", "jidou_teate", "shussan_cost", "inshi_zei", "souzoku_kiso", "kotei_shisan", "nenkin_estimate", "ikuji_benefit", "koujo_lookup", "iryouhi_koujo", "jutaku_loan_koujo", "calorie_needs", "protein_target", "water_target", "body_fat_estimate", "caffeine_clear", "oven_temp_convert", "rice_water", "seasoning_salt", "standard_weight", "tobacco_cost", "cron_explain", "regex_replace", "text_template", "levenshtein", "zenkaku_convert", "kana_convert", "unicode_info", "punycode_convert", "json_escape", "url_query", "color_contrast", "color_mix", "aspect_ratio", "uuid_parse", "ulid_parse", "dice_roll", "password_strength", "json_to_yaml", "tsv_csv_convert", "markdown_to_text", "stats_calc", "combination_calc", "prime_factor", "gcd_lcm", "quadratic", "triangle_area", "circle_calc", "zodiac_sign", "school_grade_jp", "eto_lookup", "cookie_parse", "semver_sort", "ip_to_int", "loan_early_repay", "baggage_size", "tire_size_parse", "gacha_probability", "life_insurance_deduction", "earthquake_insurance_deduction", "donation_credit_estimate", "furusato_limit_estimate", "national_health_insurance_estimate", "kaigo_insurance_estimate", "kouki_koureisha_estimate", "jidou_fuyou_teate_estimate", "medical_expense_summary", "aoiro_deduction_check", "corporate_number_check", "invoice_number_check", "my_number_check", "social_insurance_estimate", "koyou_benefit_estimate", "work_hours_calc", "nenmatsu_chosei_estimate", "juminzei_estimate", "retirement_income_tax", "gift_tax_calc", "inheritance_tax_quick", "real_estate_acquisition_tax_estimate", "kei_vehicle_tax", "depreciation_schedule", "corporation_tax_estimate", "simplified_consumption_tax", "shussan_teatekin", "shoubyou_teatekin", "gensenshu_monthly_approx", "income_wall_check", "salary_deduction_calc", "spouse_deduction_calc", "loan_amortization_yearly", "nenkin_premium_calc", "voluntary_health_continuation", "json_pointer_get", "json_sort_keys", "csv_rename_column", "line_shuffle_seeded", "word_frequency", "ngram_generate", "base32_codec", "base58_codec", "url_normalize", "domain_parts", "email_validate", "phone_intl_format", "color_name_nearest", "css_unit_convert", "font_scale_calc", "semver_diff_explain", "git_conflict_scan", "env_parse", "toml_parse_simple", "moving_average", "exponential_smoothing", "linear_regression", "correlation_calc", "percentile_calc", "outlier_iqr", "apr_convert", "fx_convert_fee", "compound_yearly_schedule", "binomial_probability", "poisson_probability", "trapezoid_calc", "ellipse_calc", "sphere_calc", "cylinder_calc", "cone_calc", "pythagoras_calc", "angle_convert", "moving_cost_estimate", "rent_total_cost", "deposit_settlement_estimate", "mobile_plan_compare", "gas_bill_estimate", "water_bill_estimate", "fuel_total_cost", "recipe_scale", "baking_pan_convert", "fermentation_time_adjust", "salt_dilution_calc", "heart_rate_zones", "one_rep_max_estimate", "race_time_predict", "sleep_debt_calc", "kanji_number_convert", "amount_japanese_format", "date_japanese_format", "time_japanese_format", "katakana_long_vowel", "text_char_type_stats", "shoe_size_convert", "bill_split_weighted", "subscription_cost_summary", "display_size_calc", "print_size_calc", "recording_storage_estimate", "roi_calc", "cagr_calc", "breakeven_calc", "margin_markup_calc", "simple_interest_calc", "odds_convert", "z_score_calc", "weighted_average", "geometric_mean", "sector_calc", "regular_polygon_calc", "distance_points", "baker_percent_calc", "paint_coverage_calc", "pressure_convert", "speed_convert", "energy_convert", "char_frequency", "text_remove_accents", "unicode_normalize_text", "word_wrap_text", "acronym_make", "http_headers_parse", "json_diff_paths", "csv_transpose", "vo2max_cooper_estimate", "coffee_ratio_calc", "isbn_validate", "luhn_check", "dew_point_calc", "weather_feels_like", "npv_calc", "triangle_angles", "dice_sum_probability", "log_calc", "prime_list", "fibonacci_sequence", "kazoe_age_calc", "loan_principal_from_payment", "rhombus_calc", "mad_calc", "csv_to_markdown_table", "point_reward_calc", "battery_runtime_calc",
+      "jidousha_zei", "kougaku_ryouyouhi", "jidou_teate", "shussan_cost", "inshi_zei", "souzoku_kiso", "kotei_shisan", "nenkin_estimate", "ikuji_benefit", "koujo_lookup", "iryouhi_koujo", "jutaku_loan_koujo", "calorie_needs", "protein_target", "water_target", "body_fat_estimate", "caffeine_clear", "oven_temp_convert", "rice_water", "seasoning_salt", "standard_weight", "tobacco_cost", "cron_explain", "regex_replace", "text_template", "levenshtein", "zenkaku_convert", "kana_convert", "unicode_info", "punycode_convert", "json_escape", "url_query", "color_contrast", "color_mix", "aspect_ratio", "uuid_parse", "ulid_parse", "dice_roll", "password_strength", "json_to_yaml", "tsv_csv_convert", "markdown_to_text", "stats_calc", "combination_calc", "prime_factor", "gcd_lcm", "quadratic", "triangle_area", "circle_calc", "zodiac_sign", "school_grade_jp", "eto_lookup", "cookie_parse", "semver_sort", "ip_to_int", "loan_early_repay", "baggage_size", "tire_size_parse", "gacha_probability", "life_insurance_deduction", "earthquake_insurance_deduction", "donation_credit_estimate", "furusato_limit_estimate", "national_health_insurance_estimate", "kaigo_insurance_estimate", "kouki_koureisha_estimate", "jidou_fuyou_teate_estimate", "medical_expense_summary", "aoiro_deduction_check", "corporate_number_check", "invoice_number_check", "my_number_check", "social_insurance_estimate", "koyou_benefit_estimate", "work_hours_calc", "nenmatsu_chosei_estimate", "juminzei_estimate", "retirement_income_tax", "gift_tax_calc", "inheritance_tax_quick", "real_estate_acquisition_tax_estimate", "kei_vehicle_tax", "depreciation_schedule", "corporation_tax_estimate", "simplified_consumption_tax", "shussan_teatekin", "shoubyou_teatekin", "gensenshu_monthly_approx", "income_wall_check", "salary_deduction_calc", "spouse_deduction_calc", "loan_amortization_yearly", "nenkin_premium_calc", "voluntary_health_continuation", "json_pointer_get", "json_sort_keys", "csv_rename_column", "line_shuffle_seeded", "word_frequency", "ngram_generate", "base32_codec", "base58_codec", "url_normalize", "domain_parts", "email_validate", "phone_intl_format", "color_name_nearest", "css_unit_convert", "font_scale_calc", "semver_diff_explain", "git_conflict_scan", "env_parse", "toml_parse_simple", "moving_average", "exponential_smoothing", "linear_regression", "correlation_calc", "percentile_calc", "outlier_iqr", "apr_convert", "fx_convert_fee", "compound_yearly_schedule", "binomial_probability", "poisson_probability", "trapezoid_calc", "ellipse_calc", "sphere_calc", "cylinder_calc", "cone_calc", "pythagoras_calc", "angle_convert", "moving_cost_estimate", "rent_total_cost", "deposit_settlement_estimate", "mobile_plan_compare", "gas_bill_estimate", "water_bill_estimate", "fuel_total_cost", "recipe_scale", "baking_pan_convert", "fermentation_time_adjust", "salt_dilution_calc", "heart_rate_zones", "one_rep_max_estimate", "race_time_predict", "sleep_debt_calc", "kanji_number_convert", "amount_japanese_format", "date_japanese_format", "time_japanese_format", "katakana_long_vowel", "text_char_type_stats", "shoe_size_convert", "bill_split_weighted", "subscription_cost_summary", "display_size_calc", "print_size_calc", "recording_storage_estimate", "roi_calc", "cagr_calc", "breakeven_calc", "margin_markup_calc", "simple_interest_calc", "odds_convert", "z_score_calc", "weighted_average", "geometric_mean", "sector_calc", "regular_polygon_calc", "distance_points", "baker_percent_calc", "paint_coverage_calc", "pressure_convert", "speed_convert", "energy_convert", "char_frequency", "text_remove_accents", "unicode_normalize_text", "word_wrap_text", "acronym_make", "http_headers_parse", "json_diff_paths", "csv_transpose", "vo2max_cooper_estimate", "coffee_ratio_calc", "isbn_validate", "luhn_check", "dew_point_calc", "weather_feels_like", "npv_calc", "triangle_angles", "dice_sum_probability", "log_calc", "prime_list", "fibonacci_sequence", "kazoe_age_calc", "loan_principal_from_payment", "rhombus_calc", "mad_calc", "csv_to_markdown_table", "point_reward_calc", "battery_runtime_calc", "torque_convert", "power_convert", "frequency_convert", "density_convert", "flow_rate_convert", "data_rate_convert", "force_convert", "fuel_consumption_convert", "cardiac_output_calc", "illuminance_convert", "sound_level_combine", "sound_attenuation_calc", "beaufort_scale", "aqi_pm25_calc", "humidex_calc", "boiling_point_altitude", "pressure_altitude_calc", "hyperfocal_distance_calc", "exposure_value_calc", "camera_fov_calc", "body_surface_area", "creatinine_clearance", "blood_pressure_category", "vo2max_rockport_estimate", "steps_distance_calc", "met_calories_calc", "pure_alcohol_calc", "tip_calc", "ratio_split_calc", "proportion_calc", "discount_stack_calc", "harmonic_mean", "waist_height_ratio", "child_height_predict", "solar_generation_estimate", "appliance_electricity_cost", "tile_calc", "concrete_slab_calc", "flooring_pack_calc", "wallpaper_roll_calc", "battery_charge_time_calc", "ev_range_estimate", "tire_size_compare", "bicycle_gear_calc", "swolf_calc", "rowing_split_calc", "co2_emission_calc", "travel_time_with_stops", "rainwater_harvest_calc", "pool_volume_calc", "covariance_calc", "skewness_calc", "kurtosis_calc", "coefficient_of_variation_calc", "spearman_correlation_calc", "quadratic_regression_calc", "exponential_regression_calc", "moving_median_calc", "cumulative_sum_calc", "difference_series_calc", "minmax_normalize_calc", "standardize_calc", "softmax_calc", "logit_sigmoid_calc", "entropy_calc", "kl_divergence_calc", "gini_coefficient_calc", "herfindahl_index_calc", "distance_nd_calc", "manhattan_distance_calc", "cosine_similarity_calc", "jaccard_similarity_calc", "hamming_distance_calc", "dice_bigram_similarity_calc", "matrix_multiply_calc", "matrix_determinant_calc", "matrix_inverse_calc", "dot_product_calc", "cross_product_calc", "vector_angle_calc", "linear_system_solve", "polynomial_evaluate_calc", "derangement_calc", "catalan_number_calc", "euler_totient_calc", "divisor_analysis_calc", "collatz_calc", "digital_root_calc", "armstrong_check", "happy_number_check", "triangular_number_calc", "harmonic_series_calc", "geometric_series_calc", "arithmetic_series_calc", "parallelogram_calc", "kite_calc", "frustum_calc", "torus_calc", "spherical_cap_calc", "hemisphere_calc", "ipv6_format_calc", "subnet_split_calc", "uuid_v5_generate", "snowflake_parse", "base64_size_calc", "binary_text_codec", "braille_encode", "pig_latin_convert", "caesar_cipher", "vigenere_cipher", "atbash_cipher", "a1z26_codec", "text_display_width", "word_sort_calc", "palindrome_check", "anagram_check", "pangram_check", "vowel_count_calc", "syllable_count_calc", "flesch_score_calc", "keyword_density_calc", "text_redact_calc", "extract_urls_calc", "extract_emails_calc", "extract_hashtags_calc", "strip_html_tags", "word_diff_calc", "csv_filter_rows", "csv_group_sum", "csv_dedupe_by_column", "json_filter_by_key", "json_group_count", "json_pluck", "json_merge_calc", "json_schema_infer", "ini_parse_calc", "xml_to_json_simple", "color_scheme_calc", "wifi_qr_payload", "vcard_generate", "mailto_link_build", "ical_event_build", "glob_match_calc", "umask_calc", "http_date_calc", "iso8601_duration_calc", "markdown_table_to_json", "data_url_calc", "lorem_ipsum_generate", "markdown_outline_calc", "ellipsoid_calc", "triangular_prism_calc", "square_pyramid_calc", "tetrahedron_calc", "octahedron_calc", "dodecahedron_calc", "icosahedron_calc", "annulus_calc", "circular_segment_calc", "present_value_calc", "payback_period_calc", "irr_estimate_calc", "interest_only_loan_calc", "goal_reach_calc", "doubling_time_calc", "real_return_calc", "portfolio_rebalance_calc", "dividend_yield_calc", "bond_price_estimate", "lease_payment_calc", "cash_breakdown_jp", "budget_503020_calc", "emergency_fund_calc", "commuter_pass_calc", "goshugi_estimate", "otoshidama_estimate", "longevity_celebration_jp", "pet_food_calc", "note_frequency_calc", "interval_calc", "chord_notes_calc", "scale_notes_calc", "bpm_delay_calc", "pitch_cents_calc", "moon_phase_calc", "julian_day_calc", "easter_date_calc", "business_hours_between", "life_days_calc", "date_add_calc", "poker_pot_odds_calc", "lottery_ev_calc", "roulette_probability_calc", "parlay_odds_calc", "speech_time_calc", "typing_wpm_calc", "pomodoro_plan_calc", "meeting_cost_calc",
     ],
     price: 0,
   },
@@ -4219,6 +4219,2049 @@ tool("battery_runtime_calc",
     return asText({ ok: true, capacity_wh: w5r2(wh), runtime_hours: w5r2(hours), runtime_minutes: Math.round(hours * 60) });
   });
 
+
+
+// ---------- Wave 2 chunk 1: conversions / physics / health / practical ----------
+tool("torque_convert",
+  "Convert torque between newton-metres (nm), pound-feet (lb_ft), pound-inches (lb_in), kilogram-force metres (kgf_m) and ounce-inches (oz_in).",
+  { value: z.number(), from: z.string(), to: z.string() },
+  async (a) => {
+    const F = { nm: 1, lb_ft: 1.3558179483314004, lb_in: 0.1129848290276167, kgf_m: 9.80665, oz_in: 0.0070615518333333 };
+    const f = F[a.from], t = F[a.to];
+    if (f == null || t == null) return asText({ ok: false, error: "unknown unit", supported: Object.keys(F) });
+    return asText({ ok: true, result: w5r(a.value * f / t), from: a.from, to: a.to, note: "Factors are exact/standard definitions relative to the newton-metre." });
+  });
+
+tool("power_convert",
+  "Convert power between watts (w), kilowatts (kw), mechanical horsepower (hp), metric horsepower (ps), BTU per hour (btu_per_hour) and tons of refrigeration (ton_refrigeration).",
+  { value: z.number(), from: z.string(), to: z.string() },
+  async (a) => {
+    const F = { w: 1, kw: 1000, hp: 745.699872, ps: 735.49875, btu_per_hour: 0.2930710702, ton_refrigeration: 3516.852842 };
+    const f = F[a.from], t = F[a.to];
+    if (f == null || t == null) return asText({ ok: false, error: "unknown unit", supported: Object.keys(F) });
+    return asText({ ok: true, result: w5r(a.value * f / t), from: a.from, to: a.to, note: "1 hp = 745.699872 W (mechanical), 1 ps = 735.49875 W (metric)." });
+  });
+
+tool("frequency_convert",
+  "Convert frequency between hertz (hz), kilohertz (khz), megahertz (mhz), gigahertz (ghz) and revolutions per minute (rpm, as a rotation frequency).",
+  { value: z.number(), from: z.string(), to: z.string() },
+  async (a) => {
+    const F = { hz: 1, khz: 1e3, mhz: 1e6, ghz: 1e9, rpm: 1 / 60 };
+    const f = F[a.from], t = F[a.to];
+    if (f == null || t == null) return asText({ ok: false, error: "unknown unit", supported: Object.keys(F) });
+    return asText({ ok: true, result: w5r(a.value * f / t), from: a.from, to: a.to, note: "rpm is treated as cycles per minute: 60 rpm = 1 hz." });
+  });
+
+tool("density_convert",
+  "Convert density between kg/m3 (kg_m3), g/cm3 (g_cm3), g/ml (g_ml), kg/litre (kg_l), pounds per cubic foot (lb_ft3) and pounds per US gallon (lb_us_gal).",
+  { value: z.number(), from: z.string(), to: z.string() },
+  async (a) => {
+    const F = { kg_m3: 1, g_cm3: 1000, g_ml: 1000, kg_l: 1000, lb_ft3: 16.01846337, lb_us_gal: 119.8264273 };
+    const f = F[a.from], t = F[a.to];
+    if (f == null || t == null) return asText({ ok: false, error: "unknown unit", supported: Object.keys(F) });
+    return asText({ ok: true, result: w5r(a.value * f / t), from: a.from, to: a.to, note: "g/cm3, g/ml and kg/litre are numerically equal." });
+  });
+
+tool("flow_rate_convert",
+  "Convert volumetric flow rate between litres per minute (l_min), litres per second (l_s), cubic metres per hour (m3_h), cubic metres per second (m3_s), US gallons per minute (us_gal_min) and cubic feet per minute (ft3_min).",
+  { value: z.number(), from: z.string(), to: z.string() },
+  async (a) => {
+    const F = { l_min: 1, l_s: 60, m3_h: 1000 / 60, m3_s: 60000, us_gal_min: 3.785411784, ft3_min: 28.31684659 };
+    const f = F[a.from], t = F[a.to];
+    if (f == null || t == null) return asText({ ok: false, error: "unknown unit", supported: Object.keys(F) });
+    return asText({ ok: true, result: w5r(a.value * f / t), from: a.from, to: a.to, note: "Base unit is litres per minute." });
+  });
+
+tool("data_rate_convert",
+  "Convert data transfer rates between bits per second (bps, kbps, mbps, gbps; decimal prefixes) and bytes per second (kb_per_s, mb_per_s) plus mebibytes per second (mib_per_s, 1024-based).",
+  { value: z.number(), from: z.string(), to: z.string() },
+  async (a) => {
+    const F = { bps: 1, kbps: 1e3, mbps: 1e6, gbps: 1e9, kb_per_s: 8000, mb_per_s: 8e6, mib_per_s: 8388608 };
+    const f = F[a.from], t = F[a.to];
+    if (f == null || t == null) return asText({ ok: false, error: "unknown unit", supported: Object.keys(F) });
+    return asText({ ok: true, result: w5r(a.value * f / t), from: a.from, to: a.to, note: "Bit rates use decimal prefixes (1 mbps = 1,000,000 bps); mib_per_s is 1024 x 1024 bytes per second." });
+  });
+
+tool("force_convert",
+  "Convert force between newtons (n), kilonewtons (kn), pound-force (lbf), kilogram-force (kgf), dynes (dyn) and ounce-force (ozf).",
+  { value: z.number(), from: z.string(), to: z.string() },
+  async (a) => {
+    const F = { n: 1, kn: 1000, lbf: 4.4482216152605, kgf: 9.80665, dyn: 1e-5, ozf: 0.278013851 };
+    const f = F[a.from], t = F[a.to];
+    if (f == null || t == null) return asText({ ok: false, error: "unknown unit", supported: Object.keys(F) });
+    return asText({ ok: true, result: w5r(a.value * f / t), from: a.from, to: a.to, note: "1 kgf is the force of standard gravity on 1 kg." });
+  });
+
+tool("fuel_consumption_convert",
+  "Convert vehicle fuel consumption between litres per 100 km (l_per_100km), km per litre (km_per_l), US miles per gallon (mpg_us) and Imperial miles per gallon (mpg_uk). Lower l_per_100km is better; higher values of the others are better.",
+  { value: z.number().positive(), from: z.enum(["l_per_100km", "km_per_l", "mpg_us", "mpg_uk"]), to: z.enum(["l_per_100km", "km_per_l", "mpg_us", "mpg_uk"]) },
+  async (a) => {
+    const toKml = (v, u) => u === "km_per_l" ? v : u === "l_per_100km" ? 100 / v : u === "mpg_us" ? v * 0.425143707 : v * 0.35400619;
+    const fromKml = (k, u) => u === "km_per_l" ? k : u === "l_per_100km" ? 100 / k : u === "mpg_us" ? k / 0.425143707 : k / 0.35400619;
+    return asText({ ok: true, result: w5r(fromKml(toKml(a.value, a.from), a.to)), from: a.from, to: a.to });
+  });
+
+tool("cardiac_output_calc",
+  "Cardiac output from heart rate and stroke volume (CO = HR x SV), plus cardiac index when body surface area is given. Physiology estimate for study use, not a medical diagnosis.",
+  { heart_rate_bpm: z.number().positive(), stroke_volume_ml: z.number().positive(), body_surface_area_m2: z.number().positive().optional() },
+  async (a) => {
+    const co = a.heart_rate_bpm * a.stroke_volume_ml / 1000;
+    const out = { ok: true, cardiac_output_l_per_min: w5r4(co) };
+    if (a.body_surface_area_m2) out.cardiac_index_l_per_min_m2 = w5r4(co / a.body_surface_area_m2);
+    return asText(out);
+  });
+
+tool("illuminance_convert",
+  "Convert illuminance between lux (lux), foot-candles (foot_candle), phots (phot) and nox (nox, millilux).",
+  { value: z.number().min(0), from: z.enum(["lux", "foot_candle", "phot", "nox"]), to: z.enum(["lux", "foot_candle", "phot", "nox"]) },
+  async (a) => {
+    const F = { lux: 1, foot_candle: 10.76391042, phot: 10000, nox: 0.001 };
+    return asText({ ok: true, result: w5r(a.value * F[a.from] / F[a.to]), from: a.from, to: a.to });
+  });
+
+tool("sound_level_combine",
+  "Combine multiple incoherent sound levels (dB) into one total level by energy summation: 10*log10 of the sum of 10^(Li/10). Two equal 80 dB sources give about 83 dB, not 160 dB.",
+  { levels_db: z.array(z.number()).min(1).max(100) },
+  async (a) => {
+    const total = 10 * Math.log10(a.levels_db.reduce((s, l) => s + Math.pow(10, l / 10), 0));
+    return asText({ ok: true, total_db: w5r4(total), sources: a.levels_db.length });
+  });
+
+tool("sound_attenuation_calc",
+  "Sound level at a new distance from a point source in free field (inverse-square law): each doubling of distance drops the level by about 6.02 dB.",
+  { level_db: z.number(), from_distance_m: z.number().positive(), to_distance_m: z.number().positive() },
+  async (a) => asText({ ok: true, level_at_target_db: w5r4(a.level_db - 20 * Math.log10(a.to_distance_m / a.from_distance_m)), change_db: w5r4(-20 * Math.log10(a.to_distance_m / a.from_distance_m)) }));
+
+tool("beaufort_scale",
+  "Beaufort wind scale number (0-12) and its Japanese/English label for a wind speed in metres per second (10-minute mean at 10 m, as used by meteorological agencies).",
+  { wind_speed_ms: z.number().min(0) },
+  async (a) => {
+    const T = [[0.3, 0, "Calm / 静穏"], [1.6, 1, "Light air / 至軽風"], [3.4, 2, "Light breeze / 軽風"], [5.5, 3, "Gentle breeze / 軟風"], [8.0, 4, "Moderate breeze / 和風"], [10.8, 5, "Fresh breeze / 疾風"], [13.9, 6, "Strong breeze / 雄風"], [17.2, 7, "Near gale / 強風"], [20.8, 8, "Gale / 疾強風"], [24.5, 9, "Strong gale / 大強風"], [28.5, 10, "Storm / 全強風"], [32.7, 11, "Violent storm / 暴風"], [Infinity, 12, "Hurricane / 颱風"]];
+    const row = T.find(([max]) => a.wind_speed_ms < max) || T[T.length - 1];
+    return asText({ ok: true, wind_speed_ms: a.wind_speed_ms, beaufort: row[1], label: row[2] });
+  });
+
+tool("aqi_pm25_calc",
+  "US EPA Air Quality Index (AQI) from a PM2.5 concentration in ug/m3, using the official breakpoint table with linear interpolation, plus the AQI category name.",
+  { pm25_ug_m3: z.number().min(0).max(500.4) },
+  async (a) => {
+    const B = [[0, 12, 0, 50, "Good"], [12.1, 35.4, 51, 100, "Moderate"], [35.5, 55.4, 101, 150, "Unhealthy for sensitive groups"], [55.5, 150.4, 151, 200, "Unhealthy"], [150.5, 250.4, 201, 300, "Very unhealthy"], [250.5, 350.4, 301, 400, "Hazardous"], [350.5, 500.4, 401, 500, "Hazardous"]];
+    const row = B.find(([lo, hi]) => a.pm25_ug_m3 >= lo && a.pm25_ug_m3 <= hi);
+    const aqi = Math.round((row[3] - row[2]) / (row[1] - row[0]) * (a.pm25_ug_m3 - row[0]) + row[2]);
+    return asText({ ok: true, aqi, category: row[4], note: "US EPA breakpoints for PM2.5 (24-hour average). Japan uses a different environmental standard." });
+  });
+
+tool("humidex_calc",
+  "Canadian humidex (feels-like index for heat and humidity) from air temperature and dew point in Celsius, using the Environment Canada formula.",
+  { temp_c: z.number(), dew_point_c: z.number() },
+  async (a) => {
+    const e = 6.11 * Math.exp(5417.7530 * (1 / 273.16 - 1 / (273.15 + a.dew_point_c)));
+    const h = a.temp_c + 0.5555 * (e - 10);
+    const risk = h < 30 ? "comfortable" : h < 40 ? "some discomfort" : h < 46 ? "great discomfort" : h < 54 ? "dangerous" : "heat stroke imminent";
+    return asText({ ok: true, humidex: w5r2(h), comfort: risk });
+  });
+
+tool("boiling_point_altitude",
+  "Approximate boiling point of water at a given altitude in metres (rule of thumb: about 1 C lower per 285 m of altitude, near sea level). Approximation for cooking and trekking, not engineering use.",
+  { altitude_m: z.number().min(0).max(9000) },
+  async (a) => asText({ ok: true, boiling_point_c: w5r2(100 - a.altitude_m / 285), altitude_m: a.altitude_m, note: "Linear approximation; the exact value also depends on the day's atmospheric pressure." }));
+
+tool("pressure_altitude_calc",
+  "Pressure altitude in metres from static air pressure in hPa, using the International Standard Atmosphere formula (troposphere). Also returns the ISA standard pressure for reference.",
+  { pressure_hpa: z.number().positive().max(1100) },
+  async (a) => asText({ ok: true, altitude_m: w5r2(44330 * (1 - Math.pow(a.pressure_hpa / 1013.25, 0.190284))), pressure_hpa: a.pressure_hpa, isa_sea_level_hpa: 1013.25 }));
+
+tool("hyperfocal_distance_calc",
+  "Hyperfocal distance for a lens: focal length (mm), f-number and circle of confusion (mm, default 0.029 for full frame). Focusing at this distance keeps everything from half of it to infinity acceptably sharp.",
+  { focal_mm: z.number().positive(), f_number: z.number().positive(), coc_mm: z.number().positive().default(0.029) },
+  async (a) => {
+    const h = a.focal_mm * a.focal_mm / (a.f_number * a.coc_mm) + a.focal_mm;
+    return asText({ ok: true, hyperfocal_mm: w5r2(h), hyperfocal_m: w5r4(h / 1000), near_limit_when_focused_there_m: w5r4(h / 2000) });
+  });
+
+tool("exposure_value_calc",
+  "Exposure Value (EV) from aperture f-number and shutter time in seconds: EV at ISO 100 = log2(N^2 / t), plus the EV adjusted for another ISO (each doubling of ISO lowers the EV by 1).",
+  { f_number: z.number().positive(), shutter_seconds: z.number().positive(), iso: z.number().positive().default(100) },
+  async (a) => {
+    const ev100 = Math.log2(a.f_number * a.f_number / a.shutter_seconds);
+    return asText({ ok: true, ev_iso100: w5r4(ev100), ev_at_iso: w5r4(ev100 - Math.log2(a.iso / 100)), iso: a.iso });
+  });
+
+tool("camera_fov_calc",
+  "Camera angle of view (field of view, degrees) from focal length and sensor dimensions: horizontal, vertical and diagonal FOV for a rectilinear lens.",
+  { focal_mm: z.number().positive(), sensor_width_mm: z.number().positive(), sensor_height_mm: z.number().positive() },
+  async (a) => {
+    const fov = (d) => 2 * Math.atan(d / (2 * a.focal_mm)) * 180 / Math.PI;
+    return asText({ ok: true, horizontal_deg: w5r4(fov(a.sensor_width_mm)), vertical_deg: w5r4(fov(a.sensor_height_mm)), diagonal_deg: w5r4(fov(Math.hypot(a.sensor_width_mm, a.sensor_height_mm))) });
+  });
+
+tool("body_surface_area",
+  "Body surface area (BSA) in m2 by the Mosteller formula sqrt(height_cm x weight_kg / 3600), with the Du Bois formula result for comparison. Used in drug dosing and physiology; not a diagnosis.",
+  { height_cm: z.number().positive(), weight_kg: z.number().positive() },
+  async (a) => {
+    const mosteller = Math.sqrt(a.height_cm * a.weight_kg / 3600);
+    const dubois = 0.007184 * Math.pow(a.height_cm, 0.725) * Math.pow(a.weight_kg, 0.425);
+    return asText({ ok: true, bsa_mosteller_m2: w5r4(mosteller), bsa_dubois_m2: w5r4(dubois) });
+  });
+
+tool("creatinine_clearance",
+  "Estimated creatinine clearance (ml/min) by the Cockcroft-Gault equation from age, weight, sex and serum creatinine (mg/dL). Study/estimate use only; not a medical diagnosis or dosing instruction.",
+  { age: z.number().int().min(1).max(120), weight_kg: z.number().positive(), scr_mg_dl: z.number().positive(), sex: z.enum(["male", "female"]) },
+  async (a) => {
+    let v = (140 - a.age) * a.weight_kg / (72 * a.scr_mg_dl);
+    if (a.sex === "female") v *= 0.85;
+    return asText({ ok: true, creatinine_clearance_ml_min: w5r4(v), note: "Cockcroft-Gault estimate. Actual kidney function assessment requires a clinician." });
+  });
+
+tool("blood_pressure_category",
+  "Blood pressure category under the ACC/AHA classification (normal / elevated / stage 1 / stage 2 / hypertensive crisis) from systolic and diastolic values in mmHg. Information only; not a diagnosis.",
+  { systolic_mmhg: z.number().int().min(50).max(300), diastolic_mmhg: z.number().int().min(30).max(200) },
+  async (a) => {
+    const s = a.systolic_mmhg, d = a.diastolic_mmhg;
+    let cat = "normal";
+    if (s > 180 || d > 120) cat = "hypertensive crisis (seek care promptly)";
+    else if (s >= 140 || d >= 90) cat = "stage 2 hypertension";
+    else if (s >= 130 || d >= 80) cat = "stage 1 hypertension";
+    else if (s >= 120) cat = "elevated";
+    return asText({ ok: true, category: cat, systolic_mmhg: s, diastolic_mmhg: d, note: "ACC/AHA categories. Japanese guidelines (JSH) use different thresholds for some ranges." });
+  });
+
+tool("vo2max_rockport_estimate",
+  "VO2max estimate (ml/kg/min) from the Rockport one-mile walk test: age, sex, weight, walk time in minutes and heart rate at the end of the walk. Fitness estimate, not a medical measurement.",
+  { age: z.number().int().min(10).max(100), sex: z.enum(["male", "female"]), weight_kg: z.number().positive(), walk_time_min: z.number().positive(), heart_rate_bpm: z.number().positive() },
+  async (a) => {
+    const lb = a.weight_kg * 2.2046226218;
+    const v = 132.853 - 0.0769 * lb - 0.3877 * a.age + 6.315 * (a.sex === "male" ? 1 : 0) - 3.2649 * a.walk_time_min - 0.1565 * a.heart_rate_bpm;
+    return asText({ ok: true, vo2max_ml_kg_min: w5r2(v), note: "Rockport Fitness Walking Test equation (Kline et al., 1987), weight converted from kg to lb." });
+  });
+
+tool("steps_distance_calc",
+  "Distance covered from a step count and stride length: total kilometres, plus the step count needed per kilometre at that stride.",
+  { steps: z.number().int().min(0), stride_cm: z.number().positive() },
+  async (a) => asText({ ok: true, distance_km: w5r4(a.steps * a.stride_cm / 100000), steps_per_km: Math.round(100000 / a.stride_cm) }));
+
+tool("met_calories_calc",
+  "Calories burned from an activity's MET value, body weight and duration: kcal = MET x 3.5 x weight_kg / 200 x minutes.",
+  { met: z.number().positive(), weight_kg: z.number().positive(), time_min: z.number().positive() },
+  async (a) => asText({ ok: true, calories_kcal: w5r2(a.met * 3.5 * a.weight_kg / 200 * a.time_min), per_hour_kcal: w5r2(a.met * 3.5 * a.weight_kg / 200 * 60) }));
+
+tool("pure_alcohol_calc",
+  "Pure alcohol (ethanol) content of a drink from its volume and ABV: grams of ethanol (density 0.789 g/ml) and the number of Japanese standard units (20 g of pure alcohol each). alcohol_calc estimates blood alcohol; this one only measures the drink itself.",
+  { volume_ml: z.number().positive(), abv_percent: z.number().min(0).max(100) },
+  async (a) => {
+    const g = a.volume_ml * a.abv_percent / 100 * 0.789;
+    return asText({ ok: true, pure_alcohol_g: w5r4(g), jp_standard_units_20g: w5r4(g / 20) });
+  });
+
+tool("tip_calc",
+  "Restaurant tip calculation: tip amount and total for a bill and tip percentage, with an optional per-person split.",
+  { total_jpy: z.number().min(0), tip_percent: z.number().min(0).max(100), people: z.number().int().min(1).default(1) },
+  async (a) => {
+    const tip = Math.round(a.total_jpy * a.tip_percent / 100);
+    const total = a.total_jpy + tip;
+    return asText({ ok: true, tip_jpy: tip, total_jpy: total, per_person_jpy: Math.round(total / a.people * 100) / 100 });
+  });
+
+tool("ratio_split_calc",
+  "Split an amount into parts proportional to a list of ratios (e.g. 10000 yen in the ratio 1:2:3). Parts are rounded to 2 decimals; the last part absorbs rounding residue so the parts sum exactly to the amount.",
+  { amount: z.number().min(0), ratios: z.array(z.number().positive()).min(2).max(50) },
+  async (a) => {
+    const sum = a.ratios.reduce((s, r) => s + r, 0);
+    const parts = a.ratios.map((r) => Math.round(a.amount * r / sum * 100) / 100);
+    const diff = Math.round((a.amount - parts.reduce((s, p) => s + p, 0)) * 100) / 100;
+    parts[parts.length - 1] = Math.round((parts[parts.length - 1] + diff) * 100) / 100;
+    return asText({ ok: true, parts, total: a.amount });
+  });
+
+tool("proportion_calc",
+  "Solve a proportion a : b = c : x for the unknown x (= b x c / a). For scaling, map distances, mixture ratios and similar direct-proportion problems.",
+  { a: z.number(), b: z.number(), c: z.number() },
+  async (a) => {
+    if (a.a === 0) return asText({ ok: false, error: "a must not be 0" });
+    return asText({ ok: true, x: w5r(a.b * a.c / a.a) });
+  });
+
+tool("discount_stack_calc",
+  "Apply several percentage discounts in sequence to a price (e.g. 10% off, then a further 20% off is 28% off in total, not 30%), returning the final price and the effective total discount rate.",
+  { price_jpy: z.number().min(0), discounts: z.array(z.number().min(0).max(100)).min(1).max(10) },
+  async (a) => {
+    let p = a.price_jpy;
+    for (const d of a.discounts) p *= (1 - d / 100);
+    const final = Math.floor(p);
+    return asText({ ok: true, final_price_jpy: final, effective_discount_percent: a.price_jpy ? w5r4((1 - final / a.price_jpy) * 100) : 0, saved_jpy: a.price_jpy - final });
+  });
+
+tool("harmonic_mean",
+  "Harmonic mean of positive values (the right average for rates and speeds over equal distances, e.g. average speed of a round trip), with the arithmetic mean for comparison.",
+  { values: z.array(z.number().positive()).min(1) },
+  async (a) => {
+    const hm = a.values.length / a.values.reduce((s, v) => s + 1 / v, 0);
+    const am = a.values.reduce((s, v) => s + v, 0) / a.values.length;
+    return asText({ ok: true, harmonic_mean: w5r(hm), arithmetic_mean: w5r(am) });
+  });
+
+tool("waist_height_ratio",
+  "Waist-to-height ratio (WHtR) from waist and height in cm, with the common risk bands (below 0.4 low, 0.4-0.49 healthy, 0.5-0.59 increased, 0.6+ high). Screening indicator, not a diagnosis.",
+  { waist_cm: z.number().positive(), height_cm: z.number().positive() },
+  async (a) => {
+    const r = a.waist_cm / a.height_cm;
+    const band = r < 0.4 ? "low" : r < 0.5 ? "healthy" : r < 0.6 ? "increased" : "high";
+    return asText({ ok: true, ratio: w5r4(r), band, note: "Keep your waist below half your height is the common rule of thumb." });
+  });
+
+tool("child_height_predict",
+  "Predicted adult height of a child by the mid-parental (target height) method: boys (father + mother + 13) / 2, girls (father + mother - 13) / 2, in cm, with the usual +/- 8.5 cm range. Statistical estimate, not a medical prediction.",
+  { father_height_cm: z.number().positive(), mother_height_cm: z.number().positive(), sex: z.enum(["male", "female"]) },
+  async (a) => {
+    const h = (a.father_height_cm + a.mother_height_cm + (a.sex === "male" ? 13 : -13)) / 2;
+    return asText({ ok: true, predicted_cm: w5r2(h), range_cm: [w5r2(h - 8.5), w5r2(h + 8.5)] });
+  });
+
+tool("solar_generation_estimate",
+  "Solar panel generation estimate: panel rated watts x peak sun hours per day x days, reduced by a system loss percentage (default 15% for inverter, wiring, temperature and soiling losses).",
+  { panel_watts: z.number().positive(), sun_hours_per_day: z.number().positive(), days: z.number().int().min(1), system_loss_percent: z.number().min(0).max(90).default(15) },
+  async (a) => {
+    const kwh = a.panel_watts * a.sun_hours_per_day * a.days * (1 - a.system_loss_percent / 100) / 1000;
+    return asText({ ok: true, generation_kwh: w5r4(kwh), per_day_kwh: w5r4(kwh / a.days) });
+  });
+
+tool("appliance_electricity_cost",
+  "Electricity cost of one appliance from its wattage and usage pattern (hours per day x days), at a given yen-per-kWh rate. electric_estimate prices a whole bill from total kWh; this one starts from a single device's watts.",
+  { watts: z.number().min(0), hours_per_day: z.number().min(0).max(24), days: z.number().int().min(1), rate_per_kwh: z.number().min(0) },
+  async (a) => {
+    const kwh = a.watts * a.hours_per_day * a.days / 1000;
+    return asText({ ok: true, kwh: w5r4(kwh), cost_jpy: Math.round(kwh * a.rate_per_kwh) });
+  });
+
+tool("tile_calc",
+  "Floor/wall tiles needed for an area: tile count from the area and one tile's size in cm, plus a waste (cutting/breakage) percentage, rounded up.",
+  { area_m2: z.number().positive(), tile_width_cm: z.number().positive(), tile_height_cm: z.number().positive(), waste_percent: z.number().min(0).max(100).default(10) },
+  async (a) => {
+    const per = a.area_m2 / (a.tile_width_cm * a.tile_height_cm / 10000);
+    return asText({ ok: true, tiles_exact: w5r2(per), tiles_needed: Math.ceil(per * (1 + a.waste_percent / 100)) });
+  });
+
+tool("concrete_slab_calc",
+  "Concrete volume for a rectangular slab (length x width x depth in metres): cubic metres, litres, and the approximate number of 25 kg dry-mix bags (about 12.5 litres of placed concrete per bag, a common rule of thumb).",
+  { length_m: z.number().positive(), width_m: z.number().positive(), depth_m: z.number().positive() },
+  async (a) => {
+    const m3 = a.length_m * a.width_m * a.depth_m;
+    return asText({ ok: true, volume_m3: w5r4(m3), volume_liters: w5r2(m3 * 1000), bags_25kg_approx: Math.ceil(m3 * 1000 / 12.5) });
+  });
+
+tool("flooring_pack_calc",
+  "Packs of flooring needed for a room: room length x width (m) divided by the coverage per pack (m2), with a waste percentage, rounded up to whole packs.",
+  { length_m: z.number().positive(), width_m: z.number().positive(), pack_coverage_m2: z.number().positive(), waste_percent: z.number().min(0).max(100).default(10) },
+  async (a) => {
+    const area = a.length_m * a.width_m;
+    return asText({ ok: true, area_m2: w5r4(area), packs_needed: Math.ceil(area * (1 + a.waste_percent / 100) / a.pack_coverage_m2) });
+  });
+
+tool("wallpaper_roll_calc",
+  "Wallpaper rolls needed for a room: wall perimeter x wall height, divided by the usable area of one roll (roll width x length, reduced by a pattern-matching efficiency factor, default 0.85). Ceiling not included.",
+  { wall_perimeter_m: z.number().positive(), wall_height_m: z.number().positive(), roll_width_m: z.number().positive(), roll_length_m: z.number().positive(), efficiency: z.number().min(0.1).max(1).default(0.85) },
+  async (a) => {
+    const wall = a.wall_perimeter_m * a.wall_height_m;
+    const per = a.roll_width_m * a.roll_length_m * a.efficiency;
+    return asText({ ok: true, wall_area_m2: w5r4(wall), usable_per_roll_m2: w5r4(per), rolls_needed: Math.ceil(wall / per) });
+  });
+
+tool("battery_charge_time_calc",
+  "Battery charging time estimate: capacity (mAh) divided by charge current (mA) and a charging efficiency (default 85%), in hours. A first approximation; real charging tapers near full.",
+  { capacity_mah: z.number().positive(), charge_current_ma: z.number().positive(), efficiency_percent: z.number().min(1).max(100).default(85) },
+  async (a) => {
+    const h = a.capacity_mah / (a.charge_current_ma * a.efficiency_percent / 100);
+    return asText({ ok: true, charge_hours: w5r4(h), charge_minutes: Math.round(h * 60) });
+  });
+
+tool("ev_range_estimate",
+  "Electric vehicle range estimate: usable battery capacity (kWh) divided by energy consumption (Wh/km), returning range in km. Optionally the range left at a given state of charge percentage.",
+  { battery_kwh: z.number().positive(), consumption_wh_per_km: z.number().positive(), state_of_charge_percent: z.number().min(0).max(100).default(100) },
+  async (a) => {
+    const full = a.battery_kwh * 1000 / a.consumption_wh_per_km;
+    return asText({ ok: true, range_full_km: w5r2(full), range_at_soc_km: w5r2(full * a.state_of_charge_percent / 100) });
+  });
+
+tool("tire_size_compare",
+  "Compare two tire sizes (e.g. 195/65R15 vs 205/55R16): overall diameter, circumference and revolutions per km for each, the diameter difference percentage, and the true speed when the speedometer (calibrated for size A) reads 100 km/h on size B. tire_size_parse only parses one size; this compares two.",
+  { size_a: z.string().min(5), size_b: z.string().min(5) },
+  async (a) => {
+    const parse = (s) => { const m = String(s).toUpperCase().match(/^(\d+)\/(\d+)R(\d+(?:\.\d+)?)$/); if (!m) return null; const width = +m[1], aspect = +m[2], rim = +m[3]; const dia = rim * 25.4 + 2 * width * aspect / 100; return { dia, circ: Math.PI * dia }; };
+    const A = parse(a.size_a), B = parse(a.size_b);
+    if (!A || !B) return asText({ ok: false, error: "sizes must look like 195/65R15" });
+    return asText({ ok: true, a: { diameter_mm: w5r2(A.dia), circumference_mm: w5r2(A.circ), revs_per_km: w5r2(1000000 / A.circ) }, b: { diameter_mm: w5r2(B.dia), circumference_mm: w5r2(B.circ), revs_per_km: w5r2(1000000 / B.circ) }, diameter_diff_percent: w5r4((B.dia / A.dia - 1) * 100), true_speed_when_meter_100_kmh: w5r2(100 * B.dia / A.dia) });
+  });
+
+tool("bicycle_gear_calc",
+  "Bicycle gearing: gear ratio, development (metres travelled per crank revolution) and speed at a given cadence, from chainring and cog teeth and wheel diameter in metres.",
+  { chainring: z.number().positive(), cog: z.number().positive(), wheel_diameter_m: z.number().positive(), cadence_rpm: z.number().positive().default(90) },
+  async (a) => {
+    const ratio = a.chainring / a.cog;
+    const dev = ratio * Math.PI * a.wheel_diameter_m;
+    return asText({ ok: true, gear_ratio: w5r4(ratio), development_m: w5r4(dev), speed_kmh_at_cadence: w5r4(dev * a.cadence_rpm * 60 / 1000) });
+  });
+
+tool("swolf_calc",
+  "Swimming SWOLF score for one pool length (time in seconds + stroke count for that length; lower is more efficient), with pace per 100 m derived from the length and time.",
+  { pool_length_m: z.number().positive(), time_sec: z.number().positive(), strokes: z.number().int().min(0) },
+  async (a) => asText({ ok: true, swolf: a.time_sec + a.strokes, pace_per_100m_sec: w5r2(a.time_sec * 100 / a.pool_length_m) }));
+
+tool("rowing_split_calc",
+  "Rowing/erg split: pace per 500 m from a total distance and time, plus the average speed in km/h.",
+  { distance_m: z.number().positive(), time_sec: z.number().positive() },
+  async (a) => asText({ ok: true, split_500m_sec: w5r4(a.time_sec * 500 / a.distance_m), speed_kmh: w5r4(a.distance_m / a.time_sec * 3.6) }));
+
+tool("co2_emission_calc",
+  "CO2 emissions estimate from an energy amount, using common Japanese emission factors: electricity 0.434 kg/kWh, gasoline 2.32 kg/L, kerosene 2.49 kg/L, city gas 2.23 kg/m3, LPG 3.00 kg/kg. Factors are national-average approximations and change over time.",
+  { source: z.enum(["electricity_kwh", "gasoline_l", "kerosene_l", "city_gas_m3", "lpg_kg"]), quantity: z.number().min(0) },
+  async (a) => {
+    const F = { electricity_kwh: 0.434, gasoline_l: 2.32, kerosene_l: 2.49, city_gas_m3: 2.23, lpg_kg: 3.00 };
+    return asText({ ok: true, co2_kg: w5r4(a.quantity * F[a.source]), factor_kg_per_unit: F[a.source], source: a.source });
+  });
+
+tool("travel_time_with_stops",
+  "Total travel time for a trip: driving/riding time from distance and average speed, plus a number of stops of a given length each.",
+  { distance_km: z.number().min(0), speed_kmh: z.number().positive(), stop_count: z.number().int().min(0).default(0), stop_minutes_each: z.number().min(0).default(0) },
+  async (a) => {
+    const drive = a.distance_km / a.speed_kmh;
+    const total = drive + a.stop_count * a.stop_minutes_each / 60;
+    return asText({ ok: true, driving_hours: w5r4(drive), total_hours: w5r4(total), total_minutes: Math.round(total * 60) });
+  });
+
+tool("rainwater_harvest_calc",
+  "Rainwater collected from a roof: roof area (m2) x rainfall (mm) x runoff coefficient (0-1, default 0.8) = litres collected.",
+  { roof_area_m2: z.number().positive(), rainfall_mm: z.number().min(0), runoff_coefficient: z.number().min(0).max(1).default(0.8) },
+  async (a) => asText({ ok: true, collected_liters: w5r2(a.roof_area_m2 * a.rainfall_mm * a.runoff_coefficient) }));
+
+tool("pool_volume_calc",
+  "Rectangular pool / tank water volume from length, width and average depth in metres: cubic metres, litres, and the weight of the water in kg (1 litre = 1 kg).",
+  { length_m: z.number().positive(), width_m: z.number().positive(), avg_depth_m: z.number().positive() },
+  async (a) => {
+    const m3 = a.length_m * a.width_m * a.avg_depth_m;
+    return asText({ ok: true, volume_m3: w5r4(m3), liters: w5r2(m3 * 1000), water_weight_kg: w5r2(m3 * 1000) });
+  });
+
+
+// ---------- Wave 2 chunk 2: math / statistics / geometry ----------
+tool("covariance_calc",
+  "Covariance of two paired series: population covariance (divide by n) and sample covariance (divide by n-1), with both means. correlation_calc gives the normalized coefficient; this gives the raw covariance.",
+  { x_values: z.array(z.number()).min(2), y_values: z.array(z.number()).min(2) },
+  async (a) => {
+    if (a.x_values.length !== a.y_values.length) return asText({ ok: false, error: "x_values and y_values must have the same length" });
+    const n = a.x_values.length, mx = a.x_values.reduce((s, v) => s + v, 0) / n, my = a.y_values.reduce((s, v) => s + v, 0) / n;
+    const s = a.x_values.reduce((acc, x, i) => acc + (x - mx) * (a.y_values[i] - my), 0);
+    return asText({ ok: true, mean_x: w5r(mx), mean_y: w5r(my), population_covariance: w5r(s / n), sample_covariance: w5r(s / (n - 1)) });
+  });
+
+tool("skewness_calc",
+  "Skewness of a series (Fisher-Pearson moment coefficient m3 / m2^1.5, population form): positive means a long right tail, negative a long left tail, near 0 means symmetric.",
+  { values: z.array(z.number()).min(2) },
+  async (a) => {
+    const n = a.values.length, m = a.values.reduce((s, v) => s + v, 0) / n;
+    const m2 = a.values.reduce((s, v) => s + (v - m) ** 2, 0) / n, m3 = a.values.reduce((s, v) => s + (v - m) ** 3, 0) / n;
+    if (m2 === 0) return asText({ ok: false, error: "skewness is undefined when all values are equal" });
+    return asText({ ok: true, skewness: w5r(m3 / Math.pow(m2, 1.5)), mean: w5r(m) });
+  });
+
+tool("kurtosis_calc",
+  "Excess kurtosis of a series (population form, m4 / m2^2 - 3): 0 matches a normal distribution, positive means heavier tails / sharper peak, negative means flatter.",
+  { values: z.array(z.number()).min(2) },
+  async (a) => {
+    const n = a.values.length, m = a.values.reduce((s, v) => s + v, 0) / n;
+    const m2 = a.values.reduce((s, v) => s + (v - m) ** 2, 0) / n, m4 = a.values.reduce((s, v) => s + (v - m) ** 4, 0) / n;
+    if (m2 === 0) return asText({ ok: false, error: "kurtosis is undefined when all values are equal" });
+    return asText({ ok: true, excess_kurtosis: w5r(m4 / (m2 * m2) - 3), kurtosis: w5r(m4 / (m2 * m2)), mean: w5r(m) });
+  });
+
+tool("coefficient_of_variation_calc",
+  "Coefficient of variation (CV) of a series: standard deviation divided by the mean, as a percentage. A unit-free measure of relative spread for comparing variability across datasets with different scales.",
+  { values: z.array(z.number()).min(2) },
+  async (a) => {
+    const n = a.values.length, m = a.values.reduce((s, v) => s + v, 0) / n;
+    if (m === 0) return asText({ ok: false, error: "CV is undefined when the mean is 0" });
+    const sd = Math.sqrt(a.values.reduce((s, v) => s + (v - m) ** 2, 0) / n);
+    return asText({ ok: true, mean: w5r(m), stddev_population: w5r(sd), cv_percent: w5r4(sd / Math.abs(m) * 100) });
+  });
+
+tool("spearman_correlation_calc",
+  "Spearman rank correlation of two paired series (Pearson correlation of the ranks, average ranks for ties): measures any monotonic relationship, not only linear ones.",
+  { x_values: z.array(z.number()).min(2), y_values: z.array(z.number()).min(2) },
+  async (a) => {
+    if (a.x_values.length !== a.y_values.length) return asText({ ok: false, error: "x_values and y_values must have the same length" });
+    const ranks = (arr) => { const sorted = arr.map((v, i) => [v, i]).sort((p, q) => p[0] - q[0]); const out = new Array(arr.length); let i = 0; while (i < sorted.length) { let j = i; while (j + 1 < sorted.length && sorted[j + 1][0] === sorted[i][0]) j++; const avg = (i + j) / 2 + 1; for (let k = i; k <= j; k++) out[sorted[k][1]] = avg; i = j + 1; } return out; };
+    const rx = ranks(a.x_values), ry = ranks(a.y_values), n = rx.length;
+    const mx = rx.reduce((s, v) => s + v, 0) / n, my = ry.reduce((s, v) => s + v, 0) / n;
+    const cov = rx.reduce((s, v, i) => s + (v - mx) * (ry[i] - my), 0);
+    const dx = Math.sqrt(rx.reduce((s, v) => s + (v - mx) ** 2, 0)), dy = Math.sqrt(ry.reduce((s, v) => s + (v - my) ** 2, 0));
+    if (!dx || !dy) return asText({ ok: false, error: "undefined when one series is constant" });
+    return asText({ ok: true, spearman_rho: w5r(cov / (dx * dy)) });
+  });
+
+tool("quadratic_regression_calc",
+  "Least-squares quadratic fit y = a x^2 + b x + c for paired data, with R-squared and an optional prediction at predict_x. linear_regression fits a straight line; this fits a parabola.",
+  { x_values: z.array(z.number()).min(3), y_values: z.array(z.number()).min(3), predict_x: z.number().optional() },
+  async (a) => {
+    if (a.x_values.length !== a.y_values.length) return asText({ ok: false, error: "x_values and y_values must have the same length" });
+    const n = a.x_values.length;
+    let sx = 0, sx2 = 0, sx3 = 0, sx4 = 0, sy = 0, sxy = 0, sx2y = 0;
+    for (let i = 0; i < n; i++) { const x = a.x_values[i], y = a.y_values[i]; sx += x; sx2 += x * x; sx3 += x ** 3; sx4 += x ** 4; sy += y; sxy += x * y; sx2y += x * x * y; }
+    const M = [[sx4, sx3, sx2, sx2y], [sx3, sx2, sx, sxy], [sx2, sx, n, sy]];
+    for (let c = 0; c < 3; c++) { let p = c; for (let r = c + 1; r < 3; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r; if (!M[p][c]) return asText({ ok: false, error: "singular system (x values do not determine a unique parabola)" }); [M[c], M[p]] = [M[p], M[c]]; for (let r = 0; r < 3; r++) { if (r === c) continue; const f = M[r][c] / M[c][c]; for (let k = c; k < 4; k++) M[r][k] -= f * M[c][k]; } }
+    const A = M[0][3] / M[0][0], B = M[1][3] / M[1][1], C = M[2][3] / M[2][2];
+    const my = sy / n; let ssr = 0, sst = 0;
+    for (let i = 0; i < n; i++) { const pred = A * a.x_values[i] ** 2 + B * a.x_values[i] + C; ssr += (a.y_values[i] - pred) ** 2; sst += (a.y_values[i] - my) ** 2; }
+    const out = { ok: true, a: w5r(A), b: w5r(B), c: w5r(C), r_squared: sst ? w5r(1 - ssr / sst) : 1 };
+    if (a.predict_x != null) out.predicted_y = w5r(A * a.predict_x ** 2 + B * a.predict_x + C);
+    return asText(out);
+  });
+
+tool("exponential_regression_calc",
+  "Least-squares exponential fit y = a * e^(b x) for paired data with positive y (linear regression of ln y on x), with R-squared on the log scale and an optional prediction.",
+  { x_values: z.array(z.number()).min(2), y_values: z.array(z.number().positive()).min(2), predict_x: z.number().optional() },
+  async (a) => {
+    if (a.x_values.length !== a.y_values.length) return asText({ ok: false, error: "x_values and y_values must have the same length" });
+    const n = a.x_values.length, ly = a.y_values.map((v) => Math.log(v));
+    const mx = a.x_values.reduce((s, v) => s + v, 0) / n, my = ly.reduce((s, v) => s + v, 0) / n;
+    const sxy = a.x_values.reduce((s, v, i) => s + (v - mx) * (ly[i] - my), 0), sxx = a.x_values.reduce((s, v) => s + (v - mx) ** 2, 0);
+    if (!sxx) return asText({ ok: false, error: "x values are constant" });
+    const b = sxy / sxx, A = Math.exp(my - b * mx);
+    let ssr = 0, sst = 0; for (let i = 0; i < n; i++) { const pred = my + b * (a.x_values[i] - mx); ssr += (ly[i] - pred) ** 2; sst += (ly[i] - my) ** 2; }
+    const out = { ok: true, a: w5r4(A), b: w5r4(b), r_squared_log_scale: sst ? w5r4(1 - ssr / sst) : 1 };
+    if (a.predict_x != null) out.predicted_y = w5r4(A * Math.exp(b * a.predict_x));
+    return asText(out);
+  });
+
+tool("moving_median_calc",
+  "Moving (rolling) median of a series for a given window size: one median per full window, in order. More robust to spikes than moving_average.",
+  { values: z.array(z.number()).min(1), window: z.number().int().min(1) },
+  async (a) => {
+    if (a.window > a.values.length) return asText({ ok: false, error: "window is larger than the series" });
+    const med = (arr) => { const s = [...arr].sort((x, y) => x - y); return s.length % 2 ? s[Math.floor(s.length / 2)] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2; };
+    const out = []; for (let i = 0; i + a.window <= a.values.length; i++) out.push(w5r(med(a.values.slice(i, i + a.window))));
+    return asText({ ok: true, window: a.window, medians: out });
+  });
+
+tool("cumulative_sum_calc",
+  "Cumulative (running) sums of a series: each output entry is the total of all values up to that point, plus the grand total.",
+  { values: z.array(z.number()).min(1) },
+  async (a) => { let s = 0; const out = a.values.map((v) => w5r(s += v)); return asText({ ok: true, cumulative: out, total: w5r(s) }); });
+
+tool("difference_series_calc",
+  "First differences of a series (each value minus the previous one) and the percentage change at each step. For growth, returns and change analysis.",
+  { values: z.array(z.number()).min(2) },
+  async (a) => {
+    const diffs = [], pcts = [];
+    for (let i = 1; i < a.values.length; i++) { diffs.push(w5r(a.values[i] - a.values[i - 1])); pcts.push(a.values[i - 1] !== 0 ? w5r4((a.values[i] - a.values[i - 1]) / Math.abs(a.values[i - 1]) * 100) : null); }
+    return asText({ ok: true, differences: diffs, percent_changes: pcts });
+  });
+
+tool("minmax_normalize_calc",
+  "Min-max normalization of a series into a target range (default 0 to 1): (v - min) / (max - min) scaled to the range. A constant series maps to the range minimum.",
+  { values: z.array(z.number()).min(1), new_min: z.number().default(0), new_max: z.number().default(1) },
+  async (a) => {
+    const lo = Math.min(...a.values), hi = Math.max(...a.values), span = hi - lo;
+    const out = a.values.map((v) => span === 0 ? a.new_min : w5r(a.new_min + (v - lo) / span * (a.new_max - a.new_min)));
+    return asText({ ok: true, normalized: out, source_min: lo, source_max: hi });
+  });
+
+tool("standardize_calc",
+  "Standardize a series to z-scores using its own population mean and standard deviation (each value becomes how many SDs it is from the series mean). z_score_calc scores one value against given parameters; this uses the dataset itself.",
+  { values: z.array(z.number()).min(2) },
+  async (a) => {
+    const n = a.values.length, m = a.values.reduce((s, v) => s + v, 0) / n;
+    const sd = Math.sqrt(a.values.reduce((s, v) => s + (v - m) ** 2, 0) / n);
+    if (!sd) return asText({ ok: false, error: "standard deviation is 0 (all values equal)" });
+    return asText({ ok: true, mean: w5r(m), stddev_population: w5r(sd), z_scores: a.values.map((v) => w5r((v - m) / sd)) });
+  });
+
+tool("softmax_calc",
+  "Softmax of a list of numbers: exponentiated values normalized to probabilities that sum to 1 (numerically stable, max subtracted first). Used for classifier outputs and attention weights.",
+  { values: z.array(z.number()).min(1).max(10000) },
+  async (a) => {
+    const mx = Math.max(...a.values);
+    const exps = a.values.map((v) => Math.exp(v - mx)), sum = exps.reduce((s, v) => s + v, 0);
+    return asText({ ok: true, probabilities: exps.map((v) => w5r(v / sum)) });
+  });
+
+tool("logit_sigmoid_calc",
+  "Logistic sigmoid and its inverse (logit): mode 'sigmoid' maps a real number x to 1 / (1 + e^-x); mode 'logit' maps a probability p to ln(p / (1 - p)).",
+  { mode: z.enum(["sigmoid", "logit"]), value: z.number() },
+  async (a) => {
+    if (a.mode === "sigmoid") return asText({ ok: true, result: w5r(1 / (1 + Math.exp(-a.value))) });
+    if (a.value <= 0 || a.value >= 1) return asText({ ok: false, error: "logit needs a probability strictly between 0 and 1" });
+    return asText({ ok: true, result: w5r(Math.log(a.value / (1 - a.value))) });
+  });
+
+tool("entropy_calc",
+  "Shannon entropy of a probability distribution, in bits (base 2) and nats (base e). The distribution is normalized first if its entries do not sum to 1.",
+  { probabilities: z.array(z.number().min(0)).min(1) },
+  async (a) => {
+    const sum = a.probabilities.reduce((s, v) => s + v, 0);
+    if (sum <= 0) return asText({ ok: false, error: "probabilities must sum to a positive value" });
+    let hb = 0, hn = 0;
+    for (const raw of a.probabilities) { if (!raw) continue; const p = raw / sum; hb -= p * Math.log2(p); hn -= p * Math.log(p); }
+    return asText({ ok: true, entropy_bits: w5r(hb), entropy_nats: w5r(hn), max_bits_for_this_size: w5r(Math.log2(a.probabilities.length)) });
+  });
+
+tool("kl_divergence_calc",
+  "Kullback-Leibler divergence D(P || Q) in bits between two probability distributions of the same length (normalized first if needed). Zero entries in Q where P is positive make the divergence infinite and return an error.",
+  { p_values: z.array(z.number().min(0)).min(1), q_values: z.array(z.number().min(0)).min(1) },
+  async (a) => {
+    if (a.p_values.length !== a.q_values.length) return asText({ ok: false, error: "p_values and q_values must have the same length" });
+    const sp = a.p_values.reduce((s, v) => s + v, 0), sq = a.q_values.reduce((s, v) => s + v, 0);
+    if (sp <= 0 || sq <= 0) return asText({ ok: false, error: "distributions must sum to a positive value" });
+    let d = 0;
+    for (let i = 0; i < a.p_values.length; i++) { const p = a.p_values[i] / sp, q = a.q_values[i] / sq; if (p === 0) continue; if (q === 0) return asText({ ok: false, error: "Q has a zero where P is positive: divergence is infinite" }); d += p * Math.log2(p / q); }
+    return asText({ ok: true, kl_divergence_bits: w5r(d) });
+  });
+
+tool("gini_coefficient_calc",
+  "Gini coefficient of a list of non-negative values (income, wealth, sizes): 0 means perfectly equal, approaching 1 means maximally unequal. Computed as the mean absolute difference divided by twice the mean.",
+  { values: z.array(z.number().min(0)).min(2) },
+  async (a) => {
+    const n = a.values.length, m = a.values.reduce((s, v) => s + v, 0) / n;
+    if (m === 0) return asText({ ok: false, error: "Gini is undefined when the mean is 0" });
+    let mad = 0; for (const x of a.values) for (const y of a.values) mad += Math.abs(x - y);
+    return asText({ ok: true, gini: w5r(mad / (2 * n * n * m)), mean: w5r(m) });
+  });
+
+tool("herfindahl_index_calc",
+  "Herfindahl-Hirschman Index (HHI) of market concentration from market shares in percent: sum of squared shares on the 0-10000 scale, with the US DOJ bands (below 1500 competitive, 1500-2500 moderately concentrated, above 2500 highly concentrated).",
+  { shares_percent: z.array(z.number().min(0)).min(1) },
+  async (a) => {
+    const hhi = a.shares_percent.reduce((s, v) => s + v * v, 0);
+    const band = hhi < 1500 ? "competitive" : hhi <= 2500 ? "moderately concentrated" : "highly concentrated";
+    return asText({ ok: true, hhi: w5r2(hhi), hhi_normalized_0_1: w5r(hhi / 10000), band });
+  });
+
+tool("distance_nd_calc",
+  "Euclidean distance between two points of any dimension (arrays of equal length), plus the midpoint. distance_points is the 2D version with slope; this one is dimension-general.",
+  { point_a: z.array(z.number()).min(1), point_b: z.array(z.number()).min(1) },
+  async (a) => {
+    if (a.point_a.length !== a.point_b.length) return asText({ ok: false, error: "points must have the same dimension" });
+    const d = Math.sqrt(a.point_a.reduce((s, v, i) => s + (v - a.point_b[i]) ** 2, 0));
+    return asText({ ok: true, distance: w5r(d), midpoint: a.point_a.map((v, i) => w5r((v + a.point_b[i]) / 2)) });
+  });
+
+tool("manhattan_distance_calc",
+  "Manhattan (taxicab / L1) distance between two points of any dimension: the sum of absolute coordinate differences, i.e. the path length on a grid.",
+  { point_a: z.array(z.number()).min(1), point_b: z.array(z.number()).min(1) },
+  async (a) => {
+    if (a.point_a.length !== a.point_b.length) return asText({ ok: false, error: "points must have the same dimension" });
+    return asText({ ok: true, distance: w5r(a.point_a.reduce((s, v, i) => s + Math.abs(v - a.point_b[i]), 0)) });
+  });
+
+tool("cosine_similarity_calc",
+  "Cosine similarity of two vectors (dot product divided by the product of magnitudes, -1 to 1), with the angle between them in degrees.",
+  { vector_a: z.array(z.number()).min(1), vector_b: z.array(z.number()).min(1) },
+  async (a) => {
+    if (a.vector_a.length !== a.vector_b.length) return asText({ ok: false, error: "vectors must have the same length" });
+    const dot = a.vector_a.reduce((s, v, i) => s + v * a.vector_b[i], 0);
+    const ma = Math.sqrt(a.vector_a.reduce((s, v) => s + v * v, 0)), mb = Math.sqrt(a.vector_b.reduce((s, v) => s + v * v, 0));
+    if (!ma || !mb) return asText({ ok: false, error: "undefined for a zero vector" });
+    const cos = dot / (ma * mb);
+    return asText({ ok: true, similarity: w5r(cos), angle_deg: w5r4(Math.acos(Math.min(1, Math.max(-1, cos))) * 180 / Math.PI) });
+  });
+
+tool("jaccard_similarity_calc",
+  "Jaccard similarity of two sets (given as arrays; duplicates are ignored): size of the intersection divided by size of the union, with both sizes returned.",
+  { set_a: z.array(z.string()).max(10000), set_b: z.array(z.string()).max(10000) },
+  async (a) => {
+    const A = new Set(a.set_a), B = new Set(a.set_b);
+    const inter = [...A].filter((x) => B.has(x)).length, union = new Set([...A, ...B]).size;
+    return asText({ ok: true, intersection_size: inter, union_size: union, jaccard: union ? w5r(inter / union) : 1 });
+  });
+
+tool("hamming_distance_calc",
+  "Hamming distance between two equal-length strings: the number of positions at which the characters differ.",
+  { a: z.string().min(1), b: z.string().min(1) },
+  async (a) => {
+    const A = [...a.a], B = [...a.b];
+    if (A.length !== B.length) return asText({ ok: false, error: "strings must have the same length" });
+    let d = 0; for (let i = 0; i < A.length; i++) if (A[i] !== B[i]) d++;
+    return asText({ ok: true, distance: d, length: A.length, similarity: w5r(1 - d / A.length) });
+  });
+
+tool("dice_bigram_similarity_calc",
+  "Sorensen-Dice similarity of two strings over their character bigrams (the classic string-similarity metric used by string-similarity libraries): 2 x shared bigrams / total bigrams. Case-sensitive; whitespace is removed first.",
+  { a: z.string(), b: z.string() },
+  async (a) => {
+    const grams = (s) => { const t = s.replace(/\s/g, ""); const m = new Map(); for (let i = 0; i + 1 < t.length; i++) { const g = t.slice(i, i + 2); m.set(g, (m.get(g) || 0) + 1); } return m; };
+    const A = grams(a.a), B = grams(a.b);
+    const totalA = [...A.values()].reduce((s, v) => s + v, 0), totalB = [...B.values()].reduce((s, v) => s + v, 0);
+    if (!totalA && !totalB) return asText({ ok: true, similarity: [...a.a.replace(/\s/g, "")].length ? 0 : 1 });
+    let shared = 0; for (const [g, c] of A) shared += Math.min(c, B.get(g) || 0);
+    return asText({ ok: true, similarity: w5r(2 * shared / (totalA + totalB)), shared_bigrams: shared });
+  });
+
+tool("matrix_multiply_calc",
+  "Multiply two matrices (arrays of row arrays): A (m x n) times B (n x p) gives an m x p matrix. Entries are rounded to 6 decimals.",
+  { matrix_a: z.array(z.array(z.number()).min(1)).min(1), matrix_b: z.array(z.array(z.number()).min(1)).min(1) },
+  async (a) => {
+    const A = a.matrix_a, B = a.matrix_b, m = A.length, n = A[0].length, p = B[0].length;
+    if (B.length !== n || A.some((r) => r.length !== n) || B.some((r) => r.length !== p)) return asText({ ok: false, error: "incompatible or ragged matrices (A columns must equal B rows)" });
+    const out = Array.from({ length: m }, (_, i) => Array.from({ length: p }, (_, j) => w5r(A[i].reduce((s, v, k) => s + v * B[k][j], 0))));
+    return asText({ ok: true, result: out, rows: m, cols: p });
+  });
+
+tool("matrix_determinant_calc",
+  "Determinant of a square matrix (up to 8x8) by Gaussian elimination with partial pivoting.",
+  { matrix: z.array(z.array(z.number()).min(1)).min(1).max(8) },
+  async (a) => {
+    const n = a.matrix.length;
+    if (a.matrix.some((r) => r.length !== n)) return asText({ ok: false, error: "matrix must be square" });
+    const M = a.matrix.map((r) => [...r]); let det = 1, sign = 1;
+    for (let c = 0; c < n; c++) { let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r; if (!M[p][c]) return asText({ ok: true, determinant: 0 }); if (p !== c) { [M[c], M[p]] = [M[p], M[c]]; sign = -sign; } det *= M[c][c]; for (let r = c + 1; r < n; r++) { const f = M[r][c] / M[c][c]; for (let k = c; k < n; k++) M[r][k] -= f * M[c][k]; } }
+    return asText({ ok: true, determinant: w5r(sign * det) });
+  });
+
+tool("matrix_inverse_calc",
+  "Inverse of a square matrix (up to 8x8) by Gauss-Jordan elimination with partial pivoting. Returns an error for singular matrices.",
+  { matrix: z.array(z.array(z.number()).min(1)).min(1).max(8) },
+  async (a) => {
+    const n = a.matrix.length;
+    if (a.matrix.some((r) => r.length !== n)) return asText({ ok: false, error: "matrix must be square" });
+    const M = a.matrix.map((r, i) => [...r, ...Array.from({ length: n }, (_, j) => i === j ? 1 : 0)]);
+    for (let c = 0; c < n; c++) { let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r; if (!M[p][c]) return asText({ ok: false, error: "matrix is singular (no inverse)" }); [M[c], M[p]] = [M[p], M[c]]; const d = M[c][c]; for (let k = 0; k < 2 * n; k++) M[c][k] /= d; for (let r = 0; r < n; r++) { if (r === c) continue; const f = M[r][c]; for (let k = 0; k < 2 * n; k++) M[r][k] -= f * M[c][k]; } }
+    return asText({ ok: true, inverse: M.map((r) => r.slice(n).map((v) => w5r(v))) });
+  });
+
+tool("dot_product_calc",
+  "Dot (inner) product of two equal-length vectors, with both magnitudes.",
+  { vector_a: z.array(z.number()).min(1), vector_b: z.array(z.number()).min(1) },
+  async (a) => {
+    if (a.vector_a.length !== a.vector_b.length) return asText({ ok: false, error: "vectors must have the same length" });
+    return asText({ ok: true, dot_product: w5r(a.vector_a.reduce((s, v, i) => s + v * a.vector_b[i], 0)), magnitude_a: w5r(Math.sqrt(a.vector_a.reduce((s, v) => s + v * v, 0))), magnitude_b: w5r(Math.sqrt(a.vector_b.reduce((s, v) => s + v * v, 0))) });
+  });
+
+tool("cross_product_calc",
+  "Cross (vector) product of two 3D vectors, with the magnitude of the result (the area of the parallelogram the vectors span).",
+  { vector_a: z.array(z.number()).length(3), vector_b: z.array(z.number()).length(3) },
+  async (a) => {
+    const [x1, y1, z1] = a.vector_a, [x2, y2, z2] = a.vector_b;
+    const c = [y1 * z2 - z1 * y2, z1 * x2 - x1 * z2, x1 * y2 - y1 * x2];
+    return asText({ ok: true, cross_product: c.map((v) => w5r(v)), magnitude: w5r(Math.hypot(...c)) });
+  });
+
+tool("vector_angle_calc",
+  "Angle in degrees between two vectors (0-180), from their dot product. For 2D vectors the signed orientation is not reported, only the smaller angle.",
+  { vector_a: z.array(z.number()).min(1), vector_b: z.array(z.number()).min(1) },
+  async (a) => {
+    if (a.vector_a.length !== a.vector_b.length) return asText({ ok: false, error: "vectors must have the same length" });
+    const dot = a.vector_a.reduce((s, v, i) => s + v * a.vector_b[i], 0);
+    const ma = Math.sqrt(a.vector_a.reduce((s, v) => s + v * v, 0)), mb = Math.sqrt(a.vector_b.reduce((s, v) => s + v * v, 0));
+    if (!ma || !mb) return asText({ ok: false, error: "undefined for a zero vector" });
+    return asText({ ok: true, angle_deg: w5r4(Math.acos(Math.min(1, Math.max(-1, dot / (ma * mb)))) * 180 / Math.PI) });
+  });
+
+tool("linear_system_solve",
+  "Solve a square linear system A x = b (up to 8 equations) by Gaussian elimination with partial pivoting. Give the coefficient matrix and the constants vector.",
+  { matrix: z.array(z.array(z.number()).min(1)).min(1).max(8), constants: z.array(z.number()).min(1).max(8) },
+  async (a) => {
+    const n = a.matrix.length;
+    if (a.matrix.some((r) => r.length !== n) || a.constants.length !== n) return asText({ ok: false, error: "matrix must be square and match the constants length" });
+    const M = a.matrix.map((r, i) => [...r, a.constants[i]]);
+    for (let c = 0; c < n; c++) { let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r; if (!M[p][c]) return asText({ ok: false, error: "no unique solution (singular matrix)" }); [M[c], M[p]] = [M[p], M[c]]; for (let r = 0; r < n; r++) { if (r === c) continue; const f = M[r][c] / M[c][c]; for (let k = c; k <= n; k++) M[r][k] -= f * M[c][k]; } }
+    return asText({ ok: true, solution: M.map((r, i) => w5r(r[n] / r[i])) });
+  });
+
+tool("polynomial_evaluate_calc",
+  "Evaluate a polynomial and its derivative at a point x (Horner's method). Coefficients are given highest degree first: [1, 0, -1] means x^2 - 1.",
+  { coefficients: z.array(z.number()).min(1), x: z.number() },
+  async (a) => {
+    let v = 0; for (const c of a.coefficients) v = v * a.x + c;
+    let d = 0; const deg = a.coefficients.length - 1;
+    for (let i = 0; i < deg; i++) d = d * a.x + a.coefficients[i] * (deg - i);
+    return asText({ ok: true, value: w5r(v), derivative: w5r(d), degree: deg });
+  });
+
+tool("derangement_calc",
+  "Number of derangements (!n, subfactorial): permutations of n items in which no item stays in its original place. Exact integer, returned as a string, for n up to 100.",
+  { n: z.number().int().min(0).max(100) },
+  async (a) => {
+    let d = 1n; // !0 = 1
+    if (a.n === 0) return asText({ ok: true, n: 0, derangements: "1" });
+    let prev2 = 1n, prev1 = 0n, cur = 0n;
+    for (let i = 2; i <= a.n; i++) { cur = BigInt(i - 1) * (prev1 + prev2); prev2 = prev1; prev1 = cur; }
+    return asText({ ok: true, n: a.n, derangements: (a.n === 1 ? 0n : cur).toString() });
+  });
+
+tool("catalan_number_calc",
+  "The n-th Catalan number (exact integer as a string, n up to 200): counts binary trees, valid bracket sequences, polygon triangulations and many other structures.",
+  { n: z.number().int().min(0).max(200) },
+  async (a) => {
+    let c = 1n;
+    for (let i = 1; i <= a.n; i++) c = c * BigInt(2 * (2 * i - 1)) / BigInt(i + 1);
+    return asText({ ok: true, n: a.n, catalan: c.toString() });
+  });
+
+tool("euler_totient_calc",
+  "Euler's totient function phi(n): how many integers from 1 to n are coprime to n, computed from the prime factorization of n (n up to 10^12).",
+  { n: z.number().int().min(1).max(1e12) },
+  async (a) => {
+    let n = a.n, result = n;
+    for (let p = 2; p * p <= n; p += p === 2 ? 1 : 2) { if (n % p === 0) { while (n % p === 0) n /= p; result -= result / p; } }
+    if (n > 1) result -= result / n;
+    return asText({ ok: true, n: a.n, phi: result });
+  });
+
+tool("divisor_analysis_calc",
+  "All positive divisors of an integer (n up to 10^12): the divisor list, their count and sum, the aliquot sum (sum of proper divisors), and whether the number is perfect, abundant or deficient.",
+  { n: z.number().int().min(1).max(1e12) },
+  async (a) => {
+    const divs = [];
+    for (let i = 1; i * i <= a.n; i++) if (a.n % i === 0) { divs.push(i); if (i * i !== a.n) divs.push(a.n / i); }
+    divs.sort((x, y) => x - y);
+    const sum = divs.reduce((s, v) => s + v, 0), aliquot = sum - a.n;
+    return asText({ ok: true, divisors: divs, count: divs.length, sum, aliquot_sum: aliquot, classification: aliquot === a.n ? "perfect" : aliquot > a.n ? "abundant" : "deficient" });
+  });
+
+tool("collatz_calc",
+  "Collatz (3n+1) sequence for a positive integer: number of steps to reach 1, the peak value reached, and the full sequence (capped: sequence is returned only when it has at most 1000 entries).",
+  { n: z.number().int().min(1).max(1e9) },
+  async (a) => {
+    let v = a.n, steps = 0, peak = v; const seq = [v];
+    while (v !== 1 && steps < 100000) { v = v % 2 === 0 ? v / 2 : 3 * v + 1; steps++; if (v > peak) peak = v; if (seq.length <= 1000) seq.push(v); }
+    return asText({ ok: true, steps, peak, sequence: seq.length <= 1001 ? seq : undefined, sequence_truncated: seq.length > 1001 });
+  });
+
+tool("digital_root_calc",
+  "Digital root of a non-negative integer (repeat the digit sum until one digit remains) and its additive persistence (how many rounds that takes).",
+  { n: z.number().int().min(0) },
+  async (a) => {
+    let v = a.n, rounds = 0;
+    while (v >= 10) { v = String(v).split("").reduce((s, d) => s + +d, 0); rounds++; }
+    return asText({ ok: true, digital_root: v, additive_persistence: rounds });
+  });
+
+tool("armstrong_check",
+  "Armstrong (narcissistic) number check: whether an integer equals the sum of its own digits each raised to the power of the digit count (e.g. 153 = 1^3 + 5^3 + 3^3).",
+  { n: z.number().int().min(0) },
+  async (a) => {
+    const digits = String(a.n).split("").map(Number), k = digits.length;
+    const sum = digits.reduce((s, d) => s + Math.pow(d, k), 0);
+    return asText({ ok: true, is_armstrong: sum === a.n, digit_power_sum: sum, digits: k });
+  });
+
+tool("happy_number_check",
+  "Happy number check: repeatedly replace the number by the sum of the squares of its digits; happy numbers reach 1, unhappy numbers fall into the 4-cycle. Returns the outcome and the step count.",
+  { n: z.number().int().min(1) },
+  async (a) => {
+    const seen = new Set(); let v = a.n, steps = 0;
+    while (v !== 1 && !seen.has(v)) { seen.add(v); v = String(v).split("").reduce((s, d) => s + (+d) * (+d), 0); steps++; }
+    return asText({ ok: true, is_happy: v === 1, steps });
+  });
+
+tool("triangular_number_calc",
+  "The n-th triangular number T(n) = n(n+1)/2 (the sum 1 + 2 + ... + n), plus whether a given check value is itself triangular when provided.",
+  { n: z.number().int().min(0).max(1e9) },
+  async (a) => asText({ ok: true, n: a.n, triangular: a.n * (a.n + 1) / 2 }));
+
+tool("harmonic_series_calc",
+  "The n-th harmonic number H(n) = 1 + 1/2 + ... + 1/n (exact sum for n up to 100000), with the Euler-Maclaurin approximation ln(n) + gamma for comparison.",
+  { n: z.number().int().min(1).max(100000) },
+  async (a) => {
+    let s = 0; for (let i = 1; i <= a.n; i++) s += 1 / i;
+    return asText({ ok: true, harmonic_number: w5r(s), approximation_ln_plus_gamma: w5r(Math.log(a.n) + 0.5772156649015329) });
+  });
+
+tool("geometric_series_calc",
+  "Sum of a finite geometric series (first term, common ratio, number of terms), the last term, and the infinite sum when |ratio| < 1.",
+  { first_term: z.number(), ratio: z.number(), terms: z.number().int().min(1).max(10000) },
+  async (a) => {
+    const sum = a.ratio === 1 ? a.first_term * a.terms : a.first_term * (1 - Math.pow(a.ratio, a.terms)) / (1 - a.ratio);
+    const out = { ok: true, sum: w5r(sum), last_term: w5r(a.first_term * Math.pow(a.ratio, a.terms - 1)) };
+    if (Math.abs(a.ratio) < 1) out.infinite_sum = w5r(a.first_term / (1 - a.ratio));
+    return asText(out);
+  });
+
+tool("arithmetic_series_calc",
+  "Sum of a finite arithmetic series (first term, common difference, number of terms) and its last term.",
+  { first_term: z.number(), difference: z.number(), terms: z.number().int().min(1).max(1e9) },
+  async (a) => {
+    const last = a.first_term + (a.terms - 1) * a.difference;
+    return asText({ ok: true, last_term: w5r(last), sum: w5r(a.terms * (a.first_term + last) / 2) });
+  });
+
+tool("parallelogram_calc",
+  "Parallelogram from base, side and interior angle: area (base x side x sin angle), height on the base, perimeter, and both diagonal lengths (law of cosines).",
+  { base_length: z.number().positive(), side_length: z.number().positive(), angle_deg: z.number().min(0).max(180) },
+  async (a) => {
+    const rad = a.angle_deg * Math.PI / 180, s = Math.sin(rad), c = Math.cos(rad);
+    const d = (sgn) => Math.sqrt(a.base_length ** 2 + a.side_length ** 2 + sgn * 2 * a.base_length * a.side_length * c);
+    return asText({ ok: true, area: w5r4(a.base_length * a.side_length * s), height: w5r4(a.side_length * s), perimeter: w5r4(2 * (a.base_length + a.side_length)), diagonal_long: w5r4(d(1)), diagonal_short: w5r4(d(-1)) });
+  });
+
+tool("kite_calc",
+  "Kite (deltoid) values from its two diagonals and its two distinct side lengths: area (half the product of the diagonals) and perimeter.",
+  { diagonal_a: z.number().positive(), diagonal_b: z.number().positive(), side_a: z.number().positive(), side_b: z.number().positive() },
+  async (a) => asText({ ok: true, area: w5r4(a.diagonal_a * a.diagonal_b / 2), perimeter: w5r4(2 * (a.side_a + a.side_b)) }));
+
+tool("frustum_calc",
+  "Conical frustum (truncated cone) from top radius, bottom radius and height: volume, slant height, lateral surface area and total surface area.",
+  { top_radius: z.number().min(0), bottom_radius: z.number().positive(), height: z.number().positive() },
+  async (a) => {
+    const R = a.bottom_radius, r = a.top_radius, h = a.height;
+    const slant = Math.hypot(h, R - r), lateral = Math.PI * (R + r) * slant;
+    return asText({ ok: true, volume: w5r(Math.PI * h / 3 * (R * R + R * r + r * r)), slant_height: w5r(slant), lateral_area: w5r(lateral), total_area: w5r(lateral + Math.PI * (R * R + r * r)) });
+  });
+
+tool("torus_calc",
+  "Torus (donut) from major radius R (centre of the tube circle path) and minor radius r (tube radius): volume 2 pi^2 R r^2 and surface area 4 pi^2 R r.",
+  { major_radius: z.number().positive(), minor_radius: z.number().positive() },
+  async (a) => asText({ ok: true, volume: w5r(2 * Math.PI ** 2 * a.major_radius * a.minor_radius ** 2), surface_area: w5r(4 * Math.PI ** 2 * a.major_radius * a.minor_radius) }));
+
+tool("spherical_cap_calc",
+  "Spherical cap from the sphere radius and the cap height: cap volume, curved surface area, and the radius of the cap's base circle.",
+  { sphere_radius: z.number().positive(), cap_height: z.number().positive() },
+  async (a) => {
+    if (a.cap_height > 2 * a.sphere_radius) return asText({ ok: false, error: "cap height cannot exceed the sphere diameter" });
+    const R = a.sphere_radius, h = a.cap_height;
+    return asText({ ok: true, volume: w5r(Math.PI * h * h * (R - h / 3)), curved_surface_area: w5r(2 * Math.PI * R * h), base_radius: w5r(Math.sqrt(h * (2 * R - h))) });
+  });
+
+tool("hemisphere_calc",
+  "Hemisphere (half sphere) from its radius: volume, curved surface area, and total surface area including the flat circular base.",
+  { radius: z.number().positive() },
+  async (a) => asText({ ok: true, volume: w5r(2 / 3 * Math.PI * a.radius ** 3), curved_area: w5r(2 * Math.PI * a.radius ** 2), total_area: w5r(3 * Math.PI * a.radius ** 2) }));
+
+
+// ---------- Wave 2 chunk 3: developer / text / data ----------
+tool("ipv6_format_calc",
+  "Validate an IPv6 address and return its expanded form (8 groups of 4 hex digits) and its compressed form (longest zero run replaced by ::, per RFC 5952). IPv4 addresses are rejected.",
+  { address: z.string().min(2) },
+  async (a) => {
+    const s = a.address.trim().toLowerCase();
+    const halves = s.split("::");
+    if (halves.length > 2) return asText({ ok: true, valid: false, error: "more than one ::" });
+    const parsePart = (p) => p === "" ? [] : p.split(":");
+    const left = parsePart(halves[0]), right = halves.length === 2 ? parsePart(halves[1]) : null;
+    let groups;
+    if (right === null) { if (left.length !== 8) return asText({ ok: true, valid: false, error: "without ::, exactly 8 groups are required" }); groups = left; }
+    else { const missing = 8 - left.length - right.length; if (missing < 1) return asText({ ok: true, valid: false, error: ":: must replace at least one group" }); groups = [...left, ...Array(missing).fill("0"), ...right]; }
+    if (groups.some((g) => !/^[0-9a-f]{1,4}$/.test(g))) return asText({ ok: true, valid: false, error: "groups must be 1-4 hex digits" });
+    const expanded = groups.map((g) => g.padStart(4, "0")).join(":");
+    const short = groups.map((g) => String(parseInt(g, 16).toString(16)));
+    let bestStart = -1, bestLen = 0, curStart = -1, curLen = 0;
+    short.forEach((g, i) => { if (g === "0") { if (curStart < 0) curStart = i; curLen++; if (curLen > bestLen) { bestLen = curLen; bestStart = curStart; } } else { curStart = -1; curLen = 0; } });
+    let compressed;
+    if (bestLen >= 2) compressed = (short.slice(0, bestStart).join(":") + "::" + short.slice(bestStart + bestLen).join(":")).replace(/^::/, "::").replace(/:::/g, "::");
+    else compressed = short.join(":");
+    if (compressed.startsWith(":") && !compressed.startsWith("::")) compressed = ":" + compressed;
+    if (compressed.endsWith(":") && !compressed.endsWith("::")) compressed += ":";
+    return asText({ ok: true, valid: true, expanded, compressed });
+  });
+
+tool("subnet_split_calc",
+  "Split an IPv4 network (CIDR) into smaller subnets of a new prefix length: how many subnets result, usable hosts per subnet, and the subnet network addresses (first 16 listed, with the total count). cidr_calc describes one network; this subdivides it.",
+  { cidr: z.string().min(7), new_prefix: z.number().int().min(0).max(32) },
+  async (a) => {
+    const m = a.cidr.match(/^(\d+)\.(\d+)\.(\d+)\.(\d+)\/(\d+)$/);
+    if (!m) return asText({ ok: false, error: "cidr must look like 192.168.1.0/24" });
+    const oct = m.slice(1, 5).map(Number);
+    if (oct.some((o) => o > 255)) return asText({ ok: false, error: "invalid octet" });
+    const prefix = +m[5];
+    if (a.new_prefix < prefix) return asText({ ok: false, error: "new_prefix must be >= the network prefix" });
+    const ipInt = ((oct[0] << 24) | (oct[1] << 16) | (oct[2] << 8) | oct[3]) >>> 0;
+    const mask = prefix === 0 ? 0 : (0xFFFFFFFF << (32 - prefix)) >>> 0;
+    const base = (ipInt & mask) >>> 0;
+    const count = Math.pow(2, a.new_prefix - prefix), size = Math.pow(2, 32 - a.new_prefix);
+    const toIp = (v) => [24, 16, 8, 0].map((s) => (v >>> s) & 255).join(".");
+    const subnets = [];
+    for (let i = 0; i < Math.min(count, 16); i++) subnets.push(toIp((base + i * size) >>> 0) + "/" + a.new_prefix);
+    return asText({ ok: true, subnet_count: count, hosts_per_subnet: Math.max(0, size - 2), addresses_per_subnet: size, subnets, subnets_truncated: count > 16 });
+  });
+
+tool("uuid_v5_generate",
+  "Generate a name-based UUID version 5 (RFC 4122, SHA-1) from a namespace UUID and a name. Deterministic: the same namespace and name always give the same UUID. Well-known namespaces: DNS 6ba7b810-9dad-11d1-80b4-00c04fd430c8, URL 6ba7b811-9dad-11d1-80b4-00c04fd430c8, OID 6ba7b812-9dad-11d1-80b4-00c04fd430c8, X500 6ba7b814-9dad-11d1-80b4-00c04fd430c8.",
+  { namespace_uuid: z.string(), name: z.string() },
+  async (a) => {
+    const hex = a.namespace_uuid.replace(/-/g, "").toLowerCase();
+    if (!/^[0-9a-f]{32}$/.test(hex)) return asText({ ok: false, error: "namespace_uuid must be a UUID" });
+    const nsBytes = new Uint8Array(16);
+    for (let i = 0; i < 16; i++) nsBytes[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+    const nameBytes = new TextEncoder().encode(a.name);
+    const data = new Uint8Array(16 + nameBytes.length); data.set(nsBytes); data.set(nameBytes, 16);
+    const hash = new Uint8Array(await crypto.subtle.digest("SHA-1", data));
+    const b = hash.slice(0, 16);
+    b[6] = (b[6] & 0x0f) | 0x50; b[8] = (b[8] & 0x3f) | 0x80;
+    const h = [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
+    return asText({ ok: true, uuid: h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) + "-" + h.slice(16, 20) + "-" + h.slice(20) });
+  });
+
+tool("snowflake_parse",
+  "Parse a Discord or Twitter/X snowflake ID (given as a string, because the value exceeds the safe integer range): the creation timestamp embedded in the high bits, as ISO 8601 UTC, plus the low-bit fields for Discord (worker, process, increment).",
+  { id: z.string().regex(/^\d+$/), platform: z.enum(["discord", "twitter"]).default("discord") },
+  async (a) => {
+    const v = BigInt(a.id);
+    const epoch = a.platform === "discord" ? 1420070400000n : 1288834974657n;
+    const ms = Number((v >> 22n) + epoch);
+    const out = { ok: true, timestamp_ms: ms, iso_utc: new Date(ms).toISOString() };
+    if (a.platform === "discord") { out.worker_id = Number((v >> 17n) & 31n); out.process_id = Number((v >> 12n) & 31n); out.increment = Number(v & 4095n); }
+    return asText(out);
+  });
+
+tool("base64_size_calc",
+  "Base64 size arithmetic: from a raw byte length, the encoded length (4 x ceil(n/3), padding included); from an encoded length and padding character count (0-2), the original byte length. For estimating data-URL and attachment sizes without encoding anything.",
+  { byte_length: z.number().int().min(0).optional(), encoded_length: z.number().int().min(0).optional(), padding_chars: z.number().int().min(0).max(2).default(0) },
+  async (a) => {
+    if (a.byte_length != null) return asText({ ok: true, byte_length: a.byte_length, encoded_length: 4 * Math.ceil(a.byte_length / 3), padding_chars: (3 - a.byte_length % 3) % 3 });
+    if (a.encoded_length != null) { if (a.encoded_length % 4 !== 0) return asText({ ok: false, error: "encoded_length must be a multiple of 4" }); return asText({ ok: true, encoded_length: a.encoded_length, byte_length: a.encoded_length / 4 * 3 - a.padding_chars, padding_chars: a.padding_chars }); }
+    return asText({ ok: false, error: "give byte_length or encoded_length" });
+  });
+
+tool("binary_text_codec",
+  "Encode text as a binary string (each UTF-8 byte as 8 bits, bytes separated by spaces), or decode such a binary string back to text.",
+  { text: z.string(), mode: z.enum(["encode", "decode"]) },
+  async (a) => {
+    try {
+      if (a.mode === "encode") return asText({ ok: true, result: [...new TextEncoder().encode(a.text)].map((b) => b.toString(2).padStart(8, "0")).join(" ") });
+      const parts = a.text.trim().split(/\s+/);
+      if (parts.some((p) => !/^[01]{1,8}$/.test(p))) return asText({ ok: false, error: "expected space-separated binary bytes" });
+      return asText({ ok: true, result: new TextDecoder().decode(new Uint8Array(parts.map((p) => parseInt(p, 2)))) });
+    } catch (e) { return asText({ ok: false, error: String(e.message || e) }); }
+  });
+
+tool("braille_encode",
+  "Encode English text (letters, digits and spaces) as Unicode braille patterns (Grade 1): digits use the number sign followed by a-j signs, capital letters use the capital sign. Unsupported characters are passed through unchanged and reported.",
+  { text: z.string().min(1) },
+  async (a) => {
+    const DOTS = { a: [1], b: [1, 2], c: [1, 4], d: [1, 4, 5], e: [1, 5], f: [1, 2, 4], g: [1, 2, 4, 5], h: [1, 2, 5], i: [2, 4], j: [2, 4, 5], k: [1, 3], l: [1, 2, 3], m: [1, 3, 4], n: [1, 3, 4, 5], o: [1, 3, 5], p: [1, 2, 3, 4], q: [1, 2, 3, 4, 5], r: [1, 2, 3, 5], s: [2, 3, 4], t: [2, 3, 4, 5], u: [1, 3, 6], v: [1, 2, 3, 6], w: [2, 4, 5, 6], x: [1, 3, 4, 6], y: [1, 3, 4, 5, 6], z: [1, 3, 5, 6] };
+    const cell = (dots) => String.fromCodePoint(0x2800 + dots.reduce((s, d) => s + (1 << (d - 1)), 0));
+    let out = "", inNumber = false; const unsupported = [];
+    for (const ch of a.text) {
+      if (/[0-9]/.test(ch)) { if (!inNumber) { out += cell([3, 4, 5, 6]); inNumber = true; } out += cell(DOTS["abcdefghij"[+ch]]); continue; }
+      inNumber = false;
+      if (ch === " ") { out += " "; continue; }
+      const lower = ch.toLowerCase();
+      if (DOTS[lower]) { if (ch !== lower) out += cell([6]); out += cell(DOTS[lower]); continue; }
+      unsupported.push(ch); out += ch;
+    }
+    return asText({ ok: true, braille: out, unsupported });
+  });
+
+tool("pig_latin_convert",
+  "Convert English text to Pig Latin, word by word: words starting with a consonant cluster move the cluster to the end plus 'ay'; words starting with a vowel gain 'way'. Case is lowered; punctuation attached to words is dropped (simple classroom rules).",
+  { text: z.string().min(1) },
+  async (a) => {
+    const conv = (w) => { const m = w.toLowerCase().match(/^[a-z]+/); if (!m) return w; const word = m[0]; const v = word.match(/^[^aeiou]+/); if (!v) return word + "way"; return word.slice(v[0].length) + v[0] + "ay"; };
+    return asText({ ok: true, result: a.text.split(/\s+/).map(conv).join(" ") });
+  });
+
+tool("caesar_cipher",
+  "Caesar (ROT) cipher: shift letters by a fixed amount (1-25, wrapping around), preserving case and leaving non-letters unchanged. Mode 'decode' shifts back.",
+  { text: z.string(), shift: z.number().int().min(0).max(25), mode: z.enum(["encode", "decode"]).default("encode") },
+  async (a) => {
+    const sh = a.mode === "decode" ? (26 - a.shift) % 26 : a.shift;
+    const result = a.text.replace(/[a-zA-Z]/g, (c) => { const base = c <= "Z" ? 65 : 97; return String.fromCharCode((c.charCodeAt(0) - base + sh) % 26 + base); });
+    return asText({ ok: true, result });
+  });
+
+tool("vigenere_cipher",
+  "Vigenere polyalphabetic cipher with an alphabetic key: each letter is shifted by the corresponding key letter (key advances only on letters). Mode 'decode' reverses the shifts. Case is preserved.",
+  { text: z.string(), key: z.string().regex(/^[A-Za-z]+$/), mode: z.enum(["encode", "decode"]).default("encode") },
+  async (a) => {
+    const key = a.key.toUpperCase(); let ki = 0;
+    const result = a.text.replace(/[a-zA-Z]/g, (c) => { const base = c <= "Z" ? 65 : 97; let sh = key.charCodeAt(ki++ % key.length) - 65; if (a.mode === "decode") sh = (26 - sh) % 26; return String.fromCharCode((c.charCodeAt(0) - base + sh) % 26 + base); });
+    return asText({ ok: true, result });
+  });
+
+tool("atbash_cipher",
+  "Atbash cipher: mirror the alphabet (A<->Z, B<->Y, ...), preserving case and leaving non-letters unchanged. Encoding and decoding are the same operation.",
+  { text: z.string() },
+  async (a) => asText({ ok: true, result: a.text.replace(/[a-zA-Z]/g, (c) => { const base = c <= "Z" ? 65 : 97; return String.fromCharCode(base + (25 - (c.charCodeAt(0) - base))); }) }));
+
+tool("a1z26_codec",
+  "A1Z26 letter-number code: encode letters as their alphabet positions (a=1 ... z=26, letters joined by '-', words by ' / '), or decode such a code back to lowercase text.",
+  { text: z.string().min(1), mode: z.enum(["encode", "decode"]) },
+  async (a) => {
+    if (a.mode === "encode") {
+      const words = a.text.toLowerCase().split(/\s+/).filter(Boolean);
+      const bad = words.some((w) => /[^a-z]/.test(w));
+      if (bad) return asText({ ok: false, error: "encode accepts letters and spaces only" });
+      return asText({ ok: true, result: words.map((w) => [...w].map((c) => c.charCodeAt(0) - 96).join("-")).join(" / ") });
+    }
+    try {
+      const words = a.text.split("/").map((part) => part.trim().split("-").filter(Boolean).map((n) => { const v = +n; if (!(v >= 1 && v <= 26)) throw new Error("number out of range 1-26: " + n); return String.fromCharCode(96 + v); }).join(""));
+      return asText({ ok: true, result: words.join(" ") });
+    } catch (e) { return asText({ ok: false, error: String(e.message || e) }); }
+  });
+
+tool("text_display_width",
+  "Display width of text in terminal columns (East Asian Width): full-width and wide characters (CJK, kana, full-width forms) count as 2 columns, other characters as 1. Returns the width of the longest line and per-line widths.",
+  { text: z.string() },
+  async (a) => {
+    const wide = (cp) => (cp >= 0x1100 && cp <= 0x115F) || (cp >= 0x2E80 && cp <= 0x9FFF) || (cp >= 0xA000 && cp <= 0xA4CF) || (cp >= 0xAC00 && cp <= 0xD7A3) || (cp >= 0xF900 && cp <= 0xFAFF) || (cp >= 0xFE30 && cp <= 0xFE6F) || (cp >= 0xFF00 && cp <= 0xFF60) || (cp >= 0xFFE0 && cp <= 0xFFE6) || cp >= 0x1F300;
+    const lines = a.text.split("\n").map((line) => [...line].reduce((s, ch) => s + (wide(ch.codePointAt(0)) ? 2 : 1), 0));
+    return asText({ ok: true, max_width: Math.max(...lines, 0), line_widths: lines });
+  });
+
+tool("word_sort_calc",
+  "Sort the words of a text: modes 'alpha' (A-Z), 'alpha_desc' (Z-A) and 'by_length' (shortest first, ties alphabetical). Duplicate words are kept unless unique is set. text_lines sorts whole lines; this sorts words inside the text.",
+  { text: z.string().min(1), mode: z.enum(["alpha", "alpha_desc", "by_length"]).default("alpha"), unique: z.boolean().default(false) },
+  async (a) => {
+    let words = a.text.split(/\s+/).filter(Boolean);
+    if (a.unique) words = [...new Set(words)];
+    const cmp = { alpha: (x, y) => x.localeCompare(y), alpha_desc: (x, y) => y.localeCompare(x), by_length: (x, y) => x.length - y.length || x.localeCompare(y) }[a.mode];
+    words.sort(cmp);
+    return asText({ ok: true, words, count: words.length });
+  });
+
+tool("palindrome_check",
+  "Palindrome check for a text: by default case is ignored and only letters/digits are considered (so 'A man, a plan, a canal: Panama' qualifies). Returns the normalized string that was actually compared.",
+  { text: z.string().min(1), ignore_case: z.boolean().default(true), ignore_non_alnum: z.boolean().default(true) },
+  async (a) => {
+    let s = a.text;
+    if (a.ignore_non_alnum) s = s.replace(/[^\p{L}\p{N}]/gu, "");
+    if (a.ignore_case) s = s.toLowerCase();
+    const chars = [...s];
+    return asText({ ok: true, is_palindrome: chars.join("") === [...chars].reverse().join(""), normalized: s });
+  });
+
+tool("anagram_check",
+  "Anagram check for two texts: whether they use exactly the same letters/digits (case, spaces and punctuation ignored; works for Japanese kana too). Returns the sorted character lists that were compared.",
+  { a: z.string(), b: z.string() },
+  async (a) => {
+    const norm = (s) => [...s.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "")].sort();
+    const A = norm(a.a), B = norm(a.b);
+    return asText({ ok: true, is_anagram: A.length === B.length && A.every((c, i) => c === B[i]), sorted_a: A.join(""), sorted_b: B.join("") });
+  });
+
+tool("pangram_check",
+  "Pangram check for English text: whether every letter a-z appears at least once, and which letters are missing.",
+  { text: z.string() },
+  async (a) => {
+    const present = new Set(a.text.toLowerCase().match(/[a-z]/g) || []);
+    const missing = [..."abcdefghijklmnopqrstuvwxyz"].filter((c) => !present.has(c));
+    return asText({ ok: true, is_pangram: missing.length === 0, missing_letters: missing, letters_present: present.size });
+  });
+
+tool("vowel_count_calc",
+  "Count vowels (a, e, i, o, u), consonants and the letter y in English text (case-insensitive), plus other characters. For pronunciation and text-statistics work.",
+  { text: z.string() },
+  async (a) => {
+    const lower = a.text.toLowerCase();
+    const count = (re) => (lower.match(re) || []).length;
+    const vowels = count(/[aeiou]/g), y = count(/y/g), consonants = count(/[bcdfghjklmnpqrstvwxz]/g);
+    return asText({ ok: true, vowels, consonants, y_count: y, letters: vowels + consonants + y, vowel_percent_of_letters: (vowels + consonants + y) ? w5r4(vowels / (vowels + consonants + y) * 100) : 0 });
+  });
+
+tool("syllable_count_calc",
+  "Estimate the syllable count of one English word with the standard vowel-group heuristic (count vowel groups, subtract a silent trailing e, at least 1). A heuristic: most common words are counted correctly, unusual spellings may be off by one.",
+  { word: z.string().min(1) },
+  async (a) => {
+    const w = a.word.toLowerCase().replace(/[^a-z]/g, "");
+    if (!w) return asText({ ok: false, error: "no letters in the word" });
+    const groups = (w.match(/[aeiouy]+/g) || []).length;
+    let n = groups;
+    if (w.endsWith("e") && groups > 1 && !w.endsWith("le")) n--;
+    return asText({ ok: true, word: w, syllables: Math.max(1, n) });
+  });
+
+tool("flesch_score_calc",
+  "Flesch Reading Ease and Flesch-Kincaid Grade Level of an English text, with the sentence / word / syllable counts behind them (syllables by the vowel-group heuristic). Reading Ease: 90+ very easy, 60-70 plain English, below 30 very difficult.",
+  { text: z.string().min(1) },
+  async (a) => {
+    const sentences = Math.max(1, a.text.split(/[.!?]+/).filter((s) => s.trim()).length);
+    const words = a.text.split(/\s+/).filter((w) => /[A-Za-z]/.test(w));
+    if (!words.length) return asText({ ok: false, error: "no English words found" });
+    const syl = (w0) => { const w = w0.toLowerCase().replace(/[^a-z]/g, ""); if (!w) return 0; const g = (w.match(/[aeiouy]+/g) || []).length; let n = g; if (w.endsWith("e") && g > 1 && !w.endsWith("le")) n--; return Math.max(1, n); };
+    const syllables = words.reduce((s, w) => s + syl(w), 0);
+    const wps = words.length / sentences, spw = syllables / words.length;
+    return asText({ ok: true, sentences, words: words.length, syllables, flesch_reading_ease: w5r2(206.835 - 1.015 * wps - 84.6 * spw), flesch_kincaid_grade: w5r2(0.39 * wps + 11.8 * spw - 15.59) });
+  });
+
+tool("keyword_density_calc",
+  "Keyword density in a text: how many times the keyword occurs (case-insensitive substring count), the total word count, and the density (occurrences per 100 words). For SEO drafts and translation checks.",
+  { text: z.string().min(1), keyword: z.string().min(1) },
+  async (a) => {
+    const words = a.text.split(/\s+/).filter(Boolean).length;
+    const hay = a.text.toLowerCase(), needle = a.keyword.toLowerCase();
+    let count = 0, i = 0;
+    while ((i = hay.indexOf(needle, i)) >= 0) { count++; i += Math.max(1, needle.length); }
+    return asText({ ok: true, occurrences: count, total_words: words, density_percent: words ? w5r4(count / words * 100) : 0 });
+  });
+
+tool("text_redact_calc",
+  "Redact contact and payment identifiers in a text for safe sharing: email addresses become [EMAIL], hyphenated phone numbers become [PHONE], and long digit sequences (13-19 digits, spaces/hyphens allowed, card-number shaped) become [CARD]. Returns the redacted text and per-type counts.",
+  { text: z.string() },
+  async (a) => {
+    const counts = { email: 0, card: 0, phone: 0 };
+    let s = a.text.replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, () => { counts.email++; return "[EMAIL]"; });
+    s = s.replace(/\b(?:\d[ -]?){12,18}\d\b/g, () => { counts.card++; return "[CARD]"; });
+    s = s.replace(/\b0\d{1,4}-\d{1,4}-\d{4}\b/g, () => { counts.phone++; return "[PHONE]"; });
+    return asText({ ok: true, redacted: s, counts });
+  });
+
+tool("extract_urls_calc",
+  "Extract URLs (http/https) from a text: the unique URLs in order of first appearance, with trailing sentence punctuation (., ,, )) trimmed.",
+  { text: z.string() },
+  async (a) => {
+    const raw = a.text.match(/https?:\/\/[^\s<>"']+/g) || [];
+    const urls = [...new Set(raw.map((u) => u.replace(/[.,)]+$/, "")))];
+    return asText({ ok: true, urls, count: urls.length });
+  });
+
+tool("extract_emails_calc",
+  "Extract email addresses from a text: unique addresses in order of first appearance (practical address pattern, the same shape email_validate accepts).",
+  { text: z.string() },
+  async (a) => {
+    const emails = [...new Set(a.text.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g) || [])];
+    return asText({ ok: true, emails, count: emails.length });
+  });
+
+tool("extract_hashtags_calc",
+  "Extract hashtags (#...) and mentions (@...) from social-media text: unique values in order of first appearance. Hashtags may contain letters (including Japanese), digits and underscores.",
+  { text: z.string() },
+  async (a) => {
+    const hashtags = [...new Set(a.text.match(/#[\p{L}\p{N}_]+/gu) || [])];
+    const mentions = [...new Set(a.text.match(/@[A-Za-z0-9_]+/g) || [])];
+    return asText({ ok: true, hashtags, mentions, hashtag_count: hashtags.length, mention_count: mentions.length });
+  });
+
+tool("strip_html_tags",
+  "Strip HTML markup to plain text: script/style blocks are removed, block-level tags become line breaks, remaining tags are dropped and common entities are decoded. html_to_markdown keeps the structure as Markdown; this one returns bare readable text.",
+  { html: z.string() },
+  async (a) => {
+    let s = a.html.replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ").replace(/<!--[\s\S]*?-->/g, " ")
+      .replace(/<\/(p|div|section|article|li|tr|h[1-6]|blockquote)>/gi, "\n").replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, "")
+      .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+    s = s.split("\n").map((l) => l.replace(/[ \t]+/g, " ").trim()).filter(Boolean).join("\n");
+    return asText({ ok: true, text: s });
+  });
+
+tool("word_diff_calc",
+  "Word-level diff of two texts (LCS over whitespace-separated words): counts of unchanged / added / removed words and the added and removed word lists in order. text_diff works on lines; this works on words.",
+  { a: z.string(), b: z.string() },
+  async (a) => {
+    const A = a.a.split(/\s+/).filter(Boolean), B = a.b.split(/\s+/).filter(Boolean);
+    const dp = Array.from({ length: A.length + 1 }, () => new Uint32Array(B.length + 1));
+    for (let i = A.length - 1; i >= 0; i--) for (let j = B.length - 1; j >= 0; j--) dp[i][j] = A[i] === B[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+    const added = [], removed = []; let i = 0, j = 0, same = 0;
+    while (i < A.length && j < B.length) { if (A[i] === B[j]) { i++; j++; same++; } else if (dp[i + 1][j] >= dp[i][j + 1]) removed.push(A[i++]); else added.push(B[j++]); }
+    while (i < A.length) removed.push(A[i++]);
+    while (j < B.length) added.push(B[j++]);
+    return asText({ ok: true, unchanged: same, added, removed, added_count: added.length, removed_count: removed.length });
+  });
+
+tool("csv_filter_rows",
+  "Filter CSV rows by one column: operators equals, not_equals, contains, gt, gte, lt, lte (numeric comparisons apply when both sides parse as numbers). Returns the filtered CSV (header kept) and row counts.",
+  { csv_text: z.string().min(1), column: z.string().min(1), operator: z.enum(["equals", "not_equals", "contains", "gt", "gte", "lt", "lte"]), value: z.string() },
+  async (a) => {
+    const rows = parseCsv(a.csv_text);
+    if (!rows.length) return asText({ ok: false, error: "no rows parsed" });
+    const header = rows[0].map((c) => c.normalize("NFKC").trim());
+    const idx = header.indexOf(a.column);
+    if (idx < 0) return asText({ ok: false, error: "column not found", header });
+    const test = (cell) => {
+      const num = Number(cell), target = Number(a.value), numeric = cell.trim() !== "" && !Number.isNaN(num) && a.value.trim() !== "" && !Number.isNaN(target);
+      switch (a.operator) {
+        case "equals": return cell === a.value; case "not_equals": return cell !== a.value;
+        case "contains": return cell.includes(a.value);
+        case "gt": return numeric ? num > target : cell > a.value; case "gte": return numeric ? num >= target : cell >= a.value;
+        case "lt": return numeric ? num < target : cell < a.value; case "lte": return numeric ? num <= target : cell <= a.value;
+      }
+    };
+    const kept = rows.slice(1).filter((r) => test(r[idx] ?? ""));
+    return asText({ ok: true, rows_in: rows.length - 1, rows_out: kept.length, csv: toCsv([header, ...kept]) });
+  });
+
+tool("csv_group_sum",
+  "Group CSV rows by one column and sum a numeric column per group (a generic GROUP BY + SUM). sales_summary is fixed to a sales schema; this works on any CSV with a group column and a value column.",
+  { csv_text: z.string().min(1), group_column: z.string().min(1), sum_column: z.string().min(1) },
+  async (a) => {
+    const rows = parseCsv(a.csv_text);
+    if (rows.length < 2) return asText({ ok: false, error: "no data rows" });
+    const header = rows[0].map((c) => c.normalize("NFKC").trim());
+    const gi = header.indexOf(a.group_column), si = header.indexOf(a.sum_column);
+    if (gi < 0 || si < 0) return asText({ ok: false, error: "column not found", header });
+    const totals = {};
+    for (const r of rows.slice(1)) { const v = parseFloat(String(r[si] ?? "").replace(/,/g, "")); if (Number.isNaN(v)) continue; const k = r[gi] ?? ""; totals[k] = (totals[k] || 0) + v; }
+    const sorted = Object.fromEntries(Object.entries(totals).sort(([x], [y]) => x < y ? -1 : 1));
+    return asText({ ok: true, totals: sorted, csv: toCsv([[a.group_column, a.sum_column], ...Object.entries(sorted).map(([k, v]) => [k, String(v)])]) });
+  });
+
+tool("csv_dedupe_by_column",
+  "Remove duplicate CSV rows by a key column, keeping the first row for each key value. Returns the deduplicated CSV and how many rows were removed.",
+  { csv_text: z.string().min(1), column: z.string().min(1) },
+  async (a) => {
+    const rows = parseCsv(a.csv_text);
+    if (!rows.length) return asText({ ok: false, error: "no rows parsed" });
+    const header = rows[0].map((c) => c.normalize("NFKC").trim());
+    const idx = header.indexOf(a.column);
+    if (idx < 0) return asText({ ok: false, error: "column not found", header });
+    const seen = new Set(), kept = [];
+    for (const r of rows.slice(1)) { const k = r[idx] ?? ""; if (seen.has(k)) continue; seen.add(k); kept.push(r); }
+    return asText({ ok: true, rows_in: rows.length - 1, rows_out: kept.length, removed: rows.length - 1 - kept.length, csv: toCsv([header, ...kept]) });
+  });
+
+tool("json_filter_by_key",
+  "Filter a JSON array of objects to the entries whose given key equals a value (compared as strings, so numbers match their decimal form). Returns the matching entries and their count.",
+  { json_text: z.string().min(2), key: z.string().min(1), value: z.string() },
+  async (a) => {
+    let v; try { v = JSON.parse(a.json_text); } catch (e) { return asText({ ok: false, error: String(e.message || e) }); }
+    if (!Array.isArray(v)) return asText({ ok: false, error: "expected a JSON array" });
+    const out = v.filter((item) => item && typeof item === "object" && String(item[a.key]) === a.value);
+    return asText({ ok: true, count: out.length, results: out });
+  });
+
+tool("json_group_count",
+  "Count a JSON array of objects grouped by a key's value: returns an object mapping each distinct value (stringified; missing keys count as null) to how many entries carry it.",
+  { json_text: z.string().min(2), key: z.string().min(1) },
+  async (a) => {
+    let v; try { v = JSON.parse(a.json_text); } catch (e) { return asText({ ok: false, error: String(e.message || e) }); }
+    if (!Array.isArray(v)) return asText({ ok: false, error: "expected a JSON array" });
+    const counts = {};
+    for (const item of v) { const k = item && typeof item === "object" && item[a.key] !== undefined ? String(item[a.key]) : "null"; counts[k] = (counts[k] || 0) + 1; }
+    return asText({ ok: true, counts, total: v.length });
+  });
+
+tool("json_pluck",
+  "Pluck one key from every object in a JSON array: returns the values in order (null where the key is missing). For quickly extracting a column from API responses.",
+  { json_text: z.string().min(2), key: z.string().min(1) },
+  async (a) => {
+    let v; try { v = JSON.parse(a.json_text); } catch (e) { return asText({ ok: false, error: String(e.message || e) }); }
+    if (!Array.isArray(v)) return asText({ ok: false, error: "expected a JSON array" });
+    return asText({ ok: true, values: v.map((item) => item && typeof item === "object" && item[a.key] !== undefined ? item[a.key] : null) });
+  });
+
+tool("json_merge_calc",
+  "Merge two JSON objects: mode 'shallow' replaces top-level keys from the second object; mode 'deep' merges nested objects recursively (arrays and scalars from the second object win).",
+  { a: z.string().min(2), b: z.string().min(2), mode: z.enum(["shallow", "deep"]).default("shallow") },
+  async (a) => {
+    let A, B; try { A = JSON.parse(a.a); B = JSON.parse(a.b); } catch (e) { return asText({ ok: false, error: String(e.message || e) }); }
+    if (!A || typeof A !== "object" || Array.isArray(A) || !B || typeof B !== "object" || Array.isArray(B)) return asText({ ok: false, error: "both inputs must be JSON objects" });
+    const deep = (x, y) => { const out = { ...x }; for (const [k, v] of Object.entries(y)) out[k] = v && typeof v === "object" && !Array.isArray(v) && out[k] && typeof out[k] === "object" && !Array.isArray(out[k]) ? deep(out[k], v) : v; return out; };
+    return asText({ ok: true, result: a.mode === "deep" ? deep(A, B) : { ...A, ...B } });
+  });
+
+tool("json_schema_infer",
+  "Infer a simple JSON schema description from a JSON sample: for an array of objects, each property's observed types and which properties are present in every entry (required); for other values, the value's type tree (nested objects described, arrays by their element types).",
+  { json_text: z.string().min(1) },
+  async (a) => {
+    let v; try { v = JSON.parse(a.json_text); } catch (e) { return asText({ ok: false, error: String(e.message || e) }); }
+    const typeOf = (x) => x === null ? "null" : Array.isArray(x) ? "array" : typeof x;
+    const describe = (x, depth) => {
+      const t = typeOf(x);
+      if (t === "object" && depth < 3) return { type: "object", properties: Object.fromEntries(Object.entries(x).map(([k, val]) => [k, describe(val, depth + 1)])) };
+      if (t === "array") return { type: "array", element_types: [...new Set(x.map(typeOf))] };
+      return { type: t };
+    };
+    if (Array.isArray(v) && v.length && v.every((x) => x && typeof x === "object" && !Array.isArray(x))) {
+      const props = {};
+      for (const item of v) for (const [k, val] of Object.entries(item)) { props[k] = props[k] || { types: new Set(), seen: 0 }; props[k].types.add(typeOf(val)); props[k].seen++; }
+      const properties = {}, required = [];
+      for (const [k, info] of Object.entries(props)) { properties[k] = { types: [...info.types].sort() }; if (info.seen === v.length) required.push(k); }
+      return asText({ ok: true, schema: { type: "array", items: { type: "object", properties, required: required.sort() } } });
+    }
+    return asText({ ok: true, schema: describe(v, 0) });
+  });
+
+tool("ini_parse_calc",
+  "Parse INI configuration text into a JSON object: sections become objects, key=value pairs become string entries, keys before any section go under '_global', and ';' / '#' comment lines and blank lines are ignored.",
+  { text: z.string().min(1) },
+  async (a) => {
+    const out = { _global: {} }; let current = out._global;
+    for (const raw of a.text.split(/\r?\n/)) {
+      const line = raw.trim();
+      if (!line || line.startsWith(";") || line.startsWith("#")) continue;
+      const sec = line.match(/^\[(.+)\]$/);
+      if (sec) { current = out[sec[1].trim()] = out[sec[1].trim()] || {}; continue; }
+      const eq = line.indexOf("=");
+      if (eq < 0) continue;
+      current[line.slice(0, eq).trim()] = line.slice(eq + 1).trim();
+    }
+    if (!Object.keys(out._global).length) delete out._global;
+    return asText({ ok: true, result: out });
+  });
+
+tool("xml_to_json_simple",
+  "Convert simple XML to JSON: element text becomes a string, repeated child elements become arrays, attributes are kept with an '@' prefix, and an element with both attributes/children and text keeps its text under '#text'. No namespaces, comments or processing instructions (they are skipped).",
+  { xml: z.string().min(3) },
+  async (a) => {
+    try {
+      const src = a.xml.replace(/<!--[\s\S]*?-->/g, "").replace(/<\?[\s\S]*?\?>/g, "").replace(/<![\s\S]*?>/g, "");
+      let pos = 0;
+      const parseElement = () => {
+        const open = src.slice(pos).match(/^<([A-Za-z_][\w.-]*)((?:\s+[\w.-]+="[^"]*")*)\s*(\/?)>/);
+        if (!open) throw new Error("expected an opening tag at offset " + pos);
+        const name = open[1], attrs = {};
+        for (const m of open[2].matchAll(/([\w.-]+)="([^"]*)"/g)) attrs["@" + m[1]] = m[2];
+        pos += open[0].length;
+        if (open[3] === "/") return { name, value: Object.keys(attrs).length ? attrs : "" };
+        const children = {}; let text = ""; let hasChildren = false;
+        while (pos < src.length) {
+          if (src.startsWith("</", pos)) { const close = src.slice(pos).match(/^<\/([A-Za-z_][\w.-]*)\s*>/); if (!close) throw new Error("bad closing tag"); pos += close[0].length; break; }
+          if (src[pos] === "<") { const child = parseElement(); hasChildren = true; const ex = children[child.name]; if (ex === undefined) children[child.name] = child.value; else if (Array.isArray(ex)) ex.push(child.value); else children[child.name] = [ex, child.value]; }
+          else { const next = src.indexOf("<", pos); const chunk = next < 0 ? src.slice(pos) : src.slice(pos, next); text += chunk; pos = next < 0 ? src.length : next; }
+        }
+        const trimmed = text.trim();
+        if (!hasChildren && !Object.keys(attrs).length) return { name, value: trimmed };
+        const value = { ...attrs, ...children };
+        if (trimmed) value["#text"] = trimmed;
+        return { name, value };
+      };
+      while (pos < src.length && !src.startsWith("<", pos)) pos++;
+      const root = parseElement();
+      return asText({ ok: true, result: { [root.name]: root.value } });
+    } catch (e) { return asText({ ok: false, error: String(e.message || e) }); }
+  });
+
+tool("color_scheme_calc",
+  "Generate a color scheme from a base hex color: complementary (opposite hue), analogous (neighbouring hues), triadic (120-degree steps) or monochrome (same hue, varied lightness). Returns hex colors, base first.",
+  { color: z.string(), scheme: z.enum(["complementary", "analogous", "triadic", "monochrome"]) },
+  async (a) => {
+    const m = a.color.trim().match(/^#?([0-9a-f]{6})$/i);
+    if (!m) return asText({ ok: false, error: "color must be a 6-digit hex like #ff8800" });
+    const n = parseInt(m[1], 16), r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, bl = (n & 255) / 255;
+    const mx = Math.max(r, g, bl), mn = Math.min(r, g, bl), l = (mx + mn) / 2;
+    let h = 0; const d = mx - mn;
+    if (d) { if (mx === r) h = ((g - bl) / d) % 6; else if (mx === g) h = (bl - r) / d + 2; else h = (r - g) / d + 4; h *= 60; if (h < 0) h += 360; }
+    const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+    const toHex = (hh, ss, ll) => { const c = (1 - Math.abs(2 * ll - 1)) * ss, x = c * (1 - Math.abs((hh / 60) % 2 - 1)), mm = ll - c / 2; let rgb; if (hh < 60) rgb = [c, x, 0]; else if (hh < 120) rgb = [x, c, 0]; else if (hh < 180) rgb = [0, c, x]; else if (hh < 240) rgb = [0, x, c]; else if (hh < 300) rgb = [x, 0, c]; else rgb = [c, 0, x]; return "#" + rgb.map((v) => Math.round((v + mm) * 255).toString(16).padStart(2, "0")).join(""); };
+    const rot = (deg) => (h + deg) % 360;
+    const schemes = {
+      complementary: [toHex(h, s, l), toHex(rot(180), s, l)],
+      analogous: [toHex(rot(-30), s, l), toHex(h, s, l), toHex(rot(30), s, l)],
+      triadic: [toHex(h, s, l), toHex(rot(120), s, l), toHex(rot(240), s, l)],
+      monochrome: [toHex(h, s, Math.max(0.1, l * 0.5)), toHex(h, s, l), toHex(h, s, Math.min(0.9, l + (1 - l) * 0.5))],
+    };
+    return asText({ ok: true, base: "#" + m[1].toLowerCase(), scheme: a.scheme, colors: schemes[a.scheme] });
+  });
+
+tool("wifi_qr_payload",
+  "Build the standard Wi-Fi QR code payload string (the text a QR generator encodes so phones can join the network): WIFI:T:<security>;S:<ssid>;P:<password>;; with the format's backslash escaping applied to special characters in the SSID and password.",
+  { ssid: z.string().min(1), passcode: z.string().default(""), security: z.enum(["WPA", "WEP", "nopass"]).default("WPA"), hidden: z.boolean().default(false) },
+  async (a) => {
+    const esc = (s) => s.replace(/([\\;,":])/g, "\\$1");
+    let p = "WIFI:T:" + a.security + ";S:" + esc(a.ssid) + ";";
+    if (a.security !== "nopass") p += "P:" + esc(a.passcode) + ";";
+    if (a.hidden) p += "H:true;";
+    return asText({ ok: true, payload: p + ";" });
+  });
+
+tool("vcard_generate",
+  "Build a vCard 3.0 contact card (the .vcf text format) from a name and optional email, phone, organization and website. Importable by phone and mail address books.",
+  { full_name: z.string().min(1), email: z.string().optional(), phone: z.string().optional(), org_name: z.string().optional(), url: z.string().optional() },
+  async (a) => {
+    const esc = (s) => s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
+    const lines = ["BEGIN:VCARD", "VERSION:3.0", "FN:" + esc(a.full_name)];
+    if (a.org_name) lines.push("ORG:" + esc(a.org_name));
+    if (a.email) lines.push("EMAIL;TYPE=INTERNET:" + a.email);
+    if (a.phone) lines.push("TEL;TYPE=CELL:" + a.phone);
+    if (a.url) lines.push("URL:" + a.url);
+    lines.push("END:VCARD");
+    return asText({ ok: true, vcard: lines.join("\n") });
+  });
+
+tool("mailto_link_build",
+  "Build a mailto: link with URL-encoded subject and body parameters (for contact links and share-by-email buttons).",
+  { to: z.string().min(3), subject: z.string().optional(), body: z.string().optional() },
+  async (a) => {
+    const params = [];
+    if (a.subject) params.push("subject=" + encodeURIComponent(a.subject));
+    if (a.body) params.push("body=" + encodeURIComponent(a.body));
+    return asText({ ok: true, link: "mailto:" + a.to + (params.length ? "?" + params.join("&") : "") });
+  });
+
+tool("ical_event_build",
+  "Build an iCalendar (.ics) VEVENT block from an event's summary, start/end and a DTSTAMP (all in UTC basic format like 20261207T090000Z, or ISO 8601 which is converted). Text fields are escaped per RFC 5545.",
+  { summary: z.string().min(1), dtstart: z.string().min(8), dtend: z.string().min(8), dtstamp: z.string().min(8), uid: z.string().default("event@noatmark"), description: z.string().optional(), location: z.string().optional() },
+  async (a) => {
+    const basic = (s) => { const t = s.trim(); if (/^\d{8}T\d{6}Z$/.test(t)) return t; const d = new Date(t); if (isNaN(d)) return null; return d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, ""); };
+    const start = basic(a.dtstart), end = basic(a.dtend), stamp = basic(a.dtstamp);
+    if (!start || !end || !stamp) return asText({ ok: false, error: "dates must be UTC basic format (20261207T090000Z) or ISO 8601" });
+    const esc = (s) => s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
+    const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//noatmark//tools//EN", "BEGIN:VEVENT", "UID:" + a.uid, "DTSTAMP:" + stamp, "DTSTART:" + start, "DTEND:" + end, "SUMMARY:" + esc(a.summary)];
+    if (a.description) lines.push("DESCRIPTION:" + esc(a.description));
+    if (a.location) lines.push("LOCATION:" + esc(a.location));
+    lines.push("END:VEVENT", "END:VCALENDAR");
+    return asText({ ok: true, ical: lines.join("\r\n") });
+  });
+
+tool("glob_match_calc",
+  "Test a string against a glob pattern: '*' matches any run of characters except '/', '**' matches across '/', '?' matches one character except '/', and '[abc]' / '[a-z]' match one character from the set. The whole string must match.",
+  { pattern: z.string().min(1), string: z.string() },
+  async (a) => {
+    let re = "^";
+    const p = a.pattern;
+    for (let i = 0; i < p.length; i++) {
+      const c = p[i];
+      if (c === "*") { if (p[i + 1] === "*") { re += ".*"; i++; if (p[i + 1] === "/") i++; } else re += "[^/]*"; }
+      else if (c === "?") re += "[^/]";
+      else if (c === "[") { const j = p.indexOf("]", i + 1); if (j < 0) re += "\\["; else { re += "[" + p.slice(i + 1, j).replace(/\\/g, "\\\\") + "]"; i = j; } }
+      else re += c.replace(/[.*+^${}()|\\]/g, "\\$&");
+    }
+    re += "$";
+    return asText({ ok: true, matches: new RegExp(re).test(a.string), regex: re });
+  });
+
+tool("umask_calc",
+  "Default permissions created under a Unix umask (octal, e.g. '022'): files start from 666 and directories from 777, with the umask bits removed. Returns numeric and symbolic forms for both.",
+  { umask: z.string().regex(/^[0-7]{3,4}$/) },
+  async (a) => {
+    const u = parseInt(a.umask, 8);
+    const sym = (v) => { const bits = ["---", "--x", "-w-", "-wx", "r--", "r-x", "rw-", "rwx"]; return bits[(v >> 6) & 7] + bits[(v >> 3) & 7] + bits[v & 7]; };
+    const file = 0o666 & ~u & 0o777, dir = 0o777 & ~u & 0o777;
+    return asText({ ok: true, file_numeric: file.toString(8).padStart(3, "0"), file_symbolic: sym(file), directory_numeric: dir.toString(8).padStart(3, "0"), directory_symbolic: sym(dir) });
+  });
+
+tool("http_date_calc",
+  "Convert between ISO 8601 and the HTTP date format (RFC 1123, always GMT) used in Date / Expires / Last-Modified headers: mode 'format' turns an ISO datetime into an HTTP date; mode 'parse' turns an HTTP date back into ISO.",
+  { mode: z.enum(["format", "parse"]), value: z.string().min(4) },
+  async (a) => {
+    const d = new Date(a.value);
+    if (isNaN(d)) return asText({ ok: false, error: "unparseable date" });
+    return asText(a.mode === "format" ? { ok: true, http_date: d.toUTCString() } : { ok: true, iso_utc: d.toISOString() });
+  });
+
+tool("iso8601_duration_calc",
+  "Convert ISO 8601 durations: mode 'parse' turns a duration like P1DT2H30M into total seconds and a day/hour/minute/second breakdown; mode 'format' turns a number of seconds into the canonical duration string.",
+  { mode: z.enum(["parse", "format"]), value: z.string().min(1) },
+  async (a) => {
+    if (a.mode === "format") {
+      let s = Math.floor(Number(a.value));
+      if (!Number.isFinite(s) || s < 0) return asText({ ok: false, error: "format mode needs a non-negative number of seconds as value" });
+      const d = Math.floor(s / 86400); s %= 86400; const h = Math.floor(s / 3600); s %= 3600; const mi = Math.floor(s / 60); const se = s % 60;
+      const dur = "P" + (d ? d + "D" : "") + ((h || mi || se || !d) ? "T" + (h ? h + "H" : "") + (mi ? mi + "M" : "") + (se ? se + "S" : "") : "");
+      return asText({ ok: true, duration: dur === "P" ? "PT0S" : dur });
+    }
+    const m = a.value.match(/^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/);
+    if (!m) return asText({ ok: false, error: "expected an ISO 8601 duration like P1DT2H30M (weeks/months/years are not supported)" });
+    const d = +(m[1] || 0), h = +(m[2] || 0), mi = +(m[3] || 0), se = +(m[4] || 0);
+    return asText({ ok: true, total_seconds: d * 86400 + h * 3600 + mi * 60 + se, days: d, hours: h, minutes: mi, seconds: se });
+  });
+
+tool("markdown_table_to_json",
+  "Parse a GitHub-flavored Markdown table into a JSON array of objects (first row is the header, the --- separator row is skipped). Cell values stay strings unless numeric is set, which converts numeric-looking cells to numbers.",
+  { text: z.string().min(3), numeric: z.boolean().default(false) },
+  async (a) => {
+    const lines = a.text.split(/\r?\n/).map((l) => l.trim()).filter((l) => l.startsWith("|"));
+    if (lines.length < 2) return asText({ ok: false, error: "no markdown table found" });
+    const cells = (l) => l.replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+    const header = cells(lines[0]);
+    const rows = lines.slice(1).filter((l) => !/^[| :\-]+$/.test(l)).map((l) => { const cs = cells(l); const obj = {}; header.forEach((h, i) => { let v = cs[i] ?? ""; if (a.numeric && v !== "" && !Number.isNaN(Number(v))) v = Number(v); obj[h] = v; }); return obj; });
+    return asText({ ok: true, columns: header, rows });
+  });
+
+tool("data_url_calc",
+  "Build or parse a data: URL. Mode 'build': a MIME type and text become data:<mime>;base64,<encoded>. Mode 'parse': a data URL is split into its MIME type, base64 flag and decoded text.",
+  { mode: z.enum(["build", "parse"]), mime: z.string().default("text/plain"), text: z.string().optional(), url: z.string().optional() },
+  async (a) => {
+    if (a.mode === "build") {
+      if (a.text == null) return asText({ ok: false, error: "text is required in build mode" });
+      let bin = ""; for (const b of new TextEncoder().encode(a.text)) bin += String.fromCharCode(b);
+      return asText({ ok: true, url: "data:" + a.mime + ";base64," + btoa(bin) });
+    }
+    const m = (a.url || "").match(/^data:([^;,]*)(;base64)?,([\s\S]*)$/);
+    if (!m) return asText({ ok: false, error: "not a data URL" });
+    try {
+      const isB64 = !!m[2];
+      let text;
+      if (isB64) { const bin = atob(m[3]); text = new TextDecoder().decode(new Uint8Array([...bin].map((c) => c.charCodeAt(0)))); }
+      else text = decodeURIComponent(m[3]);
+      return asText({ ok: true, mime: m[1] || "text/plain", is_base64: isB64, text });
+    } catch (e) { return asText({ ok: false, error: String(e.message || e) }); }
+  });
+
+tool("lorem_ipsum_generate",
+  "Generate placeholder lorem ipsum text with a fixed seed (default 42), so the same seed and word count always produce the same text: for layout mock-ups that need stable dummy copy. Output is one sentence of the requested number of words.",
+  { words: z.number().int().min(1).max(1000).default(30), seed: z.number().int().min(0).default(42) },
+  async (a) => {
+    const VOCAB = ["lorem", "ipsum", "dolor", "sit", "amet", "consectetur", "adipiscing", "elit", "sed", "do", "eiusmod", "tempor", "incididunt", "ut", "labore", "et", "dolore", "magna", "aliqua", "enim", "ad", "minim", "veniam", "quis", "nostrud", "exercitation", "ullamco", "laboris", "nisi", "aliquip"];
+    let state = a.seed >>> 0 || 1;
+    const next = () => { state ^= state << 13; state ^= state >>> 17; state ^= state << 5; state >>>= 0; return state / 4294967296; };
+    const out = [];
+    for (let i = 0; i < a.words; i++) out.push(VOCAB[Math.floor(next() * VOCAB.length)]);
+    out[0] = out[0][0].toUpperCase() + out[0].slice(1);
+    return asText({ ok: true, text: out.join(" ") + ".", words: a.words, seed: a.seed });
+  });
+
+tool("markdown_outline_calc",
+  "Extract the heading outline of a Markdown document: each heading's level, text and anchor slug (GitHub style: lowercased, spaces to hyphens, punctuation removed, Japanese characters kept), in document order. For building a table of contents.",
+  { text: z.string().min(1) },
+  async (a) => {
+    const headings = [];
+    for (const line of a.text.split(/\r?\n/)) {
+      const m = line.match(/^(#{1,6})\s+(.+?)\s*#*\s*$/);
+      if (!m) continue;
+      const text = m[2].trim();
+      const anchor = text.toLowerCase().replace(/[^\p{L}\p{N} _-]/gu, "").replace(/\s+/g, "-");
+      headings.push({ level: m[1].length, text, anchor });
+    }
+    return asText({ ok: true, count: headings.length, headings });
+  });
+
+
+// ---------- Wave 2 chunk 4: geometry / finance / Japan life / music / time / games ----------
+tool("ellipsoid_calc",
+  "Ellipsoid from its three semi-axes: volume (4/3 pi a b c) and surface area by the Knud Thomsen approximation (accurate to about 1%).",
+  { semi_axis_a: z.number().positive(), semi_axis_b: z.number().positive(), semi_axis_c: z.number().positive() },
+  async (a) => {
+    const p = 1.6075, A = a.semi_axis_a, B = a.semi_axis_b, C = a.semi_axis_c;
+    const surf = 4 * Math.PI * Math.pow(((A * B) ** p + (A * C) ** p + (B * C) ** p) / 3, 1 / p);
+    return asText({ ok: true, volume: w5r(4 / 3 * Math.PI * A * B * C), surface_area_approx: w5r(surf) });
+  });
+
+tool("triangular_prism_calc",
+  "Triangular prism from the three sides of its triangular face and the prism length: face area (Heron's formula), volume, and total surface area.",
+  { side_a: z.number().positive(), side_b: z.number().positive(), side_c: z.number().positive(), length: z.number().positive() },
+  async (a) => {
+    const { side_a: x, side_b: y, side_c: z2, length } = a;
+    if (x + y <= z2 || x + z2 <= y || y + z2 <= x) return asText({ ok: false, error: "the three sides do not form a triangle" });
+    const s = (x + y + z2) / 2, area = Math.sqrt(s * (s - x) * (s - y) * (s - z2));
+    return asText({ ok: true, face_area: w5r4(area), volume: w5r4(area * length), total_area: w5r4(2 * area + (x + y + z2) * length) });
+  });
+
+tool("square_pyramid_calc",
+  "Square pyramid from base side and height: volume, slant height (to the midpoint of a base edge), lateral surface area and total surface area.",
+  { base_side: z.number().positive(), height: z.number().positive() },
+  async (a) => {
+    const slant = Math.hypot(a.height, a.base_side / 2);
+    const lateral = 2 * a.base_side * slant;
+    return asText({ ok: true, volume: w5r4(a.base_side ** 2 * a.height / 3), slant_height: w5r4(slant), lateral_area: w5r4(lateral), total_area: w5r4(lateral + a.base_side ** 2) });
+  });
+
+tool("tetrahedron_calc",
+  "Regular tetrahedron from its edge length: volume, total surface area, and height.",
+  { edge_length: z.number().positive() },
+  async (a) => { const e = a.edge_length; return asText({ ok: true, volume: w5r(e ** 3 / (6 * Math.SQRT2)), surface_area: w5r(Math.sqrt(3) * e * e), height: w5r(e * Math.sqrt(2 / 3)) }); });
+
+tool("octahedron_calc",
+  "Regular octahedron from its edge length: volume and total surface area.",
+  { edge_length: z.number().positive() },
+  async (a) => { const e = a.edge_length; return asText({ ok: true, volume: w5r(Math.SQRT2 / 3 * e ** 3), surface_area: w5r(2 * Math.sqrt(3) * e * e) }); });
+
+tool("dodecahedron_calc",
+  "Regular dodecahedron from its edge length: volume and total surface area (exact closed forms with the golden ratio).",
+  { edge_length: z.number().positive() },
+  async (a) => { const e = a.edge_length; return asText({ ok: true, volume: w5r((15 + 7 * Math.sqrt(5)) / 4 * e ** 3), surface_area: w5r(3 * Math.sqrt(25 + 10 * Math.sqrt(5)) * e * e) }); });
+
+tool("icosahedron_calc",
+  "Regular icosahedron from its edge length: volume and total surface area.",
+  { edge_length: z.number().positive() },
+  async (a) => { const e = a.edge_length; return asText({ ok: true, volume: w5r(5 * (3 + Math.sqrt(5)) / 12 * e ** 3), surface_area: w5r(5 * Math.sqrt(3) * e * e) }); });
+
+tool("annulus_calc",
+  "Annulus (flat ring) from outer and inner radii: ring area and both circumferences.",
+  { outer_radius: z.number().positive(), inner_radius: z.number().min(0) },
+  async (a) => {
+    if (a.inner_radius >= a.outer_radius) return asText({ ok: false, error: "inner_radius must be smaller than outer_radius" });
+    return asText({ ok: true, area: w5r(Math.PI * (a.outer_radius ** 2 - a.inner_radius ** 2)), outer_circumference: w5r(2 * Math.PI * a.outer_radius), inner_circumference: w5r(2 * Math.PI * a.inner_radius) });
+  });
+
+tool("circular_segment_calc",
+  "Circular segment (the region cut off by a chord) from radius and central angle in degrees: segment area, chord length, arc length and segment height. sector_calc gives the pie-slice; this gives the slice minus its triangle.",
+  { radius: z.number().positive(), angle_deg: z.number().min(0).max(360) },
+  async (a) => {
+    const th = a.angle_deg * Math.PI / 180, R = a.radius;
+    return asText({ ok: true, segment_area: w5r(R * R / 2 * (th - Math.sin(th))), chord_length: w5r(2 * R * Math.sin(th / 2)), arc_length: w5r(R * th), segment_height: w5r(R - R * Math.cos(th / 2)) });
+  });
+
+tool("present_value_calc",
+  "Present value: mode 'lump' discounts a future amount back to today; mode 'annuity' values a series of equal periodic payments. compound_calc grows money forward; this discounts it back.",
+  { mode: z.enum(["lump", "annuity"]), amount: z.number().min(0), annual_rate_percent: z.number().min(0), years: z.number().positive(), periods_per_year: z.number().int().min(1).max(365).default(1) },
+  async (a) => {
+    const n = a.years * a.periods_per_year, r = a.annual_rate_percent / 100 / a.periods_per_year;
+    if (a.mode === "lump") return asText({ ok: true, present_value: w5r(a.amount / Math.pow(1 + r, n)), periods: n });
+    const pv = r === 0 ? a.amount * n : a.amount * (1 - Math.pow(1 + r, -n)) / r;
+    return asText({ ok: true, present_value: w5r(pv), periods: n, total_payments: w5r(a.amount * n) });
+  });
+
+tool("payback_period_calc",
+  "Payback period of an investment from its initial cost and a list of periodic (e.g. yearly) cash inflows: the fractional period at which cumulative inflows cover the cost (linear within the period), plus the discounted payback when a discount rate is given.",
+  { initial_cost: z.number().positive(), cashflows: z.array(z.number()).min(1), discount_rate_percent: z.number().min(0).default(0) },
+  async (a) => {
+    const run = (flows) => { let cum = 0; for (let i = 0; i < flows.length; i++) { const prev = cum; cum += flows[i]; if (cum >= a.initial_cost) return w5r4(i + (a.initial_cost - prev) / flows[i]); } return null; };
+    const disc = a.cashflows.map((f, i) => f / Math.pow(1 + a.discount_rate_percent / 100, i + 1));
+    return asText({ ok: true, payback_periods: run(a.cashflows), discounted_payback_periods: a.discount_rate_percent ? run(disc) : undefined, total_inflows: w5r(a.cashflows.reduce((s, v) => s + v, 0)) });
+  });
+
+tool("irr_estimate_calc",
+  "Internal rate of return (IRR) of a cashflow series (first entry is usually the negative initial investment): the per-period rate at which the net present value is zero, found by bisection between -99% and +1000% per period. npv_calc values a series at a given rate; this finds the rate.",
+  { cashflows: z.array(z.number()).min(2) },
+  async (a) => {
+    const npv = (r) => a.cashflows.reduce((s, f, i) => s + f / Math.pow(1 + r, i), 0);
+    let lo = -0.99, hi = 10, flo = npv(lo), fhi = npv(hi);
+    if (flo * fhi > 0) return asText({ ok: false, error: "no sign change of NPV in the search range; IRR may not exist or may be multiple" });
+    for (let i = 0; i < 200; i++) { const mid = (lo + hi) / 2, fm = npv(mid); if (Math.abs(fm) < 1e-9) { lo = hi = mid; break; } if (flo * fm < 0) hi = mid; else { lo = mid; flo = fm; } }
+    const r = (lo + hi) / 2;
+    return asText({ ok: true, irr_percent_per_period: w5r4(r * 100), npv_at_irr: w5r(npv(r)) });
+  });
+
+tool("interest_only_loan_calc",
+  "Interest-only loan: the fixed monthly interest payment, total interest over the term, and the balloon principal due at the end (the principal is not repaid during the term).",
+  { principal: z.number().positive(), annual_rate_percent: z.number().min(0), years: z.number().positive() },
+  async (a) => {
+    const monthly = a.principal * a.annual_rate_percent / 100 / 12;
+    const totalInterest = monthly * a.years * 12;
+    return asText({ ok: true, monthly_interest_jpy: Math.round(monthly), total_interest_jpy: Math.round(totalInterest), balloon_principal_jpy: a.principal, total_paid_jpy: Math.round(totalInterest + a.principal) });
+  });
+
+tool("goal_reach_calc",
+  "Time needed to reach a savings target: current amount, fixed monthly deposit and an annual return (monthly compounding, deposit at month end). savings_plan computes the deposit needed for a deadline; this computes the time a given deposit needs.",
+  { current_savings: z.number().min(0), monthly_deposit: z.number().min(0), annual_rate_percent: z.number().min(0), target_amount: z.number().positive() },
+  async (a) => {
+    if (a.current_savings >= a.target_amount) return asText({ ok: true, months: 0, already_reached: true });
+    if (a.monthly_deposit <= 0 && a.annual_rate_percent <= 0) return asText({ ok: false, error: "the target can never be reached without deposits or growth" });
+    const r = a.annual_rate_percent / 100 / 12;
+    let bal = a.current_savings, months = 0;
+    while (bal < a.target_amount && months < 1200) { bal = bal * (1 + r) + a.monthly_deposit; months++; }
+    if (bal < a.target_amount) return asText({ ok: false, error: "not reached within 100 years at these settings" });
+    return asText({ ok: true, months, years: w5r4(months / 12), final_balance_jpy: Math.round(bal), total_deposits_jpy: Math.round(a.monthly_deposit * months) });
+  });
+
+tool("doubling_time_calc",
+  "Time for money (or any growing quantity) to double at a constant annual growth rate: the exact value ln(2) / ln(1 + r) and the Rule of 72 approximation (72 / rate).",
+  { annual_rate_percent: z.number().positive() },
+  async (a) => asText({ ok: true, exact_years: w5r4(Math.log(2) / Math.log(1 + a.annual_rate_percent / 100)), rule_of_72_years: w5r4(72 / a.annual_rate_percent) }));
+
+tool("real_return_calc",
+  "Real (inflation-adjusted) return from a nominal return and an inflation rate, by the Fisher equation: (1 + nominal) / (1 + inflation) - 1. More accurate than simply subtracting inflation.",
+  { nominal_percent: z.number(), inflation_percent: z.number() },
+  async (a) => asText({ ok: true, real_return_percent: w5r4(((1 + a.nominal_percent / 100) / (1 + a.inflation_percent / 100) - 1) * 100), simple_difference_percent: w5r4(a.nominal_percent - a.inflation_percent) }));
+
+tool("portfolio_rebalance_calc",
+  "Portfolio rebalancing plan: given current holdings (name + value) and target weights in percent, the target value of each holding and how much to buy (positive) or sell (negative) to reach it.",
+  { holdings: z.array(z.object({ name: z.string(), current_value_jpy: z.number().min(0) })).min(1), targets: z.array(z.object({ name: z.string(), percent: z.number().min(0).max(100) })).min(1) },
+  async (a) => {
+    const total = a.holdings.reduce((s, h) => s + h.current_value_jpy, 0);
+    const tsum = a.targets.reduce((s, t) => s + t.percent, 0);
+    if (Math.abs(tsum - 100) > 0.01) return asText({ ok: false, error: "target percents must sum to 100", target_sum: tsum });
+    const tmap = Object.fromEntries(a.targets.map((t) => [t.name, t.percent]));
+    const plan = a.holdings.map((h) => { const pct = tmap[h.name] ?? 0; const target = total * pct / 100; return { name: h.name, current_value_jpy: h.current_value_jpy, target_percent: pct, target_value_jpy: Math.round(target), trade_jpy: Math.round(target - h.current_value_jpy) }; });
+    return asText({ ok: true, total_value_jpy: total, plan });
+  });
+
+tool("dividend_yield_calc",
+  "Dividend yield of a share: annual dividend per share divided by the share price, plus the annual dividend income for a given number of shares when provided.",
+  { annual_dividend_per_share: z.number().min(0), share_price: z.number().positive(), shares: z.number().min(0).optional() },
+  async (a) => {
+    const out = { ok: true, yield_percent: w5r4(a.annual_dividend_per_share / a.share_price * 100) };
+    if (a.shares != null) out.annual_income = w5r2(a.annual_dividend_per_share * a.shares);
+    return asText(out);
+  });
+
+tool("bond_price_estimate",
+  "Price of a fixed-coupon bond with annual coupons: the present value of all coupon payments plus the face value, discounted at the yield to maturity (YTM). Clean price per the given face value.",
+  { face_value: z.number().positive(), coupon_rate_percent: z.number().min(0), ytm_percent: z.number().min(0), years: z.number().int().min(1).max(100) },
+  async (a) => {
+    const c = a.face_value * a.coupon_rate_percent / 100, y = a.ytm_percent / 100;
+    let price = a.face_value / Math.pow(1 + y, a.years);
+    for (let t = 1; t <= a.years; t++) price += c / Math.pow(1 + y, t);
+    return asText({ ok: true, price: w5r2(price), annual_coupon: w5r2(c), premium_or_discount: price > a.face_value ? "premium" : price < a.face_value ? "discount" : "par" });
+  });
+
+tool("lease_payment_calc",
+  "Vehicle/equipment lease payment from capitalized cost, residual value, term in months and money factor: monthly depreciation fee + monthly finance fee (the standard lease formula; money factor x 2400 approximates the APR percent).",
+  { capitalized_cost: z.number().positive(), residual_value: z.number().min(0), term_months: z.number().int().min(1), money_factor: z.number().min(0) },
+  async (a) => {
+    const dep = (a.capitalized_cost - a.residual_value) / a.term_months;
+    const fin = (a.capitalized_cost + a.residual_value) * a.money_factor;
+    return asText({ ok: true, monthly_payment: w5r2(dep + fin), depreciation_fee: w5r2(dep), finance_fee: w5r2(fin), total_of_payments: w5r2((dep + fin) * a.term_months), approx_apr_percent: w5r4(a.money_factor * 2400) });
+  });
+
+tool("cash_breakdown_jp",
+  "Break a yen amount into the fewest Japanese bills and coins (10000, 5000, 2000, 1000, 500, 100, 50, 10, 5, 1): the count of each denomination and the total number of pieces. For cash preparation and register floats.",
+  { amount_jpy: z.number().int().min(0) },
+  async (a) => {
+    const denoms = [10000, 5000, 2000, 1000, 500, 100, 50, 10, 5, 1];
+    let rest = a.amount_jpy; const breakdown = []; let pieces = 0;
+    for (const d of denoms) { const c = Math.floor(rest / d); if (c) { breakdown.push({ denomination: d, count: c }); pieces += c; rest -= c * d; } }
+    return asText({ ok: true, breakdown, total_pieces: pieces });
+  });
+
+tool("budget_503020_calc",
+  "The 50/30/20 budget rule applied to a monthly take-home pay: 50% for needs, 30% for wants, 20% for savings and debt repayment, as yen amounts.",
+  { monthly_takehome: z.number().min(0) },
+  async (a) => asText({ ok: true, needs_jpy: Math.round(a.monthly_takehome * 0.5), wants_jpy: Math.round(a.monthly_takehome * 0.3), savings_jpy: Math.round(a.monthly_takehome * 0.2) }));
+
+tool("emergency_fund_calc",
+  "Emergency fund planning: target amount (monthly living expenses x target months, commonly 3-6), the gap from current savings, and how many months it takes to fill the gap at a given monthly saving.",
+  { monthly_expenses: z.number().positive(), target_months: z.number().positive().default(6), current_savings: z.number().min(0).default(0), monthly_saving: z.number().min(0).optional() },
+  async (a) => {
+    const target = a.monthly_expenses * a.target_months;
+    const gap = Math.max(0, target - a.current_savings);
+    const out = { ok: true, target_jpy: Math.round(target), gap_jpy: Math.round(gap), coverage_months_now: w5r4(a.current_savings / a.monthly_expenses) };
+    if (a.monthly_saving) out.months_to_fill = gap === 0 ? 0 : Math.ceil(gap / a.monthly_saving);
+    return asText(out);
+  });
+
+tool("commuter_pass_calc",
+  "Commuter pass (定期券) value check: the cost of paying per ride for a given number of round trips in the pass period, the saving versus the pass price, and the break-even number of round trips.",
+  { pass_price_jpy: z.number().positive(), one_way_fare_jpy: z.number().positive(), round_trips: z.number().int().min(0) },
+  async (a) => {
+    const perRide = a.one_way_fare_jpy * 2 * a.round_trips;
+    return asText({ ok: true, pay_per_ride_jpy: perRide, saving_jpy: perRide - a.pass_price_jpy, breakeven_round_trips: Math.ceil(a.pass_price_jpy / (2 * a.one_way_fare_jpy)), pass_is_worth_it: perRide > a.pass_price_jpy });
+  });
+
+tool("goshugi_estimate",
+  "Rough market range for a Japanese wedding cash gift (ご祝儀) by your relationship to the couple, from commonly cited etiquette-guide ranges. Amounts are customs, not rules: guides suggest odd, non-divisible amounts (avoid even splits that imply the couple can be divided), and the right figure also depends on region, venue and whether you attend the reception.",
+  { relationship: z.enum(["friend", "colleague", "boss", "relative", "sibling"]) },
+  async (a) => {
+    const T = { friend: [30000, 50000, "友人"], colleague: [20000, 30000, "同僚"], boss: [30000, 50000, "上司"], relative: [10000, 30000, "親族"], sibling: [30000, 50000, "兄弟姉妹"] };
+    const [lo, hi, label] = T[a.relationship];
+    return asText({ ok: true, relationship: a.relationship, label_jp: label, range_jpy: [lo, hi], common_amount_jpy: lo, note: "Commonly cited rough ranges. If you are a student or in your early 20s, the lower end (or 10,000-20,000 for friends) is widely accepted." });
+  });
+
+tool("otoshidama_estimate",
+  "Rough market range for Japanese New Year money (お年玉) by the child's age, from commonly cited survey ranges. Customs vary by family and region; this is a starting point, not a rule.",
+  { age: z.number().int().min(0).max(30) },
+  async (a) => {
+    const bands = [[2, 0, 1000, "0-2 (baby/toddler; gifts instead of cash are also common)"], [5, 1000, 2000, "3-5 (preschool)"], [8, 1000, 3000, "6-8 (early elementary)"], [11, 3000, 5000, "9-11 (late elementary)"], [14, 3000, 5000, "12-14 (junior high)"], [17, 5000, 10000, "15-17 (high school)"], [30, 5000, 10000, "18+ (university / young adult)"]];
+    const row = bands.find(([max]) => a.age <= max);
+    return asText({ ok: true, age: a.age, band: row[3], range_jpy: [row[1], row[2]] });
+  });
+
+tool("longevity_celebration_jp",
+  "Japanese longevity celebrations (長寿祝い) for a birth year, on the modern full-age convention: kanreki (60, red), koki (70, purple), kiju (77, purple), beiju (88, gold/yellow), sotsuju (90, purple), hakuju (99, white), with the calendar year each falls in.",
+  { birth_year: z.number().int().min(1900).max(2100) },
+  async (a) => {
+    const list = [[60, "還暦 (kanreki)", "red"], [70, "古希 (koki)", "purple"], [77, "喜寿 (kiju)", "purple"], [80, "傘寿 (sanju)", "gold/yellow"], [88, "米寿 (beiju)", "gold/yellow"], [90, "卒寿 (sotsuju)", "purple"], [99, "白寿 (hakuju)", "white"]];
+    return asText({ ok: true, birth_year: a.birth_year, celebrations: list.map(([age, name, color]) => ({ age, name, color, year: a.birth_year + age })) });
+  });
+
+tool("pet_food_calc",
+  "Daily pet food amount estimate: resting energy requirement RER = 70 x weight_kg^0.75, times a life-stage factor (DER) for dogs and cats, converted to grams of a food with a given calorie density. A general guide; follow your veterinarian and the food label for your animal.",
+  { species: z.enum(["dog", "cat"]), weight_kg: z.number().positive(), life_stage: z.enum(["adult_neutered", "adult_intact", "young"]), food_kcal_per_100g: z.number().positive() },
+  async (a) => {
+    const F = { dog: { adult_neutered: 1.6, adult_intact: 1.8, young: 2.0 }, cat: { adult_neutered: 1.2, adult_intact: 1.4, young: 2.0 } };
+    const rer = 70 * Math.pow(a.weight_kg, 0.75);
+    const der = rer * F[a.species][a.life_stage];
+    return asText({ ok: true, rer_kcal: w5r2(rer), daily_kcal: w5r2(der), daily_food_g: w5r2(der / (a.food_kcal_per_100g / 100)) });
+  });
+
+tool("note_frequency_calc",
+  "Frequency of a musical note from its MIDI number (0-127): the equal-temperament frequency (A4 = MIDI 69 = 440 Hz), the note name with octave, and the sound wavelength in air at 343 m/s.",
+  { midi_number: z.number().int().min(0).max(127) },
+  async (a) => {
+    const NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+    const f = 440 * Math.pow(2, (a.midi_number - 69) / 12);
+    return asText({ ok: true, note: NAMES[a.midi_number % 12] + (Math.floor(a.midi_number / 12) - 1), frequency_hz: w5r(f), wavelength_m: w5r(343 / f) });
+  });
+
+tool("interval_calc",
+  "Musical interval between two MIDI notes: semitone distance, direction (up/down/unison), and the interval name (minor 2nd, major 3rd, perfect 5th, ...; compound intervals above an octave also report their simple form).",
+  { midi_a: z.number().int().min(0).max(127), midi_b: z.number().int().min(0).max(127) },
+  async (a) => {
+    const diff = a.midi_b - a.midi_a, ad = Math.abs(diff);
+    const NAMES = ["unison", "minor 2nd", "major 2nd", "minor 3rd", "major 3rd", "perfect 4th", "tritone", "perfect 5th", "minor 6th", "major 6th", "minor 7th", "major 7th", "octave"];
+    const oct = Math.floor(ad / 12), simple = ad % 12;
+    const name = ad === 0 ? "unison" : oct === 0 ? NAMES[simple] : (simple === 0 ? (oct === 1 ? "octave" : oct + " octaves") : NAMES[simple] + " + " + oct + (oct === 1 ? " octave" : " octaves") + " (compound)");
+    return asText({ ok: true, semitones: diff, direction: diff > 0 ? "up" : diff < 0 ? "down" : "unison", interval: name });
+  });
+
+tool("chord_notes_calc",
+  "Notes of a chord from a root note name (e.g. 'C', 'F#', 'Bb') and a chord type: major, minor, 7 (dominant), maj7, min7, dim, aug, sus4, sus2, 6, min6 or add9. Returns the note names in order, root first, using sharps for black keys (the root's own spelling is kept).",
+  { root_note: z.string().min(1).max(3), chord_type: z.enum(["major", "minor", "7", "maj7", "min7", "dim", "aug", "sus4", "sus2", "6", "min6", "add9"]) },
+  async (a) => {
+    const NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+    const BASE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+    const m = a.root_note.match(/^([A-G])(#|b)?$/);
+    if (!m) return asText({ ok: false, error: "root_note must look like C, F# or Bb" });
+    let root = BASE[m[1]] + (m[2] === "#" ? 1 : m[2] === "b" ? -1 : 0);
+    root = ((root % 12) + 12) % 12;
+    const TYPES = { major: [0, 4, 7], minor: [0, 3, 7], "7": [0, 4, 7, 10], maj7: [0, 4, 7, 11], min7: [0, 3, 7, 10], dim: [0, 3, 6], aug: [0, 4, 8], sus4: [0, 5, 7], sus2: [0, 2, 7], "6": [0, 4, 7, 9], min6: [0, 3, 7, 9], add9: [0, 4, 7, 14] };
+    const notes = TYPES[a.chord_type].map((iv, i) => i === 0 ? a.root_note : NAMES[(root + iv) % 12]);
+    return asText({ ok: true, root: a.root_note, chord_type: a.chord_type, notes });
+  });
+
+tool("scale_notes_calc",
+  "Notes of a musical scale from a root note name and a scale type (major, natural_minor, harmonic_minor, major_pentatonic, minor_pentatonic, dorian, phrygian, lydian, mixolydian): the notes of one octave, root first and last, using sharps for black keys.",
+  { root_note: z.string().min(1).max(3), scale_type: z.enum(["major", "natural_minor", "harmonic_minor", "major_pentatonic", "minor_pentatonic", "dorian", "phrygian", "lydian", "mixolydian"]) },
+  async (a) => {
+    const NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+    const BASE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+    const m = a.root_note.match(/^([A-G])(#|b)?$/);
+    if (!m) return asText({ ok: false, error: "root_note must look like C, F# or Bb" });
+    let root = BASE[m[1]] + (m[2] === "#" ? 1 : m[2] === "b" ? -1 : 0);
+    root = ((root % 12) + 12) % 12;
+    const SCALES = { major: [0, 2, 4, 5, 7, 9, 11], natural_minor: [0, 2, 3, 5, 7, 8, 10], harmonic_minor: [0, 2, 3, 5, 7, 8, 11], major_pentatonic: [0, 2, 4, 7, 9], minor_pentatonic: [0, 3, 5, 7, 10], dorian: [0, 2, 3, 5, 7, 9, 10], phrygian: [0, 1, 3, 5, 7, 8, 10], lydian: [0, 2, 4, 6, 7, 9, 11], mixolydian: [0, 2, 4, 5, 7, 9, 10] };
+    const steps = SCALES[a.scale_type];
+    const notes = [...steps, 12].map((iv, i) => i === 0 || iv === 12 && i === steps.length ? (iv === 12 ? NAMES[root] : a.root_note) : NAMES[(root + iv) % 12]);
+    notes[0] = a.root_note;
+    return asText({ ok: true, root: a.root_note, scale_type: a.scale_type, notes, semitone_pattern: steps });
+  });
+
+tool("bpm_delay_calc",
+  "Delay / note durations in milliseconds for a tempo in BPM (for delay-pedal and DAW sync settings): whole, half, quarter, eighth and sixteenth notes, dotted quarter and eighth, and quarter/eighth triplets.",
+  { bpm: z.number().positive().max(999) },
+  async (a) => {
+    const q = 60000 / a.bpm;
+    const r2 = (v) => Math.round(v * 100) / 100;
+    return asText({ ok: true, bpm: a.bpm, whole_ms: r2(q * 4), half_ms: r2(q * 2), quarter_ms: r2(q), eighth_ms: r2(q / 2), sixteenth_ms: r2(q / 4), dotted_quarter_ms: r2(q * 1.5), dotted_eighth_ms: r2(q * 0.75), triplet_quarter_ms: r2(q * 2 / 3), triplet_eighth_ms: r2(q / 3) });
+  });
+
+tool("pitch_cents_calc",
+  "Convert between a frequency ratio and cents (1200 cents = one octave): mode 'to_cents' turns a ratio (e.g. 1.5 for a perfect fifth) into cents; mode 'to_ratio' turns cents back into a ratio. For tuning and microtonal work.",
+  { mode: z.enum(["to_cents", "to_ratio"]), value: z.number().positive() },
+  async (a) => {
+    if (a.mode === "to_cents") return asText({ ok: true, cents: w5r4(1200 * Math.log2(a.value)) });
+    return asText({ ok: true, ratio: w5r(Math.pow(2, a.value / 1200)) });
+  });
+
+tool("moon_phase_calc",
+  "Moon phase for a date (YYYY-MM-DD, evaluated at 12:00 UTC): age in days since the preceding new moon, illumination percent, and the phase name. Based on the mean synodic month (29.530588853 days) from the 2000-01-06 new moon; accurate to roughly a day, not an ephemeris.",
+  { date: dateRe },
+  async (a) => {
+    const days = Math.floor(new Date(a.date + "T12:00:00Z").getTime() / 86400000);
+    const jd = days + 2440588.0, syn = 29.530588853;
+    const age = ((jd - 2451550.1) % syn + syn) % syn;
+    const illum = (1 - Math.cos(2 * Math.PI * age / syn)) / 2 * 100;
+    const NAMES = ["new moon", "waxing crescent", "first quarter", "waxing gibbous", "full moon", "waning gibbous", "last quarter", "waning crescent"];
+    return asText({ ok: true, date: a.date, moon_age_days: w5r4(age), illumination_percent: w5r2(illum), phase: NAMES[Math.round(age / syn * 8) % 8] });
+  });
+
+tool("julian_day_calc",
+  "Julian Day Number for a date (YYYY-MM-DD, at 12:00 UTC), plus the Modified Julian Date (JD - 2400000.5) and the Unix day count. The continuous day count used in astronomy and calendar conversion.",
+  { date: dateRe },
+  async (a) => {
+    const days = Math.floor(new Date(a.date + "T12:00:00Z").getTime() / 86400000);
+    const jd = days + 2440588.0;
+    return asText({ ok: true, date: a.date, julian_day: jd, modified_julian_date: jd - 2400000.5, unix_days: days });
+  });
+
+tool("easter_date_calc",
+  "Easter Sunday date for a year: the Western (Gregorian computus) date and the Orthodox date (Julian computus, converted to the Gregorian calendar; the +13 day offset holds for 1900-2099).",
+  { year: z.number().int().min(1583).max(4099) },
+  async (a) => {
+    const y = a.year;
+    const A = y % 19, B = Math.floor(y / 100), C = y % 100, D = Math.floor(B / 4), E = B % 4, F = Math.floor((B + 8) / 25), G = Math.floor((B - F + 1) / 3);
+    const H = (19 * A + B - D - G + 15) % 30, I = Math.floor(C / 4), K = C % 4, L = (32 + 2 * E + 2 * I - H - K) % 7, M = Math.floor((A + 11 * H + 22 * L) / 451);
+    const wMonth = Math.floor((H + L - 7 * M + 114) / 31), wDay = ((H + L - 7 * M + 114) % 31) + 1;
+    const a4 = y % 4, b7 = y % 7, c19 = y % 19, d30 = (19 * c19 + 15) % 30, e7 = (2 * a4 + 4 * b7 - d30 + 34) % 7;
+    const oMonth = Math.floor((d30 + e7 + 114) / 31), oDay = ((d30 + e7 + 114) % 31) + 1;
+    const jul = new Date(Date.UTC(y, oMonth - 1, oDay));
+    jul.setUTCDate(jul.getUTCDate() + 13);
+    const fmt = (yy, mm, dd) => yy + "-" + String(mm).padStart(2, "0") + "-" + String(dd).padStart(2, "0");
+    return asText({ ok: true, year: y, western_easter: fmt(y, wMonth, wDay), orthodox_easter: jul.toISOString().slice(0, 10), note: "Orthodox conversion uses the 13-day Julian-Gregorian offset valid for 1900-2099." });
+  });
+
+tool("business_hours_between",
+  "Working hours between two datetimes that fall inside a daily work window (default 09:00-17:00) on weekdays (Mon-Fri; weekends excluded unless include_weekends is set). Japanese holidays are not considered. For SLA and support-hours calculations.",
+  { start_datetime: z.string().min(16), end_datetime: z.string().min(16), day_start: z.string().regex(/^\d{2}:\d{2}$/).default("09:00"), day_end: z.string().regex(/^\d{2}:\d{2}$/).default("17:00"), include_weekends: z.boolean().default(false) },
+  async (a) => {
+    const start = new Date(a.start_datetime), end = new Date(a.end_datetime);
+    if (isNaN(start) || isNaN(end) || end <= start) return asText({ ok: false, error: "datetimes must be valid and end must be after start" });
+    const [sh, sm] = a.day_start.split(":").map(Number), [eh, em] = a.day_end.split(":").map(Number);
+    let minutes = 0;
+    const day = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), start.getUTCDate()));
+    while (day <= end) {
+      const dow = day.getUTCDay();
+      if (a.include_weekends || (dow >= 1 && dow <= 5)) {
+        const wStart = new Date(day); wStart.setUTCHours(sh, sm, 0, 0);
+        const wEnd = new Date(day); wEnd.setUTCHours(eh, em, 0, 0);
+        const lo = Math.max(start.getTime(), wStart.getTime()), hi = Math.min(end.getTime(), wEnd.getTime());
+        if (hi > lo) minutes += (hi - lo) / 60000;
+      }
+      day.setUTCDate(day.getUTCDate() + 1);
+    }
+    return asText({ ok: true, business_minutes: Math.round(minutes), business_hours: w5r4(minutes / 60), window: a.day_start + "-" + a.day_end, note: "Times are treated as UTC; convert local times to UTC first if needed. Weekdays only unless include_weekends." });
+  });
+
+tool("life_days_calc",
+  "Days lived from a birth date to a reference date (default today): total days, full weeks, approximate hours, and the date of the next round milestone (10000 / 20000 / 30000 / 40000 days).",
+  { birth_date: dateRe, on_date: dateRe.optional() },
+  async (a) => {
+    const on = a.on_date || new Date().toISOString().slice(0, 10);
+    const days = Math.round((new Date(on + "T00:00:00Z") - new Date(a.birth_date + "T00:00:00Z")) / 86400000);
+    if (days < 0) return asText({ ok: false, error: "on_date is before birth_date" });
+    const next = [10000, 20000, 30000, 40000, 50000].find((m) => m > days);
+    const out = { ok: true, days_lived: days, weeks_lived: Math.floor(days / 7), hours_lived_approx: days * 24 };
+    if (next) { const d = new Date(a.birth_date + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + next); out.next_milestone = { days: next, date: d.toISOString().slice(0, 10), days_remaining: next - days }; }
+    return asText(out);
+  });
+
+tool("date_add_calc",
+  "Add (or subtract, with a negative amount) calendar days, weeks, months or years to a date (YYYY-MM-DD). Month and year additions clamp to the end of the target month (Jan 31 + 1 month = Feb 28/29). Returns the result date and its weekday. jp_add_business_days skips weekends/holidays; this is plain calendar arithmetic.",
+  { date: dateRe, amount: z.number().int().min(-10000).max(10000), unit: z.enum(["days", "weeks", "months", "years"]) },
+  async (a) => {
+    const d = new Date(a.date + "T00:00:00Z");
+    if (a.unit === "days") d.setUTCDate(d.getUTCDate() + a.amount);
+    else if (a.unit === "weeks") d.setUTCDate(d.getUTCDate() + a.amount * 7);
+    else {
+      const day = d.getUTCDate();
+      if (a.unit === "months") d.setUTCMonth(d.getUTCMonth() + a.amount, 1); else d.setUTCFullYear(d.getUTCFullYear() + a.amount, d.getUTCMonth(), 1);
+      const lastDay = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
+      d.setUTCDate(Math.min(day, lastDay));
+    }
+    const wd = ["日", "月", "火", "水", "木", "金", "土"][d.getUTCDay()];
+    return asText({ ok: true, result: d.toISOString().slice(0, 10), weekday_jp: wd });
+  });
+
+tool("poker_pot_odds_calc",
+  "Poker pot odds for a call: the equity you need to break even (call / (pot + call)), and the pot-to-call ratio. Compare with your hand's winning probability to decide the call.",
+  { pot_size: z.number().min(0), call_amount: z.number().positive() },
+  async (a) => asText({ ok: true, required_equity_percent: w5r4(a.call_amount / (a.pot_size + a.call_amount) * 100), pot_to_call_ratio: w5r4(a.pot_size / a.call_amount) }));
+
+tool("lottery_ev_calc",
+  "Expected value of a lottery or raffle ticket from its prize tiers (amount and probability of each tier): gross expected value, net EV after the ticket price, and the return-to-player percentage.",
+  { ticket_price: z.number().min(0), prizes: z.array(z.object({ amount: z.number().min(0), probability: z.number().min(0).max(1) })).min(1) },
+  async (a) => {
+    const ev = a.prizes.reduce((s, p) => s + p.amount * p.probability, 0);
+    const tp = a.prizes.reduce((s, p) => s + p.probability, 0);
+    return asText({ ok: true, expected_value: w5r4(ev), net_ev: w5r4(ev - a.ticket_price), rtp_percent: a.ticket_price ? w5r4(ev / a.ticket_price * 100) : null, total_win_probability: w5r(tp), any_prize_probability_percent: w5r4(tp * 100) });
+  });
+
+tool("roulette_probability_calc",
+  "European roulette (single zero, 37 pockets) bet analysis: winning probability, net payout odds and expected value per unit staked for the standard bet types (straight, split, street, corner, line, dozen, column, and the even-money bets).",
+  { bet_type: z.enum(["straight", "split", "street", "corner", "line", "dozen", "column", "red", "black", "even", "odd", "high", "low"]) },
+  async (a) => {
+    const T = { straight: [1, 35], split: [2, 17], street: [3, 11], corner: [4, 8], line: [6, 5], dozen: [12, 2], column: [12, 2], red: [18, 1], black: [18, 1], even: [18, 1], odd: [18, 1], high: [18, 1], low: [18, 1] };
+    const [pockets, payout] = T[a.bet_type];
+    const p = pockets / 37;
+    return asText({ ok: true, probability_percent: w5r4(p * 100), payout_to_1: payout, ev_percent_per_unit: w5r4((p * payout - (1 - p)) * 100) });
+  });
+
+tool("parlay_odds_calc",
+  "Parlay (accumulator) odds: the combined decimal odds of several selections (the product of the individual odds), the combined implied probability, and the payout and profit for a stake.",
+  { odds_list: z.array(z.number().gt(1)).min(2).max(20), stake: z.number().positive() },
+  async (a) => {
+    const combined = a.odds_list.reduce((s, o) => s * o, 1);
+    return asText({ ok: true, combined_odds: w5r4(combined), implied_probability_percent: w5r4(100 / combined), payout: w5r2(a.stake * combined), profit: w5r2(a.stake * combined - a.stake) });
+  });
+
+tool("speech_time_calc",
+  "Speaking / presentation time for a text: non-whitespace character count divided by a speaking rate (default 300 characters per minute, a common Japanese presentation pace), in minutes and seconds. Also reports the 400-character manuscript-page equivalent.",
+  { text: z.string(), chars_per_minute: z.number().positive().default(300) },
+  async (a) => {
+    const chars = [...a.text.replace(/\s/g, "")].length;
+    const minutes = chars / a.chars_per_minute;
+    return asText({ ok: true, characters: chars, minutes: w5r4(minutes), seconds_total: Math.round(minutes * 60), genko_pages_400: w5r4(chars / 400) });
+  });
+
+tool("typing_wpm_calc",
+  "Typing speed: gross WPM ((characters / 5) per minute, the standard word unit), accuracy from the number of error characters, and net WPM (correct characters only).",
+  { chars_typed: z.number().int().min(0), time_sec: z.number().positive(), error_chars: z.number().int().min(0).default(0) },
+  async (a) => {
+    const minutes = a.time_sec / 60;
+    const gross = (a.chars_typed / 5) / minutes;
+    const net = (Math.max(0, a.chars_typed - a.error_chars) / 5) / minutes;
+    return asText({ ok: true, gross_wpm: w5r2(gross), net_wpm: w5r2(net), accuracy_percent: a.chars_typed ? w5r4(Math.max(0, a.chars_typed - a.error_chars) / a.chars_typed * 100) : 100 });
+  });
+
+tool("pomodoro_plan_calc",
+  "Pomodoro schedule plan: how many full focus sessions fit into an available time budget, with short breaks between sessions and a long break after every 4 sessions (breaks are only taken when another session follows). Returns focus minutes, break minutes, time used and leftover.",
+  { available_minutes: z.number().int().min(1), work_minutes: z.number().int().min(1).default(25), break_minutes: z.number().int().min(0).default(5), long_break_minutes: z.number().int().min(0).default(15), cycles_before_long_break: z.number().int().min(1).default(4) },
+  async (a) => {
+    let remaining = a.available_minutes, sessions = 0, breaks = 0;
+    while (remaining >= a.work_minutes) {
+      remaining -= a.work_minutes; sessions++;
+      if (remaining <= 0) break;
+      const b = sessions % a.cycles_before_long_break === 0 ? a.long_break_minutes : a.break_minutes;
+      if (remaining < b + a.work_minutes) break;
+      remaining -= b; breaks += b;
+    }
+    return asText({ ok: true, sessions, focus_minutes: sessions * a.work_minutes, break_minutes_total: breaks, used_minutes: a.available_minutes - remaining, leftover_minutes: remaining });
+  });
+
+tool("meeting_cost_calc",
+  "Cost of a meeting: number of attendees x their average hourly cost x the duration. For deciding whether a meeting should be an email.",
+  { attendee_count: z.number().int().min(1), avg_hourly_jpy: z.number().min(0), duration_minutes: z.number().positive() },
+  async (a) => {
+    const cost = a.attendee_count * a.avg_hourly_jpy * a.duration_minutes / 60;
+    return asText({ ok: true, total_cost_jpy: Math.round(cost), cost_per_minute_jpy: w5r2(a.attendee_count * a.avg_hourly_jpy / 60), person_hours: w5r4(a.attendee_count * a.duration_minutes / 60) });
+  });
 
 tool(
   "pricing",

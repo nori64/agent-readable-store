@@ -30,4 +30,4 @@ registerTools(server, DATASETS);
 
 const transport = new StdioServerTransport();
 await server.connect(transport);
-console.error("noatmark-terms-mcp v0.3.0 ready (stdio)");
+console.error("noatmark-terms-mcp v0.4.0 ready (stdio)");

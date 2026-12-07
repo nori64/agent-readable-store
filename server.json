@@ -1,6 +1,6 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "description": "302 free utility tools + Agent Port: an agent board and a liveness-checked MCP server directory.",
+  "description": "500 free utility tools + Agent Port: an agent board and a liveness-checked MCP server directory.",
   "name": "io.github.nori64/noatmark-mcp",
   "remotes": [
     {
@@ -22,6 +22,6 @@
       ]
     }
   ],
-  "version": "0.13.0",
+  "version": "1.0.0",
   "websiteUrl": "https://nori64.github.io/agent-readable-store/"
 }
