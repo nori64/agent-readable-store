@@ -8,7 +8,7 @@ import { z } from "zod";
 
 const PRICING = {
   server: "noatmark-terms-mcp",
-  version: "0.3.0",
+  version: "0.4.0",
   model: "pay-per-call (no subscription, no file sale)",
   free_tier: {
     scope:
@@ -18,6 +18,10 @@ const PRICING = {
       "csv_clean", "sales_summary", "rename_plan",
       "jp_text_check", "jp_holiday", "jp_business_days", "jp_add_business_days",
       "wareki_convert", "mahjong_score", "crispi_plan", "pricing",
+      "json_format", "json_to_csv", "text_encode", "hash_text", "uuid_generate",
+      "jwt_decode", "unix_time", "cron_next", "regex_test", "semver_check",
+      "text_diff", "html_to_markdown", "url_fetch",
+      "unit_convert", "tax_calc", "loan_calc", "char_count", "date_diff",
     ],
     price: 0,
   },
@@ -481,6 +485,333 @@ server.tool(
       found: true, model: "Ninja Crispi FN100J (L container 3.8L)",
       ...pub, note: "単層に並べるのが公式の推奨。時間は目安で、厚みと量で変わります。",
     });
+  },
+);
+
+// ---------- Web tools (demand: fetch/convert is the most-viewed MCP category) ----------
+function htmlToText(html) {
+  return html
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/<\/(p|div|section|article|li|tr|h[1-6]|blockquote)>/gi, "\n")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+    .split("\n").map((l) => l.replace(/[ \t]+/g, " ").trim()).filter(Boolean).join("\n");
+}
+
+server.tool(
+  "url_fetch",
+  "Fetch a web page (http/https) and return its title and cleaned main text (scripts/styles/markup stripped). Free tier caps the returned text at 20000 characters.",
+  { url: z.string().url(), max_chars: z.number().int().min(500).max(20000).default(8000) },
+  async ({ url, max_chars }) => {
+    if (!/^https?:\/\//i.test(url)) return asText({ ok: false, error: "only http/https URLs" });
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 12000);
+    try {
+      const res = await fetch(url, { signal: ctl.signal, redirect: "follow", headers: { "user-agent": "noatmark-mcp/0.4 (+https://nori64.github.io/agent-readable-store/)" } });
+      const ctype = res.headers.get("content-type") || "";
+      const raw = await res.text();
+      const title = (raw.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1]?.replace(/\s+/g, " ").trim() || null;
+      const text = ctype.includes("html") || /<html/i.test(raw) ? htmlToText(raw) : raw;
+      return asText({ ok: res.ok, status: res.status, url: res.url, content_type: ctype, title, text: text.slice(0, max_chars), truncated: text.length > max_chars });
+    } catch (e) {
+      return asText({ ok: false, error: String(e && e.message || e) });
+    } finally { clearTimeout(timer); }
+  },
+);
+
+server.tool(
+  "html_to_markdown",
+  "Convert an HTML fragment to Markdown (headings, links, images, lists, bold/italic, inline code, code blocks, blockquotes). Lightweight converter, not a full HTML parser.",
+  { html: z.string().min(1) },
+  async ({ html }) => {
+    let s = html
+      .replace(/<script[\s\S]*?<\/script>/gi, "").replace(/<style[\s\S]*?<\/style>/gi, "")
+      .replace(/<!--[\s\S]*?-->/g, "")
+      .replace(/<pre[^>]*>([\s\S]*?)<\/pre>/gi, (_, c) => "\n```\n" + c.replace(/<[^>]+>/g, "") + "\n```\n")
+      .replace(/<h([1-6])[^>]*>([\s\S]*?)<\/h\1>/gi, (_, n, c) => "\n" + "#".repeat(+n) + " " + c.replace(/<[^>]+>/g, "") + "\n")
+      .replace(/<a[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi, (_, u, c) => "[" + c.replace(/<[^>]+>/g, "") + "](" + u + ")")
+      .replace(/<img[^>]*src="([^"]+)"[^>]*alt="([^"]*)"[^>]*>/gi, (_, u, a) => "![" + a + "](" + u + ")")
+      .replace(/<(strong|b)>([\s\S]*?)<\/\1>/gi, "**$2**")
+      .replace(/<(em|i)>([\s\S]*?)<\/\1>/gi, "*$2*")
+      .replace(/<code[^>]*>([\s\S]*?)<\/code>/gi, "`$1`")
+      .replace(/<li[^>]*>([\s\S]*?)<\/li>/gi, "\n- $1")
+      .replace(/<blockquote[^>]*>([\s\S]*?)<\/blockquote>/gi, (_, c) => "\n> " + c.replace(/<[^>]+>/g, "") + "\n")
+      .replace(/<\/(p|div|section|article|tr)>/gi, "\n\n")
+      .replace(/<br\s*\/?>/gi, "\n")
+      .replace(/<[^>]+>/g, "")
+      .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+      .replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+    return asText({ markdown: s });
+  },
+);
+
+// ---------- Engineer utilities ----------
+server.tool(
+  "json_format",
+  "Parse and format JSON: pretty-print (configurable indent), minify, or validate only. On invalid JSON, returns the parse error.",
+  { text: z.string().min(1), mode: z.enum(["pretty", "minify", "validate"]).default("pretty"), indent: z.number().int().min(0).max(8).default(2) },
+  async ({ text, mode, indent }) => {
+    try {
+      const v = JSON.parse(text);
+      if (mode === "validate") return asText({ valid: true, type: Array.isArray(v) ? "array" : typeof v });
+      return asText({ valid: true, output: mode === "minify" ? JSON.stringify(v) : JSON.stringify(v, null, indent) });
+    } catch (e) { return asText({ valid: false, error: String(e.message || e) }); }
+  },
+);
+
+server.tool(
+  "json_to_csv",
+  "Convert a JSON array of flat objects to CSV text (union of keys as the header).",
+  { text: z.string().min(2) },
+  async ({ text }) => {
+    let v; try { v = JSON.parse(text); } catch (e) { return asText({ ok: false, error: String(e.message || e) }); }
+    if (!Array.isArray(v) || v.length === 0 || typeof v[0] !== "object") return asText({ ok: false, error: "expected a non-empty JSON array of objects" });
+    const keys = [...new Set(v.flatMap((r) => Object.keys(r)))];
+    const esc = (x) => { const s = x == null ? "" : String(x); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    const csv = [keys.join(","), ...v.map((r) => keys.map((k) => esc(r[k])).join(","))].join("\n");
+    return asText({ ok: true, rows: v.length, columns: keys, csv });
+  },
+);
+
+server.tool(
+  "text_encode",
+  "Encode or decode text as base64, base64url, URL component, or hex (UTF-8).",
+  { text: z.string(), format: z.enum(["base64", "base64url", "url", "hex"]), action: z.enum(["encode", "decode"]) },
+  async ({ text, format, action }) => {
+    try {
+      if (format === "url") return asText({ ok: true, output: action === "encode" ? encodeURIComponent(text) : decodeURIComponent(text) });
+      if (format === "hex") {
+        if (action === "encode") return asText({ ok: true, output: [...new TextEncoder().encode(text)].map((b) => b.toString(16).padStart(2, "0")).join("") });
+        const bytes = new Uint8Array(text.match(/.{1,2}/g).map((h) => parseInt(h, 16)));
+        return asText({ ok: true, output: new TextDecoder().decode(bytes) });
+      }
+      if (action === "encode") {
+        let bin = ""; for (const b of new TextEncoder().encode(text)) bin += String.fromCharCode(b);
+        let out = btoa(bin); if (format === "base64url") out = out.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+        return asText({ ok: true, output: out });
+      }
+      let b64 = text.trim(); if (format === "base64url") b64 = b64.replace(/-/g, "+").replace(/_/g, "/");
+      const bin = atob(b64); const bytes = new Uint8Array([...bin].map((c) => c.charCodeAt(0)));
+      return asText({ ok: true, output: new TextDecoder().decode(bytes) });
+    } catch (e) { return asText({ ok: false, error: String(e.message || e) }); }
+  },
+);
+
+server.tool(
+  "hash_text",
+  "SHA family hash of a text (UTF-8): sha1, sha256, sha384, or sha512, returned as hex.",
+  { text: z.string(), algorithm: z.enum(["sha1", "sha256", "sha384", "sha512"]).default("sha256") },
+  async ({ text, algorithm }) => {
+    const name = { sha1: "SHA-1", sha256: "SHA-256", sha384: "SHA-384", sha512: "SHA-512" }[algorithm];
+    const buf = await crypto.subtle.digest(name, new TextEncoder().encode(text));
+    return asText({ algorithm, hex: [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("") });
+  },
+);
+
+server.tool(
+  "uuid_generate",
+  "Generate random UUID v4 values (1-20 at a time).",
+  { count: z.number().int().min(1).max(20).default(1) },
+  async ({ count }) => asText({ uuids: Array.from({ length: count }, () => crypto.randomUUID()) }),
+);
+
+server.tool(
+  "jwt_decode",
+  "Decode a JWT's header and payload WITHOUT verifying the signature (for inspection only; never trust the contents for auth decisions).",
+  { token: z.string().min(10) },
+  async ({ token }) => {
+    try {
+      const parts = token.split("."); if (parts.length !== 3) throw new Error("not a 3-part JWT");
+      const dec = (p) => JSON.parse(new TextDecoder().decode(new Uint8Array([...atob(p.replace(/-/g, "+").replace(/_/g, "/"))].map((c) => c.charCodeAt(0)))));
+      const payload = dec(parts[1]);
+      const out = { header: dec(parts[0]), payload, signature_present: parts[2].length > 0 };
+      if (payload.exp) out.expires_at = new Date(payload.exp * 1000).toISOString();
+      if (payload.iat) out.issued_at = new Date(payload.iat * 1000).toISOString();
+      return asText({ ok: true, ...out });
+    } catch (e) { return asText({ ok: false, error: String(e.message || e) }); }
+  },
+);
+
+server.tool(
+  "unix_time",
+  "Convert between Unix timestamps (seconds or milliseconds) and ISO 8601 / JST. Give exactly one of: seconds, millis, iso.",
+  { seconds: z.number().optional(), millis: z.number().optional(), iso: z.string().optional() },
+  async ({ seconds, millis, iso }) => {
+    let d;
+    if (iso) d = new Date(iso); else if (millis != null) d = new Date(millis); else if (seconds != null) d = new Date(seconds * 1000); else d = new Date();
+    if (isNaN(d)) return asText({ ok: false, error: "invalid date input" });
+    return asText({ ok: true, seconds: Math.floor(d.getTime() / 1000), millis: d.getTime(), iso_utc: d.toISOString(), jst: new Intl.DateTimeFormat("ja-JP", { timeZone: "Asia/Tokyo", dateStyle: "full", timeStyle: "medium" }).format(d) });
+  },
+);
+
+function cronField(field, min, max) {
+  const set = new Set();
+  for (const part of field.split(",")) {
+    const [range, stepS] = part.split("/"); const step = stepS ? +stepS : 1;
+    let lo = min, hi = max;
+    if (range !== "*") { const [a, b] = range.split("-"); lo = +a; hi = b != null ? +b : (range.includes("-") ? max : +a); if (b == null && !range.includes("-")) hi = +a; }
+    for (let v = lo; v <= hi; v += step) set.add(v);
+  }
+  return set;
+}
+server.tool(
+  "cron_next",
+  "Explain a standard 5-field cron expression (minute hour day-of-month month day-of-week, day-of-week 0-7 with 0/7=Sunday) and list the next run times in UTC and JST. Evaluated in UTC.",
+  { expression: z.string().min(5), count: z.number().int().min(1).max(10).default(5) },
+  async ({ expression, count }) => {
+    const f = expression.trim().split(/\s+/);
+    if (f.length !== 5) return asText({ ok: false, error: "expected 5 fields: minute hour day-of-month month day-of-week" });
+    try {
+      const mins = cronField(f[0], 0, 59), hrs = cronField(f[1], 0, 23), doms = cronField(f[2], 1, 31), mons = cronField(f[3], 1, 12);
+      const dows = new Set([...cronField(f[4], 0, 7)].map((d) => d % 7));
+      const domRestricted = f[2] !== "*", dowRestricted = f[4] !== "*";
+      const out = []; const t = new Date(); t.setUTCSeconds(0, 0); t.setUTCMinutes(t.getUTCMinutes() + 1);
+      for (let i = 0; i < 527040 && out.length < count; i++, t.setUTCMinutes(t.getUTCMinutes() + 1)) {
+        if (!mins.has(t.getUTCMinutes()) || !hrs.has(t.getUTCHours()) || !mons.has(t.getUTCMonth() + 1)) continue;
+        const domOk = doms.has(t.getUTCDate()), dowOk = dows.has(t.getUTCDay());
+        if (domRestricted && dowRestricted ? !(domOk || dowOk) : !(domOk && dowOk)) continue;
+        out.push({ utc: t.toISOString(), jst: new Intl.DateTimeFormat("ja-JP", { timeZone: "Asia/Tokyo", dateStyle: "medium", timeStyle: "short" }).format(t) });
+      }
+      return asText({ ok: true, expression, timezone_note: "fields evaluated in UTC", next: out });
+    } catch (e) { return asText({ ok: false, error: String(e.message || e) }); }
+  },
+);
+
+server.tool(
+  "regex_test",
+  "Test a JavaScript regular expression against a text: returns all matches with index and capture groups. Flags default to 'g'.",
+  { pattern: z.string().min(1), text: z.string(), flags: z.string().regex(/^[gimsuy]*$/).default("g") },
+  async ({ pattern, text, flags }) => {
+    try {
+      const re = new RegExp(pattern, flags.includes("g") ? flags : flags + "g");
+      const matches = []; let m; let guard = 0;
+      while ((m = re.exec(text)) && guard++ < 100) { matches.push({ match: m[0], index: m.index, groups: m.slice(1) }); if (m[0] === "") re.lastIndex++; }
+      return asText({ ok: true, count: matches.length, matches });
+    } catch (e) { return asText({ ok: false, error: String(e.message || e) }); }
+  },
+);
+
+function parseSemver(v) { const m = String(v).trim().replace(/^v/, "").match(/^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/); return m ? { nums: [+m[1], +m[2], +m[3]], pre: m[4] || null } : null; }
+function cmpSemver(a, b) { for (let i = 0; i < 3; i++) if (a.nums[i] !== b.nums[i]) return a.nums[i] < b.nums[i] ? -1 : 1; if (a.pre === b.pre) return 0; if (a.pre === null) return 1; if (b.pre === null) return -1; return a.pre < b.pre ? -1 : 1; }
+server.tool(
+  "semver_check",
+  "Compare two semantic versions, or test a version against a simple range (exact, ^, ~, >=, >, <=, <, or space-separated AND like '>=1.2.0 <2.0.0').",
+  { version: z.string(), other: z.string().optional(), range: z.string().optional() },
+  async ({ version, other, range }) => {
+    const v = parseSemver(version); if (!v) return asText({ ok: false, error: "unparsable version: " + version });
+    const out = { ok: true, version };
+    if (other) { const o = parseSemver(other); if (!o) return asText({ ok: false, error: "unparsable version: " + other }); const c = cmpSemver(v, o); out.compare = c === 0 ? "equal" : c < 0 ? "less than " + other : "greater than " + other; }
+    if (range) {
+      const tests = range.trim().split(/\s+/).map((part) => {
+        const m = part.match(/^(\^|~|>=|<=|>|<|=)?(.+)$/); const op = m[1] || "="; const t = parseSemver(m[2]); if (!t) throw new Error("unparsable range part: " + part);
+        const c = cmpSemver(v, t);
+        if (op === "=") return c === 0;
+        if (op === ">") return c > 0; if (op === ">=") return c >= 0; if (op === "<") return c < 0; if (op === "<=") return c <= 0;
+        if (op === "^") return v.nums[0] === t.nums[0] && c >= 0 && !(t.nums[0] === 0 && v.nums[1] !== t.nums[1]);
+        if (op === "~") return v.nums[0] === t.nums[0] && v.nums[1] === t.nums[1] && c >= 0;
+        return false;
+      });
+      out.satisfies = tests.every(Boolean);
+    }
+    return asText(out);
+  },
+);
+
+server.tool(
+  "text_diff",
+  "Line-based diff of two texts: counts of added/removed/unchanged lines and the changed lines with - / + markers (LCS-based, capped at 200 changed lines).",
+  { a: z.string(), b: z.string() },
+  async ({ a, b }) => {
+    const A = a.split("\n"), B = b.split("\n");
+    const dp = Array.from({ length: A.length + 1 }, () => new Uint32Array(B.length + 1));
+    for (let i = A.length - 1; i >= 0; i--) for (let j = B.length - 1; j >= 0; j--) dp[i][j] = A[i] === B[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+    const changes = []; let i = 0, j = 0, same = 0;
+    while (i < A.length && j < B.length) { if (A[i] === B[j]) { i++; j++; same++; } else if (dp[i + 1][j] >= dp[i][j + 1]) changes.push("- " + A[i++]); else changes.push("+ " + B[j++]); }
+    while (i < A.length) changes.push("- " + A[i++]);
+    while (j < B.length) changes.push("+ " + B[j++]);
+    return asText({ lines_a: A.length, lines_b: B.length, unchanged: same, added: changes.filter((c) => c.startsWith("+")).length, removed: changes.filter((c) => c.startsWith("-")).length, changes: changes.slice(0, 200) });
+  },
+);
+
+// ---------- General utilities ----------
+const UNITS = {
+  length: { m: 1, km: 1000, cm: 0.01, mm: 0.001, inch: 0.0254, ft: 0.3048, yd: 0.9144, mile: 1609.344 },
+  weight: { kg: 1, g: 0.001, t: 1000, lb: 0.45359237, oz: 0.0283495231 },
+  volume: { L: 1, mL: 0.001, gal_us: 3.785411784 },
+  area: { m2: 1, km2: 1e6, ha: 10000, tsubo: 3.305785, jo: 1.62, acre: 4046.8564224 },
+};
+server.tool(
+  "unit_convert",
+  "Convert units: length (m, km, cm, mm, inch, ft, yd, mile), weight (kg, g, t, lb, oz), volume (L, mL, gal_us), area (m2, km2, ha, tsubo=坪, jo=畳, acre), and temperature (celsius, fahrenheit, kelvin).",
+  { value: z.number(), from: z.string(), to: z.string() },
+  async ({ value, from, to }) => {
+    const f = from.toLowerCase(), t = to.toLowerCase();
+    if (["celsius", "fahrenheit", "kelvin"].includes(f) && ["celsius", "fahrenheit", "kelvin"].includes(t)) {
+      const c = f === "celsius" ? value : f === "fahrenheit" ? (value - 32) * 5 / 9 : value - 273.15;
+      const out = t === "celsius" ? c : t === "fahrenheit" ? c * 9 / 5 + 32 : c + 273.15;
+      return asText({ ok: true, category: "temperature", result: +out.toFixed(6), from, to });
+    }
+    for (const [cat, table] of Object.entries(UNITS)) {
+      const fk = Object.keys(table).find((k) => k.toLowerCase() === f), tk = Object.keys(table).find((k) => k.toLowerCase() === t);
+      if (fk && tk) return asText({ ok: true, category: cat, result: +(value * table[fk] / table[tk]).toFixed(8), from: fk, to: tk });
+      if (fk || tk) return asText({ ok: false, error: "units are in different categories", supported: UNITS });
+    }
+    return asText({ ok: false, error: "unknown unit", supported: UNITS, temperature: ["celsius", "fahrenheit", "kelvin"] });
+  },
+);
+
+server.tool(
+  "tax_calc",
+  "Japanese money calculations: consumption tax (10% standard / 8% reduced) included or excluded pricing, percent discount, and equal bill splitting with remainder handling.",
+  { amount: z.number().nonnegative(), mode: z.enum(["add_tax", "extract_tax", "discount", "split"]), tax_rate: z.enum(["10", "8"]).default("10"), percent_off: z.number().min(0).max(100).optional(), people: z.number().int().min(1).optional() },
+  async ({ amount, mode, tax_rate, percent_off, people }) => {
+    const rate = +tax_rate / 100;
+    if (mode === "add_tax") { const tax = Math.floor(amount * rate); return asText({ tax_excluded: amount, tax, tax_included: amount + tax, rate: tax_rate + "%" }); }
+    if (mode === "extract_tax") { const ex = Math.floor(amount / (1 + rate)); return asText({ tax_included: amount, tax_excluded: ex, tax: amount - ex, rate: tax_rate + "%" }); }
+    if (mode === "discount") { if (percent_off == null) return asText({ ok: false, error: "percent_off is required for discount mode" }); const price = Math.floor(amount * (1 - percent_off / 100)); return asText({ original: amount, percent_off, price, saved: amount - price }); }
+    if (mode === "split") { if (!people) return asText({ ok: false, error: "people is required for split mode" }); const per = Math.floor(amount / people); const rem = amount - per * people; return asText({ total: amount, people, per_person: per, remainder: rem, note: rem ? "one person pays " + (per + rem) + " (remainder added)" : "even split" }); }
+    return asText({ ok: false, error: "unknown mode" });
+  },
+);
+
+server.tool(
+  "loan_calc",
+  "Equal-payment loan calculation (元利均等返済): monthly payment, total payment and total interest for a principal, annual interest rate (%), and term in years. Optional twice-yearly bonus payment added to principal repayment pace is not modeled.",
+  { principal: z.number().positive(), annual_rate_percent: z.number().min(0), years: z.number().int().min(1).max(50) },
+  async ({ principal, annual_rate_percent, years }) => {
+    const n = years * 12, r = annual_rate_percent / 100 / 12;
+    const monthly = r === 0 ? principal / n : principal * r * Math.pow(1 + r, n) / (Math.pow(1 + r, n) - 1);
+    const total = monthly * n;
+    return asText({ principal, annual_rate_percent, years, monthly_payment: Math.round(monthly), total_payment: Math.round(total), total_interest: Math.round(total - principal) });
+  },
+);
+
+server.tool(
+  "char_count",
+  "Count characters in a text: total chars (with/without whitespace and newlines), lines, Japanese manuscript paper (原稿用紙 400 chars) pages, and estimated reading time in Japanese (~500 chars/min).",
+  { text: z.string() },
+  async ({ text }) => {
+    const noWs = text.replace(/\s/g, "");
+    return asText({ chars_total: [...text].length, chars_no_whitespace: [...noWs].length, lines: text === "" ? 0 : text.split("\n").length, genko_pages_400: Math.ceil([...noWs].length / 400), reading_minutes_ja: +([...noWs].length / 500).toFixed(1) });
+  },
+);
+
+server.tool(
+  "date_diff",
+  "Days between two dates (YYYY-MM-DD), with weekday of each date and the business-day count (Mon-Fri, holidays not considered) between them.",
+  { from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) },
+  async ({ from, to }) => {
+    const a = new Date(from + "T00:00:00Z"), b = new Date(to + "T00:00:00Z");
+    if (isNaN(a) || isNaN(b)) return asText({ ok: false, error: "invalid date" });
+    const days = Math.round((b - a) / 86400000);
+    let biz = 0; const d = new Date(a); const step = days >= 0 ? 1 : -1;
+    for (let i = 0; i < Math.abs(days); i++) { d.setUTCDate(d.getUTCDate() + step); const w = d.getUTCDay(); if (w !== 0 && w !== 6) biz += step; }
+    const wd = ["日", "月", "火", "水", "木", "金", "土"];
+    return asText({ ok: true, from, from_weekday: wd[a.getUTCDay()], to, to_weekday: wd[b.getUTCDay()], days, business_days_approx: biz });
   },
 );
 
