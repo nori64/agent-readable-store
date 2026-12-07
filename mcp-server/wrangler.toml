@@ -1,0 +1,9 @@
+name = "noatmark-mcp"
+main = "remote/worker.mjs"
+compatibility_date = "2026-01-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Deploy (from this mcp-server folder, after `npx wrangler login`):
+#   npm install
+#   npx wrangler deploy
+# The MCP endpoint will be https://noatmark-mcp.<your-subdomain>.workers.dev/mcp

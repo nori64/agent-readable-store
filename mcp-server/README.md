@@ -39,6 +39,13 @@ AIエージェントが「その場で呼び出して使う」ためのMCPサー
 - 実装経路：Cloudflare Workers にリモート版（Streamable HTTP）を置き、Agents SDK の `paidTool` で有料ツールを実装する。発見（initialize／tools/list）と無料範囲は無料のまま
 - 稼働に必要なもの：受け取り用ウォレットアドレス（payTo）と Cloudflare アカウント。この2つが揃うまで有料ツールは有効化しない
 
+## リモート版（Cloudflare Workers）
+- `remote/worker.mjs` がリモート入口。`src/tools.mjs` のツール登録を共有し、無料範囲を Streamable HTTP の `/mcp` で提供する
+- 依存の組み合わせ（2026-12-07 にローカル検証済み）：`agents@0.34.1`＋`@modelcontextprotocol/sdk@^1.32`＋`@modelcontextprotocol/server@^2.4`＋`zod@^4`。agents 0.35 は MCP SDK v2 系のみを要求し、このサーバーの v1 実装と噛み合わない
+- ローカル検証：`npx wrangler dev` で起動し、`initialize`／`tools/list`（14ツール）／`tools/call`（pricing）の応答を確認済み
+- デプロイ（アカウント作成後）：`npx wrangler login` → `npx wrangler deploy`。公開URLは `https://noatmark-mcp.<サブドメイン>.workers.dev/mcp`
+- 有料ツールは payTo ウォレット確定後に `paidTool` で追加する（無料ツールと混在可）
+
 ## ローカルでの使い方
 ```bash
 npm install
