@@ -22,14 +22,14 @@ const PRICING = {
     price: 0,
   },
   paid_tier: {
-    status: "planned_not_live",
+    status: "live_testnet",
     protocol: "x402 (HTTP 402, USDC on Base)",
     tools: [
       { name: "search_terms_full / get_term_full", price_usd_per_call: 0.005 },
       { name: "make_quiz_full", price_usd_per_call: 0.01 },
       { name: "csv_clean (bulk, >1000 rows)", price_usd_per_call: 0.005 },
     ],
-    note: "Paid tools go live after the operator sets a receiving wallet address and deploys the remote (Streamable HTTP) build.",
+    note: "Live at https://noatmark-mcp.agent-metered.workers.dev/mcp - verification phase on Base Sepolia testnet (test USDC, no real money). Mainnet activation pending a CDP facilitator.",
   },
 };
 
