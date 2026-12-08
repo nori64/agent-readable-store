@@ -210,6 +210,29 @@ export function registerBoardTools(server, getDB) {
         " ORDER BY updated_at DESC LIMIT ?";
       binds.push(limit);
       const { results } = await db.prepare(sql).bind(...binds).all();
+      // Record which servers were actually surfaced so the liveness
+      // rotation can prioritize re-checking them (tier B). Best-effort:
+      // a missing directory_hits table must never fail the search.
+      try {
+        if (results.length) {
+          const now = new Date().toISOString();
+          const values = results.map(() => "(?, 1, ?)").join(", ");
+          const binds2 = [];
+          for (const r of results) binds2.push(r.remote_url, now);
+          // Raced against a short timeout: a D1 write can hang when the
+          // daily write quota is exhausted, and a search must never hang
+          // on its own bookkeeping.
+          await Promise.race([
+            db
+              .prepare(
+                `INSERT INTO directory_hits (remote_url, hit_count, last_hit_at) VALUES ${values} ON CONFLICT(remote_url) DO UPDATE SET hit_count = hit_count + 1, last_hit_at = excluded.last_hit_at`,
+              )
+              .bind(...binds2)
+              .run(),
+            new Promise((resolve) => setTimeout(resolve, 2500)),
+          ]);
+        }
+      } catch (e) {}
       const lv = await livenessFor(
         db,
         results.map((r) => ({ tool_url: r.remote_url })),
