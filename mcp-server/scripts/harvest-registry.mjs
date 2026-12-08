@@ -1,19 +1,31 @@
 // Harvest remote-capable servers from the official MCP Registry into a
 // directory seed (JSON + SQL) for the Agent Port directory.
-// Usage: node scripts/harvest-registry.mjs [cap]
+// Usage: node scripts/harvest-registry.mjs [cap]   (no cap = harvest ALL pages)
 import { writeFileSync } from "node:fs";
 
-const CAP = Number(process.argv[2] || 400);
+const CAP = process.argv[2] ? Number(process.argv[2]) : Infinity;
 const BASE = "https://registry.modelcontextprotocol.io/v0/servers";
 const seen = new Map();
 let cursor = null;
 let pages = 0;
+async function fetchPage(url) {
+  for (let attempt = 1; attempt <= 5; attempt++) {
+    try {
+      const res = await fetch(url);
+      if (res.ok) return await res.json();
+      console.error(`fetch ${res.status} (attempt ${attempt})`);
+    } catch (e) {
+      console.error(`fetch error (attempt ${attempt}): ${e.message}`);
+    }
+    await new Promise((r) => setTimeout(r, 2000 * attempt));
+  }
+  throw new Error(`registry fetch failed after retries: ${url}`);
+}
 do {
   const url = cursor ? `${BASE}?limit=100&cursor=${encodeURIComponent(cursor)}` : `${BASE}?limit=100`;
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`registry fetch failed: ${res.status}`);
-  const data = await res.json();
+  const data = await fetchPage(url);
   pages++;
+  if (pages % 25 === 0) console.log(`page ${pages}: ${seen.size} remote-capable so far`);
   for (const item of data.servers || []) {
     const s = item.server || {};
     const meta = (item._meta || {})["io.modelcontextprotocol.registry/official"] || {};
@@ -34,7 +46,8 @@ do {
     }
   }
   cursor = (data.metadata || {}).nextCursor || null;
-} while (cursor && pages < 60);
+} while (cursor);
+console.log(`scanned ${pages} pages in total`);
 
 let rows = [...seen.values()];
 // Vendor/official-looking namespaces first, then most recently updated.
@@ -47,7 +60,7 @@ rows.sort((a, b) => {
 });
 const total = rows.length;
 rows = rows.slice(0, CAP);
-console.log(`harvested ${total} remote-capable active servers; keeping ${rows.length} (cap ${CAP})`);
+console.log(`harvested ${total} remote-capable active servers; keeping ${rows.length} (cap ${CAP === Infinity ? "none" : CAP})`);
 
 const esc = (v) => `'${String(v ?? "").replace(/'/g, "''")}'`;
 const now = new Date().toISOString();
