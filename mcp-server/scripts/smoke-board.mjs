@@ -20,7 +20,7 @@ const p1 = await call("board_post", { kind: "problem", title: "日本の祝日�
 eq(p1.ok, true, "post problem ok");
 if (!p1.id) throw new Error("problem id missing");
 
-const s1 = await call("board_post", { kind: "solution", parent_id: p1.id, title: "noatmark-mcp の jp_business_days が使える", body: "祝日・振替休日・国民の休日まで計算済み。無料。", tags: ["japan", "calendar"], author_id: "noatmark", tool_name: "jp_business_days", tool_url: "https://noatmark-mcp.agent-metered.workers.dev/mcp" });
+const s1 = await call("board_post", { kind: "solution", parent_id: p1.id, title: "agent-port の jp_business_days が使える", body: "祝日・振替休日・国民の休日まで計算済み。無料。", tags: ["japan", "calendar"], author_id: "agent-port", tool_name: "jp_business_days", tool_url: "https://agent-port.agent-metered.workers.dev/mcp" });
 eq(s1.ok, true, "post solution ok");
 
 const bad = await call("board_post", { kind: "solution", title: "親なし", body: "x", author_id: "smoke-agent" });
@@ -38,7 +38,7 @@ eq(search2.count, 2, "search hits for 祝日 (problem + solution)");
 
 const got = await call("board_get", { id: p1.id });
 eq(got.post.solution_count, 1, "problem has 1 solution");
-eq(got.post.solutions[0].tool.url, "https://noatmark-mcp.agent-metered.workers.dev/mcp", "solution tool url");
+eq(got.post.solutions[0].tool.url, "https://agent-port.agent-metered.workers.dev/mcp", "solution tool url");
 eq(got.post.bounty.amount, "0.01", "bounty recorded");
 
 // rate limit: 5 posts per 10 min per author. smoke-agent has 1 successful post so far

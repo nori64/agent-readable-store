@@ -2,14 +2,17 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.0",
     "@modelcontextprotocol/server": "^2.4.0",
+    "@x402/core": "^2.33.0",
+    "@x402/evm": "^2.33.0",
     "agents": "^0.34.1",
     "zod": "^4.0.0"
   },
   "description": "MCP server that lets AI agents use Japanese exam term cards (G検定) as callable tools: search terms, fetch term cards, generate true/false quizzes. Free tier serves a 30-term sample; the full dataset is planned as x402 pay-per-call tools.",
-  "name": "noatmark-terms-mcp",
+  "name": "agent-port",
   "private": true,
   "scripts": {
     "smoke": "node scripts/smoke.mjs",
+    "verify-meta": "node scripts/verify-tool-meta.mjs",
     "start": "node src/index.mjs"
   },
   "type": "module",

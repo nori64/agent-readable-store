@@ -1,4 +1,4 @@
-// noatmark agent tools MCP server — stdio entry point.
+// Agent Port agent tools MCP server — stdio entry point.
 // Tool registrations live in ./tools.mjs (shared with the remote build).
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -25,9 +25,9 @@ const DATASETS = {
   },
 };
 
-const server = new McpServer({ name: "noatmark-terms-mcp", version: "0.3.0" });
+const server = new McpServer({ name: "agent-port", version: "0.3.0" });
 registerTools(server, DATASETS);
 
 const transport = new StdioServerTransport();
 await server.connect(transport);
-console.error("noatmark-terms-mcp v0.4.0 ready (stdio)");
+console.error("agent-port v0.4.0 ready (stdio)");

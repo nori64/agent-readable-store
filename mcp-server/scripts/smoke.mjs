@@ -901,7 +901,7 @@ eq((await wa("color_scheme_calc", { color: "#ff0000", scheme: "complementary" })
 eq((await wa("wifi_qr_payload", { ssid: "MyWiFi", passcode: "secret123", security: "WPA" })).payload, "WIFI:T:WPA;S:MyWiFi;P:secret123;;", "wifi payload");
 eq((await wa("vcard_generate", { full_name: "Taro Yamada" })).vcard, "BEGIN:VCARD\nVERSION:3.0\nFN:Taro Yamada\nEND:VCARD", "vcard");
 eq((await wa("mailto_link_build", { to: "a@example.com", subject: "Hi there" })).link, "mailto:a@example.com?subject=Hi%20there", "mailto");
-const ic3 = await wa("ical_event_build", { summary: "Meet", dtstart: "20261207T090000Z", dtend: "20261207T100000Z", dtstamp: "20261201T000000Z", uid: "test1@noatmark" });
+const ic3 = await wa("ical_event_build", { summary: "Meet", dtstart: "20261207T090000Z", dtend: "20261207T100000Z", dtstamp: "20261201T000000Z", uid: "test1@agent-port" });
 if (!ic3.ical.includes("SUMMARY:Meet") || !ic3.ical.includes("DTSTART:20261207T090000Z")) throw new Error("ical content: " + ic3.ical);
 eq((await wa("glob_match_calc", { pattern: "*.txt", string: "a.txt" })).matches, true, "glob 1");
 eq((await wa("glob_match_calc", { pattern: "*.txt", string: "a/b.txt" })).matches, false, "glob 2");

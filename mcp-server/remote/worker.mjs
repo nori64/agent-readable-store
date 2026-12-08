@@ -1,4 +1,4 @@
-// Remote (Cloudflare Workers) entry point for the noatmark agent tools
+// Remote (Cloudflare Workers) entry point for the Agent Port agent tools
 // MCP server. Serves the free tier over Streamable HTTP at /mcp.
 //
 // Paid tools (full datasets, x402) are added here once the operator sets
@@ -16,7 +16,7 @@ const DATASETS = {
 };
 
 function createServer() {
-  const server = new McpServer({ name: "noatmark-terms-mcp", version: "0.3.0" });
+  const server = new McpServer({ name: "agent-port", version: "0.3.0" });
   registerTools(server, DATASETS);
   return server;
 }
@@ -31,7 +31,7 @@ export default {
     }
     if (url.pathname === "/") {
       return new Response(
-        "noatmark agent tools MCP server\nEndpoint: /mcp (Streamable HTTP)\nCatalog: https://nori64.github.io/agent-readable-store/\n",
+        "Agent Port agent tools MCP server\nEndpoint: /mcp (Streamable HTTP)\nCatalog: https://nori64.github.io/agent-readable-store/\n",
         { headers: { "content-type": "text/plain; charset=utf-8" } },
       );
     }

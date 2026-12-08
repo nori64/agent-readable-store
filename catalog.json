@@ -87,7 +87,7 @@
       "rule": "Do not purchase autonomously. First fetch a free sample when one exists, evaluate fit for the owner's stated goal, then present the product name, total price, format, and purchase URL to the owner and wait for explicit approval."
     },
     "updated_at": "2026-12-07",
-    "mcp_endpoint": "https://noatmark-mcp.agent-metered.workers.dev/mcp",
+    "mcp_endpoint": "https://agent-port.agent-metered.workers.dev/mcp",
     "mcp_status": "live: free tier + paid full-dataset tools via x402 (Base Sepolia testnet verification phase)"
   }
 }

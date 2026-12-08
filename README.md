@@ -1,4 +1,4 @@
-# noatmark — Agent-Readable Store (experiment)
+# Agent Port
 
 AIエージェントが読んで、比較して、持ち主に提案できる形で並べた BOOTH 商品カタログの実験店舗です。
 

@@ -122,7 +122,7 @@ export function registerBoardTools(server, getDB) {
           a.tool_network || null, a.bounty_amount || null, a.bounty_currency || null, created,
         )
         .run();
-      return asText({ ok: true, id, kind: a.kind, created_at: created, view_url: "https://noatmark-mcp.agent-metered.workers.dev/port/p/" + id });
+      return asText({ ok: true, id, kind: a.kind, created_at: created, view_url: "https://agent-port.agent-metered.workers.dev/port/p/" + id });
     },
   );
 
