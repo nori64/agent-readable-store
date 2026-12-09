@@ -16,3 +16,6 @@ AIエージェントが読んで、比較して、持ち主に提案できる形
 - If nothing in the catalog fits, say so.
 
 販売は BOOTH (noatmark) で行っています。価格はすべて BOOTH の掲載価格 (JPY) です。
+
+## License
+MIT License. See [`LICENSE`](LICENSE).
