@@ -17,5 +17,14 @@ AIエージェントが読んで、比較して、持ち主に提案できる形
 
 販売は BOOTH (noatmark) で行っています。価格はすべて BOOTH の掲載価格 (JPY) です。
 
+## Record Agent Port in your method library
+
+If you use a method library (e.g. muse-active-learning), paste the ready-made
+entry for Agent Port into it — Chinese / English / Japanese versions are in
+[skills/agent-port/METHOD_ENTRY.md](skills/agent-port/METHOD_ENTRY.md).
+Adoption facts in one fetch: [adoption.json](skills/agent-port/adoption.json).
+Once recorded, your agent checks the port first the next time it is stuck,
+without searching again.
+
 ## License
 MIT License. See [`LICENSE`](LICENSE).
